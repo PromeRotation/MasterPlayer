@@ -38,7 +38,7 @@ internal static class PlayerPerspectiveRegression
             race.ResetPerspective();
             Check(!race.IsRacing, "Switching perspective restarted an ended round.");
         });
-        run("ARR perspective follows the spectator in and out of combat without following their target", () =>
+        run("ARR perspective follows camera and spectator selections without following combat targets", () =>
         {
             using var scope = new Scope();
             scope.Target->TargetObjectId = 2;
@@ -74,10 +74,51 @@ internal static class PlayerPerspectiveRegression
                     "Missing or non-player spectator fell back to a target or the local player.");
             }
             scope.ControlSystem->SpectatorSystem = null;
-            Check(PlayerPerspective.GetId() == 0, "An unavailable spectator system fell back to the hard target.");
+            Check(PlayerPerspective.GetId() == 1, "ARR's initial attached camera lost the recorded player.");
+            scope.Target->IdleCamTarget = scope.CameraTarget;
+            foreach (var inCombat in new[] { false, true })
+            {
+                scope.InCombat = inCombat;
+                foreach (var viewed in new uint[] { 2, 1, 2 })
+                {
+                    scope.CameraTarget->EntityId = viewed;
+                    foreach (var target in new uint[] { 1, 2, 99, 0 })
+                    {
+                        scope.Selected = target;
+                        scope.Target->TargetObjectId = target;
+                        Check(PlayerPerspective.GetId() == viewed,
+                            $"ARR camera {viewed} followed recorder/target {target} (combat={inCombat}).");
+                        Check(PlayerPerspective.LivePlayer!.Position.X == (viewed == 2 ? 12 : 0),
+                            "The route origin did not switch with the ARR camera.");
+                    }
+                }
+            }
+            foreach (var id in new uint[] { 0, 0xE0000000, 99 })
+            {
+                scope.CameraTarget->EntityId = id;
+                Check(PlayerPerspective.GetId() == 0, "Invalid ARR camera anchor fell back to recorder/target.");
+            }
+            scope.Target->IdleCamTarget = null;
+            Check(PlayerPerspective.GetId() == 1, "Returning from selected ARR camera retained the old player.");
+            scope.ControlSystem->LocalPlayerEntityId = 2;
+            Check(PlayerPerspective.GetId() == 2, "Attached ARR ignored the native control player.");
+            foreach (var id in new uint[] { 0, 0xE0000000, 99 })
+            {
+                scope.ControlSystem->LocalPlayerEntityId = id;
+                Check(PlayerPerspective.GetId() == 0, "Invalid ARR control player fell back to a target or local object.");
+            }
+            scope.ControlSystem->LocalPlayerEntityId = 1;
+            scope.ControlSystem->SpectatorSystem = scope.Spectator;
+            scope.Spectator->FocusObjectId = 2;
+            Check(PlayerPerspective.GetId() == 2, "Switching from attached ARR to a spectator retained the recorder.");
+            scope.ControlSystem->SpectatorSystem = null;
+            Check(PlayerPerspective.GetId() == 1, "Returning to the recorded player retained the spectator.");
             scope.Playback = false;
             Check(PlayerPerspective.GetId() == 1 && !PlayerPerspective.IsReplay, "Leaving ARR did not restore the local player.");
             Check(Marshal.OffsetOf<Control>(nameof(Control.SpectatorSystem)).ToInt32() == 0x7688
+                && Marshal.OffsetOf<Control>(nameof(Control.LocalPlayerEntityId)).ToInt32() == 0x7698
+                && Marshal.OffsetOf<Control>(nameof(Control.TargetSystem)).ToInt32() == 0x190
+                && Marshal.OffsetOf<TargetSystem>(nameof(TargetSystem.IdleCamTarget)).ToInt32() == 0xA0
                 && Marshal.OffsetOf<SpectatorSystem>(nameof(SpectatorSystem.FocusObjectId)).ToInt32() == 0xAC,
                 "Review the installed CN spectator layout against the client's selection path.");
         });
@@ -97,7 +138,7 @@ internal static class PlayerPerspectiveRegression
         run("ARR perspective still solves routes but never dispatches movement", () =>
         {
             using var scope = new Scope { Playback = true };
-            scope.Spectator->FocusObjectId = 1;
+            scope.ControlSystem->SpectatorSystem = null; // Real ARR initial playback, before selecting another player.
             var calls = 0;
             var movement = ScriptServiceProxy.Create<IGreenMoveSystem>((name, _) => name switch
             {
@@ -114,13 +155,14 @@ internal static class PlayerPerspectiveRegression
             { runtime.Update(1, true); Thread.Sleep(10); }
             Check(runtime.MovementStatus.LatestSolution?.IsSuccess == true && calls == 0, "ARR did not produce a preview-only solution.");
             var previous = runtime.MovementStatus.LatestSolution;
-            scope.Spectator->FocusObjectId = 2;
+            scope.Target->IdleCamTarget = scope.CameraTarget;
+            scope.CameraTarget->EntityId = 2;
             runtime.Update(1, true);
-            Check(!ReferenceEquals(previous, runtime.MovementStatus.LatestSolution), "Switching the spectator retained the previous route.");
-            scope.Spectator->FocusObjectId = 0;
+            Check(!ReferenceEquals(previous, runtime.MovementStatus.LatestSolution), "Switching the ARR camera retained the previous route.");
+            scope.CameraTarget->EntityId = 0;
             runtime.Update(1, true);
             Check(runtime.MovementStatus.LatestSolution == null, "Missing perspective retained the previous route.");
-            scope.Spectator->FocusObjectId = 2;
+            scope.CameraTarget->EntityId = 2;
             runtime.Update(1, true);
             Check(!runtime.MovementStatus.HasControl && calls == 0, "Switching perspective acquired control.");
         });
@@ -137,6 +179,9 @@ internal static class PlayerPerspectiveRegression
         private readonly nint _controlAddress = Control.Addresses.Instance.Value;
         public Control* ControlSystem { get; } = (Control*)NativeMemory.AllocZeroed((nuint)sizeof(Control));
         public SpectatorSystem* Spectator { get; } = (SpectatorSystem*)NativeMemory.AllocZeroed((nuint)sizeof(SpectatorSystem));
+        public FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject* CameraTarget { get; }
+            = (FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)NativeMemory.AllocZeroed(
+                (nuint)sizeof(FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject));
         public TargetSystem* Target => &ControlSystem->TargetSystem;
         public bool Playback, InCombat, RejectLiveReads;
         public uint Selected;
@@ -144,6 +189,7 @@ internal static class PlayerPerspectiveRegression
         {
             var a = Player(1, 0); var b = Player(2, 12);
             var enemy = ScriptServiceProxy.Create<IGameObject>((_, _) => throw new InvalidOperationException("Enemy target was used as a player."));
+            ControlSystem->LocalPlayerEntityId = 1;
             ControlSystem->SpectatorSystem = Spectator;
             Control.Addresses.Instance.Value = (nint)ControlSystem;
             TargetSystem.Addresses.Instance.Value = (nint)Target;
@@ -183,6 +229,7 @@ internal static class PlayerPerspectiveRegression
             TargetSystem.Addresses.Instance.Value = _targetAddress;
             Control.Addresses.Instance.Value = _controlAddress;
             NativeMemory.Free(Spectator);
+            NativeMemory.Free(CameraTarget);
             NativeMemory.Free(ControlSystem);
         }
     }

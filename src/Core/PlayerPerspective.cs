@@ -15,11 +15,17 @@ internal static class PlayerPerspective
         get
         {
             if (!IsDutyReplay) return Svc.Objects?.LocalPlayer;
-            // In spectator mode, selecting a player updates FocusObjectId instead
-            // of the hard target. The viewed actor's combat target is independent.
+            // CN ARR party/list selection follows TargetSystem.IdleCamTarget even
+            // while SpectatorSystem stays null and LocalPlayerEntityId stays on
+            // the recorder. This is the camera anchor, not Target/TargetObjectId
+            // (which can reflect combat targeting). Use the recorder only when
+            // no explicit camera anchor exists; never fall back from an invalid one.
             var control = Control.Instance();
             var spectator = control != null ? control->SpectatorSystem : null;
-            var id = spectator != null ? spectator->FocusObjectId : 0;
+            var cameraTarget = control != null ? control->TargetSystem.IdleCamTarget : null;
+            var id = spectator != null ? spectator->FocusObjectId
+                : cameraTarget != null ? cameraTarget->EntityId
+                : control != null ? control->LocalPlayerEntityId : 0;
             return id is 0 or 0xE0000000 ? null : Svc.Objects.SearchByEntityId(id) as IPlayerCharacter;
         }
     }
