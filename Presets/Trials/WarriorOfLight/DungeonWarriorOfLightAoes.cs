@@ -54,7 +54,7 @@ internal sealed partial class DungeonEncounter
             || wolMarks.Any(m => m.Action == 20251 && !m.Target.Dead && m.Target.Id == PlayerId && !m.Destroyed))
             yield return new("wol/corners", "距离衰减与陨石引导至四角", new SohrKhaiWallHintTemplate(Arena,
                 new[] { new Vector3(80, 0, 80), new(120, 0, 80), new(120, 0, 120), new(80, 0, 120) }
-                    .Select(p => (IGeometryShape)new CircleGeometry(p, 3)).ToArray()), Arena.Position, Display: false, Activation: _now.AddSeconds(5));
+                    .Select(p => (IGeometryShape)new CircleGeometry(p, 3)).ToArray()), Arena.Position, Display: false, Activation: currentTime.AddSeconds(5));
     }
 
     private IEnumerable<DungeonAmbientAoe> WolTowerAoes()

@@ -118,7 +118,7 @@ internal sealed partial class DungeonEncounter
             if (degrees != null)
                 queenTithe = new("queen/tithe", "以太税扇形预告", new FanTemplate(100, 70 * MathF.PI / 180),
                     QuantizedDungeonPosition(queenPrimary.Actor.Position), degrees.Value * MathF.PI / 180,
-                    Activation: _now.AddSeconds(5));
+                    Activation: currentTime.AddSeconds(5));
         }
         if (index != 3) return;
         var first = queenBesiegeCount != 1;
@@ -134,7 +134,7 @@ internal sealed partial class DungeonEncounter
         ++queenBesiegeCount;
         foreach (var lane in lanes)
             queenBesiege.Add(new($"queen/besiege/{++queenKey}", "围攻条带预告", RayRectangleTemplate.Symmetric(lane.Width, 60),
-                QuantizedDungeonPosition(new(lane.X, Arena?.Position.Y ?? 0, 80)), -.003f * MathF.PI / 180, Activation: _now.AddSeconds(6.6)));
+                QuantizedDungeonPosition(new(lane.X, Arena?.Position.Y ?? 0, 80)), -.003f * MathF.PI / 180, Activation: currentTime.AddSeconds(6.6)));
     }
 
     private void QueenSetArena(string mode)
@@ -154,8 +154,8 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsQueenEternal || Active == null || !queenActors.TryGetValue(source, out var actor)) return;
         if (timeline == 0x2BFE) QueenSetArena("final");
-        if (timeline == 0x11D7 && actor.Actor.Oid == 0x41C4) queenWaltz.Add((actor, _now.AddSeconds(7), ++queenKey));
-        if (timeline == 0x11D2 && actor.Actor.Oid == 0x41C2) queenRuthless = (actor, _now.AddSeconds(11.1));
+        if (timeline == 0x11D7 && actor.Actor.Oid == 0x41C4) queenWaltz.Add((actor, currentTime.AddSeconds(7), ++queenKey));
+        if (timeline == 0x11D2 && actor.Actor.Oid == 0x41C2) queenRuthless = (actor, currentTime.AddSeconds(11.1));
     }
 
     private void QueenTether(ulong source, bool present)
@@ -168,11 +168,11 @@ internal sealed partial class DungeonEncounter
     private void QueenIcon(ulong source, ulong target, uint icon)
     {
         if (!IsQueenEternal || Active == null || !queenActors.TryGetValue(source, out var actor)) return;
-        if (icon == 327) queenFlare.Add((queenActors.GetValueOrDefault(target) ?? actor, _now.AddSeconds(6), ++queenKey));
-        if (icon == 55 && queenDorito == null) queenDorito = (actor, _now.AddSeconds(5.1));
+        if (icon == 327) queenFlare.Add((queenActors.GetValueOrDefault(target) ?? actor, currentTime.AddSeconds(6), ++queenKey));
+        if (icon == 55 && queenDorito == null) queenDorito = (actor, currentTime.AddSeconds(5.1));
         if (icon != 521 || queenLines.Count != 0) return;
         foreach (var member in queenActors.Values.Where(a => a.Actor.PartySlot is >= 0 and < 8))
-            queenLines.Add((member, _now.AddSeconds(3), ++queenKey));
+            queenLines.Add((member, currentTime.AddSeconds(3), ++queenKey));
         queenLineCounter = 8;
     }
 

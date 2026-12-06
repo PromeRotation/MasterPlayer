@@ -32,8 +32,9 @@ internal sealed partial class BozjaEncounter
 
     private void BeginOzmaFrame()
     {
-        if (!IsOzma) return;
+        if (!UsesStayBomb) return;
         ozmaPrevious.Clear();
+        if (Primary == null || Completed) return;
         foreach (var actor in Actors.Values) ozmaPrevious.Add(actor, actor.Actor.Position);
     }
 
@@ -41,6 +42,7 @@ internal sealed partial class BozjaEncounter
     {
         Array.Clear(OzmaArenaStatus);
         Array.Clear(OzmaBomb);
+        ozmaPrevious.Clear();
         ozmaSharedArena = 0;
     }
 
@@ -69,7 +71,7 @@ internal sealed partial class BozjaEncounter
 
     private void OzmaStatus(BozjaActor actor, ReplayStatus status, bool gain)
     {
-        if (!IsOzma || !Active || status.Id != 1072) return;
+        if (!UsesStayBomb || !Active || status.Id != 1072) return;
         var slot = ViewerSlot(actor);
         if (slot is >= 0 and < 64) OzmaBomb[slot] = gain ? status.ExpiresAt : default;
     }
@@ -77,7 +79,7 @@ internal sealed partial class BozjaEncounter
     internal (string Mode, DateTime Activation)? OzmaSpecialMode(BozjaActor viewer)
     {
         var slot = ViewerSlot(viewer);
-        return IsOzma && Active && slot is >= 0 and < 64 && OzmaBomb[slot] != default
+        return UsesStayBomb && Active && slot is >= 0 and < 64 && OzmaBomb[slot] != default
             ? ("Pyretic", OzmaBomb[slot]) : null;
     }
 

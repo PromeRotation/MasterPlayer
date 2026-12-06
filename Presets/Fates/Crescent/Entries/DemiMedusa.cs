@@ -5,7 +5,7 @@ using MasterPlayer.Scripting;
 namespace MasterPlayer.Scripts.Fates;
 
 [MechanicScript("FATE：仿制的蛇人偶——半灵美杜莎", [1346],
-    "masterplayer.fate.demimedusa", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。")]
+    "masterplayer.fate.demimedusa", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。", DefaultEnabled = true)]
 public sealed class DemiMedusa : CrescentFateScript
 {
     public DemiMedusa() : base(0x4C6A) { }

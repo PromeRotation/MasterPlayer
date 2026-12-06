@@ -103,10 +103,10 @@ internal sealed partial class DungeonEncounter
         ttokrroneRotation = rotation with
         {
             Rotation = rotation.Rotation + rotation.Increment,
-            NextActivation = _now.AddSeconds(TtokrroneRotation.INTERVAL),
+            NextActivation = currentTime.AddSeconds(TtokrroneRotation.INTERVAL),
             Remaining = rotation.Remaining - 1, Consumed = rotation.Consumed + 1,
         };
-        ttokrroneDustcloak = new(++ttokrroneAoeId, cast, new CircleTemplate(13), cast.Location, 0, _now.AddSeconds(2.6));
+        ttokrroneDustcloak = new(++ttokrroneAoeId, cast, new CircleTemplate(13), cast.Location, 0, currentTime.AddSeconds(2.6));
     }
 
     private void TtokrroneEffect(uint action)
@@ -129,7 +129,7 @@ internal sealed partial class DungeonEncounter
         if (rotation.Remaining > 1)
             ttokrroneRotationDisplay.Add(new(++ttokrroneAoeId, rotation.Cast, shape, rotation.Origin,
                 rotation.Rotation + rotation.Increment,
-                (rotation.NextActivation > _now ? rotation.NextActivation : _now).AddSeconds(TtokrroneRotation.INTERVAL),
+                (rotation.NextActivation > currentTime ? rotation.NextActivation : currentTime).AddSeconds(TtokrroneRotation.INTERVAL),
                 rotation.Consumed + 1));
         ttokrroneRotationDisplay.Add(new(++ttokrroneAoeId, rotation.Cast, shape, rotation.Origin, rotation.Rotation,
             rotation.NextActivation, rotation.Consumed, rotation.Remaining > 1));

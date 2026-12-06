@@ -30,7 +30,7 @@ internal sealed partial class DungeonEncounter
             frostyLockKnown.Remove(id);
         foreach (var actor in _actors.Values.Where(a => a.Oid == 0x3648))
             if (frostyLockKnown.Add(actor.Id))
-                frostyLockPredictions.Add((actor, _now.AddSeconds(6.6), false, ++frostyLockKey));
+                frostyLockPredictions.Add((actor, currentTime.AddSeconds(6.6), false, ++frostyLockKey));
     }
 
     private void EndwalkerQuestCast(DungeonPendingCast cast)

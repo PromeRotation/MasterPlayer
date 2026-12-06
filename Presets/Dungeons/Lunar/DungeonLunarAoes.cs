@@ -12,7 +12,7 @@ internal sealed partial class DungeonEncounter
         if (lunarShrink != null) yield return lunarShrink;
         if (lunarCrosses.Count > 0 && !_casts.Values.Any(c => c.Rule.Action == 34787))
         {
-            var risky = lunarCrosses[0].Activation!.Value.AddSeconds(-5) < _now;
+            var risky = lunarCrosses[0].Activation!.Value.AddSeconds(-5) < currentTime;
             foreach (var cross in lunarCrosses) yield return cross with { Navigate = risky };
         }
         for (var i = 0; i < lunarMarches.Count; ++i)

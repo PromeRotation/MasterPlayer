@@ -168,7 +168,7 @@ internal sealed partial class DungeonEncounter
     private float? SkydeepFacing(Vector3 player, float rotation)
     {
         var own = skyWaves.FirstOrDefault(w => w.Actor.Id == PlayerId && !w.Actor.Dead);
-        if (own.Actor == null || own.At > _now.AddSeconds(.75)) return null;
+        if (own.Actor == null || own.At > currentTime.AddSeconds(.75)) return null;
         var directions = _actors.Values.Where(a => a.PartySlot >= 0 && !a.Buddy && !a.Dead)
             .Select(a => MathF.Atan2(a.Position.X - player.X, a.Position.Z - player.Z)).ToArray();
         var candidates = new[] { rotation }.Concat(directions.SelectMany(a => new[] { a + MathF.PI / 12 + .02f, a - MathF.PI / 12 - .02f }));

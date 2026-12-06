@@ -20,7 +20,7 @@ internal sealed partial class DungeonEncounter
                 45643 => DoomtrainComponent.Surge, _ => (DoomtrainComponent?)null,
             };
             if (component == null || !DoomEnabled(component.Value)) continue;
-            var remaining = (cast.FinishAt - _now).TotalSeconds;
+            var remaining = (cast.FinishAt - currentTime).TotalSeconds;
             var risky = cast.Rule.Action switch
             {
                 45631 => remaining <= 5, 45627 => remaining <= 3,
@@ -54,10 +54,10 @@ internal sealed partial class DungeonEncounter
                 from += displacement;
             }
         }
-        if (doomWindpipe != null && !WhorlImmune(player, _now))
+        if (doomWindpipe != null && !WhorlImmune(player, currentTime))
             yield return new("doom/windpipe/ai", "躲在箱体后抵抗吸入",
                 new DoomtrainDisplacementTemplate(Arena, new(0, 0, -20), doomCar == 2 ? 2 : 5),
-                Arena.Position, Display: false, Activation: _now);
+                Arena.Position, Display: false, Activation: currentTime);
     }
 
     private IEnumerable<DungeonAmbientAoe> DoomPartyAoes()

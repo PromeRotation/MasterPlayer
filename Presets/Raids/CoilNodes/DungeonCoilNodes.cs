@@ -1,6 +1,7 @@
 using System.Numerics;
 using MasterPlayer.Spatial.Geometry;
 using MasterPlayer.Spatial.SafeZone;
+using MasterPlayer.Mechanics.Shared;
 
 namespace MasterPlayer.Mechanics.Dungeons;
 
@@ -71,7 +72,7 @@ internal sealed partial class DungeonEncounter
                     var confirms = pending.Present == next.Present && (!pending.Present
                         || pending.Param == next.Param && pending.Source == next.Source
                             && (pending.Expiry == default || Math.Abs((pending.Expiry - next.Expiry).TotalSeconds) <= 1));
-                    if (!confirms && _now < pending.At.AddSeconds(.5)) continue;
+                    if (!confirms && currentTime < pending.At.AddSeconds(.5)) continue;
                     coilPendingStatus.Remove(key);
                     if (confirms)
                     {
@@ -95,7 +96,7 @@ internal sealed partial class DungeonEncounter
         var expiry = expiresAt ?? default;
         if (present) CoilStatusGain(actor, status, expiry);
         // Source intentionally retains the last holder and immunity deadline on loss.
-        coilPendingStatus[(target, status)] = (present, expiry, param, source, _now);
+        coilPendingStatus[(target, status)] = (present, expiry, param, source, currentTime);
     }
 
     private void CoilRemoved(ulong actor)
@@ -129,12 +130,12 @@ internal sealed partial class DungeonEncounter
     {
         if (!CoilHasGravity || action != 1220) return;
         if ((_actors.GetValueOrDefault(target)?.Position ?? location) is { } position)
-            coilGravity.Add((position, _now.AddSeconds(1), ++coilGravityKey));
+            coilGravity.Add((position, currentTime.AddSeconds(1), ++coilGravityKey));
     }
 
     private DungeonActor? CoilRotReceiver()
     {
-        if (!CoilHasRot || coilRotHolder is < 0 or >= 8 || (coilRotExpiry[coilRotHolder] - _now).TotalSeconds > 7
+        if (!CoilHasRot || coilRotHolder is < 0 or >= 8 || (coilRotExpiry[coilRotHolder] - currentTime).TotalSeconds > 7
             || CurrentPartyAssignments.Count != 8 || CurrentPartyAssignments.Distinct().Count() != 8
             || CurrentPartyAssignments.Contains("Unassigned")) return null;
         foreach (var role in new[] { "R1", "M1", "M2", "H1", "H2", "R2" })
@@ -216,7 +217,7 @@ internal sealed partial class DungeonEncounter
     }
 
     internal DungeonActor? CoilInterruptTarget(uint job)
-        => IsCoilNodes && Active != null && KtisisCatalog.InterruptAction(job) != 0
+        => IsCoilNodes && Active != null && JobUtilityActions.InterruptAction(job) != 0
             && _casts.TryGetValue(PrimaryId, out var cast) && cast.Rule.Action is 1447 or 1216
                 ? _actors.GetValueOrDefault(PrimaryId) : null;
 
@@ -224,7 +225,7 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsCoilNodes || Active == null) yield break;
         if (CoilHasRot && coilRotHolder is >= 0 and < 8)
-            yield return $"亚拉戈病毒：{(coilRotExpiry[coilRotHolder] - _now).TotalSeconds:F1} 秒";
+            yield return $"亚拉戈病毒：{(coilRotExpiry[coilRotHolder] - currentTime).TotalSeconds:F1} 秒";
         if (territory == CoilNodesCatalog.SECOND && _actors.GetValueOrDefault(PrimaryId) is { } boss
             && _actors.GetValueOrDefault(boss.TargetId) is { } tank && tank.StatusParams?.GetValueOrDefault(202u) >= 4
             && CoilRole(_actors.GetValueOrDefault(PlayerId)) is "MT" or "OT"

@@ -4,9 +4,6 @@ using Dalamud.Interface;
 using ECommons.DalamudServices;
 using MasterPlayer.Scripting;
 using MasterPlayer.Settings;
-using MasterPlayer.Mechanics.PalaceOfTheDead;
-using MasterPlayer.Mechanics.PilgrimsTraverse;
-using MasterPlayer.Mechanics.Dungeons;
 
 namespace MasterPlayer.Windows;
 
@@ -342,35 +339,12 @@ public sealed partial class MainWindow
             Md.MutedText(running ? "这个脚本没有可调的设置。" : "脚本设置在脚本运行后显示；上面的机制开关现在就能调，进入区域后生效。");
         Md.EndCard();
 
-        if (running && run!.Script is PalaceScript palace)
+        if (running)
         {
-            if (palace.HasFloorMap) DrawPalaceTrapControls(palace);
-            if (palace.PredictedDamageText is { } palacePrediction) Md.ValueRow("预计伤害", palacePrediction);
-            if (palace.MechanicHintsText is { } palaceHints) Md.ValueRow("机制提示", palaceHints);
-        }
-        if (running && run!.Script is PilgrimsBossScript { PredictedDamageText: { } prediction })
-            Md.ValueRow("预计伤害", prediction);
-        if (running && run!.Script is DungeonScript { PredictedDamageText: { } dungeonPrediction })
-            Md.ValueRow("预计伤害", dungeonPrediction);
-        if (running && run!.Script is Mechanics.Hunts.SimpleHuntScript hunt)
-        {
-            if (hunt.PredictedDamageText is { } huntPrediction) Md.ValueRow("预计伤害", huntPrediction);
-            if (hunt.MechanicHintsText is { } huntHints) Md.ValueRow("机制提示", huntHints);
-        }
-        if (running && run!.Script is Mechanics.Fates.CrescentFateScript fate)
-        {
-            if (fate.PredictedDamageText is { } fatePrediction) Md.ValueRow("预计伤害", fatePrediction);
-            if (fate.MechanicHintsText is { } fateHints) Md.ValueRow("机制提示", fateHints);
-        }
-        if (running && run!.Script is Mechanics.Bozja.BozjaScript bozja)
-        {
-            if (bozja.PredictedDamageText is { } bozjaPrediction) Md.ValueRow("预计伤害", bozjaPrediction);
-            if (bozja.MechanicHintsText is { } bozjaHints) Md.ValueRow("机制提示", bozjaHints);
-        }
-        if (running && run!.Script is Mechanics.Hydatos.HydatosScript hydatos)
-        {
-            if (hydatos.PredictedDamageText is { } hydatosPrediction) Md.ValueRow("预计伤害", hydatosPrediction);
-            if (hydatos.MechanicHintsText is { } hydatosHints) Md.ValueRow("机制提示", hydatosHints);
+            if (run!.Script is IFloorTrapScript { HasFloorMap: true } trapScript)
+                DrawFloorTrapControls(trapScript);
+            if (run.Script.PredictedDamageText is { } prediction) Md.ValueRow("预计伤害", prediction);
+            if (run.Script.MechanicHintsText is { } hints) Md.ValueRow("机制提示", hints);
         }
 
         if (ImGui.TreeNode("文件信息"))
@@ -381,11 +355,11 @@ public sealed partial class MainWindow
         ImGui.PopID();
     }
 
-    private static void DrawPalaceTrapControls(PalaceScript palace)
+    private static void DrawFloorTrapControls(IFloorTrapScript script)
     {
         Md.BeginCard("palace_floor", Md.CardKind.Outlined);
         Md.SectionLabel("陷阱修正");
-        if (Md.TonalButton("忽略最近历史陷阱")) palace.IgnoreNearestFloorTrap();
+        if (Md.TonalButton("忽略最近历史陷阱")) script.IgnoreNearestFloorTrap();
         Md.MutedText("手动忽略的历史陷阱在本区域内跨楼层保留，脚本停止时清除。");
         Md.EndCard();
     }

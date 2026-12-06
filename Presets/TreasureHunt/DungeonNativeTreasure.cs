@@ -130,7 +130,7 @@ internal sealed partial class DungeonEncounter
         }
         if (action is 21706 or 21707 or 21781 or 21691)
         {
-            TreasureRotationEffect(source, action, now ?? _now);
+            TreasureRotationEffect(source, action, now ?? currentTime);
             return;
         }
         if (NativeTreasureCatalog.CastBaitAction(action))
@@ -140,7 +140,7 @@ internal sealed partial class DungeonEncounter
         }
         if (action is 21672 or 21730)
         {
-            TreasureSequenceEffect(source, action, now ?? _now);
+            TreasureSequenceEffect(source, action, now ?? currentTime);
             return;
         }
         if (NativeTreasureCatalog.OdiousEffect(action))
@@ -155,7 +155,7 @@ internal sealed partial class DungeonEncounter
         }
         if (action == TreasureVoidzoneAction)
         {
-            TrialVoidzoneEffect(action, mainTarget, location, now ?? _now);
+            TrialVoidzoneEffect(action, mainTarget, location, now ?? currentTime);
             return;
         }
         var index = treasureDelayedHits.FindIndex(h => h.Action == action && h.TargetId == mainTarget);

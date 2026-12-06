@@ -88,7 +88,7 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsQueenEternal || Active == null || _actors.GetValueOrDefault(PlayerId) is not { } player) yield break;
         if (QueenRequireStop) yield return "权能之握：停手、停读条、停止自动攻击并保持不动";
-        else if (queenStatuses.TryGetValue((PlayerId, 4130), out var holdAt) && holdAt <= _now.AddSeconds(3))
+        else if (queenStatuses.TryGetValue((PlayerId, 4130), out var holdAt) && holdAt <= currentTime.AddSeconds(3))
             yield return "权能之握即将判定：准备停止一切动作";
         if (queenFlare.Any(b => b.Target.Actor.Id == PlayerId)) yield return "核爆远离队友";
         if (queenLines.Count > 0) yield return "诱导直线远离队友";

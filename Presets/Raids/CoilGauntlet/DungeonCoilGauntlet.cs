@@ -35,7 +35,7 @@ internal sealed partial class DungeonEncounter
         if (gauntletStage < 0)
         {
             gauntletStage = 0;
-            gauntletStageAt = _now;
+            gauntletStageAt = currentTime;
         }
         // BossModule removes destroyed actors from Enemies before phase checks.
         // An empty terminal list therefore does not satisfy IsDestroyed.
@@ -62,10 +62,10 @@ internal sealed partial class DungeonEncounter
                 _ => false,
             };
             var deadline = gauntletStageAt.AddSeconds(gauntletStage == 0 ? 62.1 : 61);
-            if (!ready && _now < deadline) break;
+            if (!ready && currentTime < deadline) break;
             if (!ready) warning?.Invoke($"T04 wave {gauntletStage}: source overdue transition.");
             ++gauntletStage;
-            gauntletStageAt = _now;
+            gauntletStageAt = currentTime;
             if (gauntletStage == 5) gauntletEmergencyHits = 0;
         }
     }

@@ -97,3 +97,82 @@
 失败证据继续保留：`model-02`是新增oracle Enemy构造参数缺失的编译错误；`model-03`为19PASS/3FAIL，分别是直接ActorState夹具绕过Feed的负时长归一化、跨组Concentric测试残留，以及float钟与精确0.2秒DateTime边界混淆。修夹具后`model-04`22PASS；随后补真实Feed与接入修复得到`model-05`，没有放宽容差、删除断言或降低旧十三组件覆盖。
 
 耗时采用日志创建至最后写入的本机文件时间，仅作命令墙钟证据：集中模型29.506秒、首次生产构建21.548秒、共享DLL专项18.134秒、首次全目录92.568秒，合计161.756秒；此合计不含最终配色修正重建及第二次全目录，亦非整批编码耗时。前半批跨上下文审查、编码和返工没有独立连续计时，不能倒推或声称已证明总体提速。本次增加十一真实源，集中初构建后有一次显示修正重建；后续批次继续分别记录审查/编码/验证/返工，而不按生成代码行数评价速度。真实采集时序、仇恨内存、游戏像素及宿主执行仍待实机；缺失原生历史的旧录像不从实时补造。
+
+
+## BrainDrain：进化的毒鸟
+
+以FATE1967的真实活动场地为准，Primary4737。组件顺序ZombieScales/AeroII/ZombieBreath/QuarryLake/BreathWing/TripleFlightCyclone，QuarryLake消费42003而非视觉42002。ZombieScales组42000/42001为半径40半角22.5°，最多显示6，完整队列数量大于2时前2项危险色；隐藏项继续持有并按源Finish晋升。新增限额参数默认保留既有消费者行为；生成器原16项声明逐字节不变。
+
+TripleFlight起于42012或42009：分别Donut10–20→Circle10或Circle10→Donut10–20，第三段为前后各40、全宽10矩形。三项锁同一Spell位置/朝向，两个后段均为原finish+2.1f，不能把第三段写为+4.2。查询最多显示前两项，只将队首Risky置true；完整队列仍大于1时把该原项Danger置true，之后不清颜色。多次Start追加独立三段，不排序不覆盖。42012/42011/42009/42013/42014的Effect跨caster删除一个队首；普通/无关Finish、销毁导致的Finish和逾期不清队列。
+
+源差分包含两种起序的冷热激活、重叠六段、隐藏Risky/颜色写回、两后段精确时钟及跨casterFIFO。实际DLL覆盖8读条/6显示/2危险色、普通/凝视/伤害诊断、Finish与无超时、Seek重建和owner释放。沿用已验FATE真实圆形边界、生命周期及执行门控。
+
+最新增量20261202-CrescentBrainDrain：一源类型定向验收，正式922 verified /291 pending /1 review，另45 excluded、1214目标不变；420入口含Ttur未完成候选，Crescent FATE原生声明增至17。南岛FATE1967 BrainDrain六实际组件，CFC1018/T1252客户端正反核表、源22唯一AID/11消费AID核表；ZombieScales两AID组队列保隐藏项，最多显示/规划6、总数大于2时前2 Danger；AeroII R4、ZombieBreath R40半角90、QuarryLake42003 Gaze40、BreathWing诊断；TripleFlight 42012/42009两种起序，固定Spell位置朝向，Donut10-20/Circle10/前后40宽10Rect；两个后段均finish+2.1f，最多显示2、只晋升队首Risky、Danger粘性写回，五种跨caster Effect只删除FIFO首项，Finish/时间不清、重叠队列隐藏状态逐项源差分；model02三场景、build01、replay01实际DLL入口exit0；八读条隐藏晋升、6/2显示、冷队列/Seek/owner/回放禁执行；generator --check通过，旧16声明逐字节不变；全目录0次，SDK10.0.303，SDK11与实机未验。DLL SHA256 `ca185796127455af6a63f335e3b69de9a1216a5f2d7b8197c04758877d390a5b`，证据`.tmp/crescent-brain-drain-20261202/source-manifest.json`。model01因测试漏引入嵌套AOEInstance类型编译失败，补using static后model02通过。未提交、推送或部署。
+
+
+## GoldenGuardian / RoughWaters：FIFO与两段同心
+
+GoldenGuardian：FATE1963「古代怪石——金色石面」、Primary471A，按FlamingEpigraph/FlaringEpigraph/Epigraph/EpigraphicFireII/ErosiveEye/TongueLickOfFlameInOut/TongueLickOfFlameOutIn激活。FlamingEpigraph R60半角30，显示上限4，完整队列大于2时前2危险色。ErosiveEye锁Spell位置及时钟，41792/41793普通、41794/41795反凝视，范围50，只消费FIFO首眼；任意匹配Finish跨caster删首，Effect和超时不删。普通禁面向半角45、反凝视禁背向半角135；眼睛危险色与正/反视线弧分开，规划面向复用执行层门控。
+
+RoughWaters：FATE1962「涌潮海魔——纳木」、Primary4718，按TwinTentacle/EncroachingTwinTides/RecedingTwinTides/VoidWaterIII/VoidWaterIV/Tideline激活。触手41779/41781追加两个R60半角90锥，锁Spell位置及朝向，第二段转180°、+2.1d；四AID Effect跨caster删首，查询只把队首Risky置真，Finish不清。队列恰为2项才额外产生原SDInvertedRect(Primary.Position, first.rotation,2,2,40)；保持现有host补集转换为优先级1的全宽80、长4中心站位目标，Primary动态移动、朝向锁首段，不作显示AOE。
+
+Tideline仅41771 Start追加9项：Spell位置前50全宽10矩形，之后(169.5+5i,701)朝向π和(154.5−5i,651)原Spell朝向，前50全宽5，四对激活+2/4/6/8秒，位置量化。41771/41772 Finish跨caster删一首项，Effect/时间不清。count=9显示3、count>3显示4、其余全显；显示4时前2、显示3时第0置Danger/Risky，显示2时两项置Risky，原字段只置真不反清。
+
+两模块四种同心序列均Circle10↔Donut10–40。只有第一动作Start创建，第二动作Start不创建；Finish按order、每轴1码和零旋转0.05匹配第一序列，下一段now+2秒。显示缓存在Update才刷新，不因查询或时间推进擅自推进。源码差分核实冷热、相同原点多序列、错序/epsilon边界、隐藏状态、跨casterFIFO与动态导航转换；实际DLL核实双入口、显示/规划、反凝视面向、两种同心、Seek及owner释放。既有凝视保持全局Cast插入顺序，旧17条生成声明逐字节不变。
+
+最新增量20261202-CrescentTwinFates：GoldenGuardian/RoughWaters两源类型定向验收，正式924 verified /289 pending /1 review，另45 excluded、1214目标不变；422入口含Ttur未完成候选，Crescent FATE原生声明19。客户端CFC1018/T1252/FATE1963及1962核表，24消费AID ExtraCastTime均0；四种TwoConcentric保Spell位置、零旋转、Finish按order/每轴1码/旋转0.05匹配首序列、下一段now+2、Update显示缓存；model02五项源码差分含冷热/重叠/无TTL/隐藏字段，既有11模块44标准组件及旧三段同心专项均exit0；build02及replay02实际DLL双入口exit0，显示/规划/Seek/接管/owner与回放执行门控；旧17生成声明逐字节不变，generator --check通过；全目录0次，SDK10.0.303，SDK11与实机未验。DLL SHA256 `1a252406a25f4bffbc5c574a35e26d1cde84f07fef3c92f28c58c7823dd7b29d`，证据`.tmp/crescent-twin-fates-20261202/source-manifest.json`。未提交、推送或部署。
+
+
+## RegnantChimera / Machetaur：方向预告与生命周期
+
+RegnantChimera为北征FATE2076「水边暴君——统领奇美拉」，Primary4C7D，七组件顺序DragonsBreathSequence/IceBreathSequence/Duobreath/IceRoar/ChaoticChorus/RamsVoice/DragonsVoice。两种三段吐息分别首动作48629负120°、后段+2.709/+5.446秒，以及48631正120°、+2.72/+5.49秒，Start替本组件全队列；Duo50111→50116、50112→50115，第二段反向/+3.175，仅替同ID旧队列。全锁Actor当前位置与Spell朝向，不用Spell落点。已发生Effect的冷读条不建；只显示前2（Duo显示全队列），每次输出副本仅队首Danger/Risky、后项AOE色，隐藏原项不写回。Effect按Action+casterID移除，非零sequence按组件跨Start持久去重，0不去重；Finish不删。死亡/销毁按ID删除；严格now>activation+0.75过期，Update和查询均处理。
+
+冷组件激活补齐每组件、每Actor先Start再Death的关系；已死亡非Primary仍有未来有效读条时，必须先建立再按该组件清掉，不能只依赖热死亡转换。本批三种breath没有状态回调；新增Death调用仅清当前rule，不改变其他消费者。该缺口由独立复核指出，四种动作先在源差分复现0/2，再修复并单专项复验，实际DLL另补四种cold dead输入。
+
+IceRoar不等待48635读条，而是动态显示当前存活4C80球R12、Danger、默认激活与零朝向；销毁即去。RamsVoice R9普通Start，但任何Finish不删，只有Update严格晚于激活+2.25秒清；查询不提前清。DragonsVoice两AID为Donut8–30同队列，ChaoticChorus R6。
+
+Machetaur为北征FATE2074「暴力牛魔——好战弥诺陶洛斯」，Primary4C26，五组件顺序OctupleSwipe/FocusedTremor/FocusedTremorCircle/BruntOfTheBattlefield/Uplift。Octuple视觉47600且未EventHappened时清队列，缓存finish+0.55；短预告47601未Effect且队列未满8时，锁Actor位置/Spell朝向，首项优先未来视觉时刻、否则预告finish+7.6，其余原队首+count×2.1。最多显示2，初始只队首Risky/Danger；三AID Effect跨casterFIFO且非零sequence跨视觉重开不清；严格晚于队首activation+1秒连续过期并晋升新首原项Risky/Danger。Finish不清。
+
+FocusedTremorCircle三AID分别Circle10/Donut10–20/Donut20–30，锁Actor位置与Actor朝向（并非Spell朝向）；显示用稳定OrderBy副本取2、仅副本第一项危险；Effect先用原List.Sort按激活排序再删首，任何sequence均消费，不去重、不按caster，普通Finish/超时不清。Raidwide仅伤害诊断，另两个普通Circle10/R6沿用真实Finish。
+
+最新增量20261202-CrescentDirectionCombos：RegnantChimera/Machetaur两源类型定向验收，正式926 verified /287 pending /1 review，另45 excluded、1214目标不变；424入口含Ttur未完成候选，Crescent FATE原生声明21。北岛CFC1093/T1346/FATE2076及2074客户端双向核表，26消费AID ExtraCastTime均0；十二组件按源激活顺序原生持有；model01五组源差分exit0，独立复核发现cold dead非Primary缺死亡回灌，新增四动作案例先复现源0/native2，补每rule先Start再Death清理后cold-death-fix01单专项exit0；build02及replay02实际DLL双入口exit0，四种cold dead、显示Risky、去重/TTL/Seek/owner/回放执行门控；旧19生成声明逐字节不变，generator --check通过；全目录0次，SDK10.0.303，SDK11与实机未验。DLL SHA256 `b24068fc7f4ed8c7881f4600bcb8361b167c7fad82cb50a1debc1cc6caf0433f`，证据`.tmp/crescent-direction-combos-20261202/source-manifest.json`。FatalAllure待生效状态、InconstantGardener强制移动及WavedAway波列仍保留原桥。未提交、推送或部署。
+
+
+## WavedAway：配对波列与强目标评分
+
+北征FATE2077「历战水马——凯尔派总领」，Primary4B1F，组件WaveWhistle/WaterIV/BloodyPuddle/StormWaveStart/StormWave。普通矩形前25全宽50、伤害诊断、R8圆和起始矩形前50全宽10；后二者固定危险色。StormWave形状前后各25、全宽5。47387 Start为每个原Actor创建右/左两条独立线：用Actor.Rotation的方向正交R/L×5，不用Spell朝向或落点；初始Actor.Position+step+step/2，每线4次、最多显示2次，激活原castfinish。future先按线顺序发布，再发布imminent；位置逐项量化。
+
+47387真实Finish只Find第一个同caster WaveSet并标记Started；显示缓存到下一次Update才变化。Future始终AOE色且Risky=false，imminent只有其所属set.Started才Danger/Risky，未开始也仅显示。缓存只在新增线、Finish或命中Effect时刷新，单纯时间推进不重算future的max(now,nextclock)+2时钟，不设置TTL；销毁与死亡也不主动清预测。
+
+47387/47388 Effect不用sequence去重、不要求所属caster；按该Effect Actor当前位置+每条线Advance/2，逐轴1码Find首线。命中后Next=该位置+Advance，下一激活now+2，次数减1；耗尽移线，只有一对都不在线表中才清set。重复同ID产生多个set时，Finish仍只标首set，不能全部标记。
+
+StormWaveStart另有GoalZones：对每个锁定AOE，两侧各移1码，只要位于任一原矩形即加100分。原生保存相同逐点评分，再按既有host合同转换：FATE真实中心、半径夹5–60、0.5网格，最大分至少100；取正分格中不小于max/2者，超过正分格65%时整体跳过；最多取2个连通组件、最少2格，角点偏移−0.5cell。0.5秒缓存与旧host一致，移除源cast后到下一评估前保留旧多边形。输出仅导航目标priority1，不混入显示或伤害区；单个二元100目标通常被原覆盖率规则拒绝，不能改为直接发布矩形目标。
+
+源差分覆盖冷热、Actor朝向0/.7/4.2且区别于Spell朝向、左右各4次推进、跨caster/同sequence、未匹配事件、重复原caster首set、销毁保留与无TTL、逐点Goal评分和转换多边形逐顶点相等、半秒缓存保留/释放。实际DLL覆盖初始仅起始矩形规划、Finish后双当前波规划、8次Effect退休、puddle/raidwide、三个重叠强Goal与波列显示分离、Seek/owner及回放执行门控。
+
+最新增量20261202-CrescentWavedAway：一源类型定向验收，正式927 verified /286 pending /1 review，另45 excluded、1214目标不变；425入口含Ttur未完成候选，Crescent FATE原生声明22。北岛FATE2077历战水马/Primary4B1F、CFC1093/T1346客户端双向核表，5消费AID ExtraCastTime均0；五组件完整激活；配对Exaflare锁原Actor位置及旋转、左右步5/起点7.5/每线4爆/最多2显示，Effect以actorPos+Advance/2逐轴1码匹配首线，不按caster或sequence去重，下一段now+2；真实Finish仅标记首个同caster WaveSet，Future只显示、imminent按Started参与导航，输出按Update count/version缓存，不随时间刷新，death/destroy不清预测；StormStart Goal100原始评分逐点与旧host采样多边形差分，0.5秒缓存/65%正分格过滤/2组件保留；model01四组源差分、rotation01三Actor朝向冷热边界、build01/replay01实际DLL入口exit0，重复ID首set/隐藏风险/八次同sequence坐标推进/强Goal与显示分离/Seek/owner/回放执行门控；旧21生成声明逐字节不变，generator --check通过，独立复核无剩余确定差异；全目录0次，SDK10.0.303，SDK11与实机未验。DLL SHA256 `0e0f502463c21ef67506756569f4c42d530933e635f55c84c8465599cdbf0016`，证据`.tmp/crescent-waved-away-20261202/source-manifest.json`。FatalAllure待生效状态、InconstantGardener强制移动仍保留原桥。未提交、推送或部署。
+
+
+## 超魔之塔极限版 Boss2–4 原生接入
+
+最新增量20261202-ForkedMagicExtreme：三源类型按家族集中验收，正式940 verified /273 pending /1 review，另45 excluded，1214目标不变；438入口含Ttur未完成候选。T1346/o6b2本机核表；CFC1114/Content47为超魔之塔入口，CFC1093/Content46同区域，源码无CFC门控，生产亦不加；源WIP，按实际五组件迁移，注释中的其他进阶机制不列已实现；三个ReplayValidatedCastAOEs仅override参数，复用已验CrescentValidatedAoes公共合同；18实际消费AID，Start锁原caster位置/施法朝向，原NPCRemainingTime时钟，保extra非零47492/48384/48386的raw合同而不额外叠加；SwordDancer主AOE保96宽48长中心矩形，Index保Donut0-15；DancingSwordTelegraph五OID/Timeline9710、pose0/4/5月环10/15/20-40，pose6/7/31圈10/15/20；未知pose保旧项，已知pose按ActorID删旧再追加原位置与Now+9，严格Now>Activation+1过期，无Death/Destroyed/Finish额外清理；DarkSurgeTreads从Start/cold组件激活的Now+4/+6生成+10/-10/+20/-20四条，前两Risky，后两永不晋升，无TTL，任意caster47500 Finish清全部，新Start替换全部；三源主怪允许Dead/Untargetable显示，普通Pull与TrivialPhase结束，中心与Square25按源；model01初始化前查表夹具失败，修正后model02三组源差分exit0；build01零错四既有警告，replay01实际DLL三入口专项exit0；真实默认发现/18动作接管及未激活枚举不接管/untargetable主怪显示/Timeline与Risky导航/Finish与完成/逆Seek/owner/回放禁执行；独立静态复核无确定差异，全目录0次，SDK10.0.303；不声称OID→NameID关联已核，SDK11与实机未验。DLL SHA256 `24327bbd9ee41b0b31c76306c11228a0f8c03c9860e7a48d76c25fbcace957c6`；证据`.tmp/forked-magic-20261202/source-manifest.json`。未提交、推送或部署。
+
+
+## 超魔之塔极限版 Boss1 原生接入
+
+最新增量20261202-ForkedAevis：一源类型定向验收，正式941 verified /272 pending /1 review，另45 excluded，1214目标不变；439入口含Ttur未完成候选。T1346、CFC1114核表沿同塔合同，源WIP且无CFC门控，12枚举OID与16实际消费AID存在，16项extra均0；三实际组件TwoHeadedAevisAOEs/IceFlameCross/MahjongMechanics；16组Validated参数及9个LocationTargeted按源，复用CrescentValidatedAoes，余7项锁caster原位置；中心-900/700、Square20；Primary默认Pull或任一绿蓝头targetable且InCombat即可激活，无额外Dead判断；只显示绿头列表再蓝头列表，保原Actor缓存与创建/销毁顺序，允许Dead/Untargetable，不画Primary；仍由Primary普通TrivialPhase结束，不以头部存活延长；47685保Validated一条加custom四条重复方向，锁caster原位置/spell旋转/原Finish时钟，任意caster Finish清全部custom，无TTL；Mahjong Tether19B按大绿/大蓝头给目标ID缓存雷/冰bool，冷热回灌，不因Untether/死亡/换代清色；Icon2D2-2D5消费事件actor，忽略targetID，不去重，复制原位置及当时同色15码内存活球位置/朝向；Mark全部Danger色，激活分别Now+0/12.5/12/11.5，仅1号Risky；球扇普通色且始终Risky，立即显示、严格Now>Activation+1删除，不采注释17秒；颜色Count>32清空且不清已发布AOE；model01三组源差分exit0，build01零错四既有警告，replay01实际DLL专项exit0；真实默认入口/16动作接管与未消费枚举不接管/双头显示和Pull/五冰焰/冷热连线与Icon actor/独立颜色风险/Finish/逆Seek/owner/回放禁执行；共享FTME2-4路径语义不变，独立静态复核无确定差异；全目录0次，SDK10.0.303，SDK11、OID→NameID关联及实机像素未验。DLL SHA256 `c2f666ae9abc2633a2c8c1a3965b85ebc932596df745abfb2a26684921289e11`；证据`.tmp/forked-aevis-20261202/source-manifest.json`。未提交、推送或部署。
+
+
+## 普通魔之塔 Boss3 原生接入
+
+最新增量20261202-ForkedNormalNecrophobia：一源类型定向验收，正式942 verified /271 pending /1 review，另45 excluded，1214目标不变；440入口含Ttur未完成候选。T1346/CFC1093沿本机同塔核表，源Contributed；源GroupID1017对应另一内容，不增加错误CFC门控；三实际组件NecrophobiaAOEs/DarkCurrentTreadPreview/ElectricBoundary；10个Validated参数复用已验CrescentValidatedAoes，12消费AID存在且extra均0；中心100/800、Circle23.9；主怪允许Dead/Untargetable显示，普通Pull及TrivialPhase结束；47477锁Primary原位置与spell旋转，忽略helper位置/LocXZ，中心及正负10/20共五条中心对称60x10矩形；按CastFinishAt及+2.1/+4.2排序，严格Now>Activation+1过期，Prune后队首+.5内Risky且Danger色，后波普通AOE色；47477/47478 Effect删除Activation<=Now+1.25整波，不核caster/位置/sequence，Effect不先Prune；Finish/取消/死亡/销毁不额外清custom，新Start替换全部；Validated按公共合同清理；ElectricBoundary仅Active时红色3px圆描边，没有危险区；model01第一组通过后显式AOE色oracle映射失败，精确补该组件后model02后两组PASS（交接未保留退出码）；build02零错四既有警告；replay07实际DLL专项exit0，发现并修复未Active描边提前显示；replay03/04夹具误用LogSystem而非NativeActionEffectEvent，replay05/06过期断言早于末波Activation+1，修正事件及时间帧后通过；默认入口/12动作接管及visual不接管/开战前显示/五条预览一条导航/整波晋升/Finish/TTL/逆Seek/owner/回放禁执行；全目录0次，SDK10.0.303；SDK11、OID→NameID关联及实机像素未验。DLL SHA256 `f07756fd05d4baa0ebc171eb1475ab1ea1ec5a77b163e07239765691408e613b`；证据`.tmp/forked-normal-necrophobia-20261202/source-manifest.json`。未提交、推送或部署。
+
+
+## 普通魔之塔 Boss1 原生接入
+
+最新增量20261202-ForkedNormalAevis：一源类型定向验收，正式943 verified /270 pending /1 review，另45 excluded，1214目标不变；441入口含Ttur未完成候选。T1346/CFC1093本机双向核表，主怪/双头/双球OID与状态5403/5404存在；13消费AID存在且extra均0，48243名空但行存在；源Contributed、GroupID1017错误不新增该门控；四实际组件TwoHeadedAevisAOEs/OrbExplosions/StormsBreathKnockback/TimedCurseKnockback；11Validated参数复用已验合同，7项LocationTargeted，其余锁caster；ArcaneBeacon为中心60x5；双头任一targetable且combat可Pull，只画绿头再蓝头并允许Dead/Untargetable，Primary普通phase结束；球按Created时OID/原位置缓存，死亡/销毁仅删未选球；50697/50698按Loc15码内属性选取，47735选全部剩余；锁Finish+2，Start先删严格过Activation旧预告，Finish删>=Activation，Update严格>Activation+1；冷激活保逐组件逐actor Created→Start→Death→真实status槽，未预建全球；48243仅一条中心14码击退，Start替换、Finish按caster删，无Effect/TTL额外清理；47616视觉不接管；Storm按真实64队伍槽免疫，source布尔投影Square20已验合同复用，R5安全填充仅显示且不受免疫；5403/5404按actor最后真实槽锁±X20，ExpireAt>Now才采用否则Now+13，Lose按ID删，严格>Activation+1过期；源TimedCurse重写status不转发基类，原生亦不应用免疫；提示边界20、导航19.5分开；落点危险仅取Validated+Orb中activation差<=3的全部形状，不过滤Risky，原始平移后布尔判定；月环内边界线段按source严格内洞，用解析切点分类，不使用普通闭内边界DonutGeometry；落点标记沿from→to射线夹场地，真实终点用于判断，前景顺序为Storm落点/线→安全填充→Curse落点/线→双头；七组定向覆盖形状/冷热球/状态槽/免疫差异/混合落点/TTL/几何ULP线段/slot63/射线边界；model01夹具tuple类型编译失败，model02前三组PASS后第四组额外断言误用普通零时长快照；model03按显式ZeroRemainingTime连续帧验证fallback及strictTTL exit0；model05几何PASS后旧source夹具未恢复高槽失败，补既有64槽oracle恢复条件后model06 exit0；model07射线exit0；独立复核发现高槽截断、月环线段、越界标记与绘制顺序差异，均定向修复；build03零错四既有警告，实际DLL replay03专项exit0；replay01在Pull同帧读条触发冷球枚举而非热选球，夹具拆分Pull；replay02稀疏录像未移除过期状态导致重新观察Gain，补真实StatusLose后通过，strictTTL由model03连续帧覆盖；全目录0次，SDK10.0.303；SDK11、OID→NameID关联及实机像素未验。DLL SHA256 `9f6c4b5745f23bf7259fa4393a4e544804742b41745fbd8e62c98eb5ef38c6eb`；证据`.tmp/forked-normal-aevis-20261202/source-manifest.json`。未提交、推送或部署。
+
+
+## 普通魔之塔 Boss2 原生迁移
+
+批次20261202-ForkedNormalSword：一源类型完成离线验收，正式944 verified /269 pending /1 review，另45 excluded，1214目标不变；442入口含Ttur未完成候选。T1346/CFC1093、OID4D76/Name14820、31项引用AID经客户端表核对；源Contributed。MP原生持有全部实际激活组件；两构造Keep与11普通组件分离，按原Actor引用保存pending历史，Created、超距卸载重建、Load绑定及取消/死亡/销毁保留原生命周期。状态机遵循phase先于state、CastEnd进入激活及逐组件冷灌；源实际ID最高0x111，>0x260转换不可达，未按注释擅改。Thrown显示实际长度、导航24；Cyclos取ModelState快照且初始Risky为真。SwordDance保不完整markers、四标记出三刀、Finish晋升隐藏第四、fallback及首刀Goal，显示与AI Risky分开。Turn八形状保同caster替换、原actor活剑到点<=1码、严格>CastEnd+3过期，Effect匹配含重复计数，Finish不计数。Swordspear只由49596/49597 Effect TargetPosition记录顺序，49599 Finish推进；R6全角30度Guide与加权Goal，R6圆外禁区和显示互不替代；箭头独立于免疫和墙体仍保24码，marker用射线投影到Circle23.7。只绘制可选中且存活Primary，查询池不扩绘。SpinRing>=99排序及任意Finish按caster删首；Forbidden单独排序、Goal后置。修复pending重建漏构造和圆外禁区旧网格采样丢失，后者复用既有直接几何转换并补host点位核验。模型分组source差分覆盖队列、锁点、8形状/TTL/Effect计数、状态ID、冷热构造、pending/repending、SpinRing100项、加权Goal网格及投影边界；实际DLL专项覆盖入口默认发现/区域/接管、构造预览、phase保留重建、EAnim/FIFO、Effect Guide、免疫下独立显示和导航、24码线段、死亡、反向Seek及owner回放门控。全目录0次；SDK10.0.303，SDK11与实机像素未验。 DLL SHA256 `af1c1960d91db48ab0f5de6e7a44383ee4b26bf1264549f694ed68b09e28aa81`；证据`.tmp/forked-normal-sword-20261202/source-manifest.json`。未提交、部署或推送。

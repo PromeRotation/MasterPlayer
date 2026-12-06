@@ -6,6 +6,7 @@ using MasterPlayer.Spatial.Geometry;
 using MasterPlayer.Spatial.SafeZone;
 using MasterPlayer.Spatial.SafeZoneReborn.Solver;
 using Fight = HalataliRegression.Fight;
+using MasterPlayer.Mechanics.Shared;
 
 internal static class KtisisRegression
 {
@@ -213,8 +214,8 @@ internal static class KtisisRegression
         {
             using var f = Prepare(0x348A); Cast(f, 1, 25907);
             Check(f.Engine.KtisisInterruptTarget(19)?.Id == 1 && f.Engine.KtisisInterruptTarget(24) == null
-                && KtisisCatalog.InterruptAction(23) == (uint)BossMod.ClassShared.AID.HeadGraze
-                && KtisisCatalog.InterruptAction(19) == (uint)BossMod.ClassShared.AID.Interject, "Interrupt jobs differ.");
+                && JobUtilityActions.InterruptAction(23) == (uint)BossMod.ClassShared.AID.HeadGraze
+                && JobUtilityActions.InterruptAction(19) == (uint)BossMod.ClassShared.AID.Interject, "Interrupt jobs differ.");
             f.Actors[100] = f.Actors[100] with { Position = f.Actors[1].Position + Vector3.UnitX * 20 }; Scan(f);
             Check(f.Engine.KtisisInterruptTarget(19) == null && f.Engine.KtisisInterruptTarget(23) != null, "Interrupt range differs.");
             f.Engine.Finish(1); Check(f.Engine.KtisisInterruptTarget(23) == null, "Ended spell still requests interrupt.");

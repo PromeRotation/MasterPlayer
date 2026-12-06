@@ -17,7 +17,7 @@ internal sealed partial class DungeonEncounter
     private void ThordanSynchronize(IEnumerable<DungeonActor> input, DateTime now, Func<string, bool>? enabled, ulong playerId)
     {
         var actors = input.ToArray();
-        _now = now;
+        currentTime = now;
         PlayerId = playerId;
         _actors.Clear();
         foreach (var actor in actors) _actors[actor.Id] = actor;
@@ -121,7 +121,7 @@ internal sealed partial class DungeonEncounter
                     if (navigate && Thordan.ChainPartners[Thordan.Slot] is { } partner)
                         yield return new("thordan/chain/navigation", "Break the chains!",
                             new CircleTemplate(MathF.Sqrt(ThordanEncounter.DistanceSquared(partner.Actor.Position, viewer.Actor.Position)) + 1),
-                            partner.Actor.Position, Display: false, Activation: _now.AddSeconds(10d));
+                            partner.Actor.Position, Display: false, Activation: currentTime.AddSeconds(10d));
                     break;
                 case C.Conviction:
                     foreach (var aoe in ThordanTowers(viewer, navigate)) yield return aoe;

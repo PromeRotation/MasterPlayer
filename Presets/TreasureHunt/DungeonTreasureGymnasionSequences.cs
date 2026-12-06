@@ -57,7 +57,7 @@ internal sealed partial class DungeonEncounter
             treasureHammerIncrement = 0;
             treasureHammerDirectionPending = false;
             treasureHammerRotationPending = false;
-            RebuildTreasureRotationAoes(_now);
+            RebuildTreasureRotationAoes(currentTime);
         }
         else if (IsTreasureHippomenes)
         {

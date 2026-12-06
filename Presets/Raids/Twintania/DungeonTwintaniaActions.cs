@@ -8,7 +8,7 @@ internal sealed partial class DungeonEncounter
         List<DungeonActionRequest> actions = [];
         void Add(uint action, ulong target, DateTime until)
         {
-            if (TwintaniaActionAvailable(action, player.ClassJob) && until > _now) actions.Add(new(action, target, until));
+            if (TwintaniaActionAvailable(action, player.ClassJob) && until > currentTime) actions.Add(new(action, target, until));
         }
         var role = CoilRole(player);
         if (TwinCommonActive && _casts.GetValueOrDefault(PrimaryId) is { Rule.Action: 1458 } cast)

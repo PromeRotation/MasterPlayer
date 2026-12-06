@@ -61,7 +61,7 @@ internal sealed partial class DungeonEncounter
             switch (garudaExStep)
             {
                 case GarudaExtremeStep.Combat when !boss.Targetable
-                    && (!garudaExPhase2 || garudaExSubphase != 0 || _now >= garudaExCombatSince.AddSeconds(60)):
+                    && (!garudaExPhase2 || garudaExSubphase != 0 || currentTime >= garudaExCombatSince.AddSeconds(60)):
                     garudaExStep = GarudaExtremeStep.Reappear;
                     garudaExWheelAt = default;
                     if (!garudaExPhase2)
@@ -94,8 +94,8 @@ internal sealed partial class DungeonEncounter
     private void GarudaExEnterCombat()
     {
         garudaExStep = GarudaExtremeStep.Combat;
-        garudaExCombatSince = _now;
-        garudaExWheelAt = GarudaExAdds ? _now.AddSeconds(25) : default;
+        garudaExCombatSince = currentTime;
+        garudaExWheelAt = GarudaExAdds ? currentTime.AddSeconds(25) : default;
     }
 
     private void GarudaExAfterCast()
@@ -174,7 +174,7 @@ internal sealed partial class DungeonEncounter
         if (action == 1554) ++garudaExAerialBlasts;
         if (action == 1552 && GarudaExAdds)
             garudaExWheelAt = _actors.Values.Any(a => a.Oid == 0x621 && a.Targetable && !a.Dead)
-                ? _now.AddSeconds(25) : default;
+                ? currentTime.AddSeconds(25) : default;
     }
 
     private void ResetGarudaEx()

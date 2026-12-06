@@ -29,7 +29,7 @@ internal sealed partial class DungeonEncounter
             yield return new($"tisiphone/zombie/{zombie.Id}/near", "Zombie proximity", new CircleTemplate(3),
                 zombie.Position, Display: false);
             yield return new($"tisiphone/zombie/{zombie.Id}/future", "Zombie future proximity", new CircleTemplate(8),
-                zombie.Position, Display: false, Activation: _now.AddSeconds(5));
+                zombie.Position, Display: false, Activation: currentTime.AddSeconds(5));
         }
     }
 }

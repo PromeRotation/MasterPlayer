@@ -27,7 +27,7 @@ internal sealed partial class DungeonEncounter
         if (shape == null) return;
         var delay = icon switch { 390 => 7d, 391 => 10.5d, 392 => 14d, _ => 0d };
         eurekaAdministratorCombo.Add(new(++eurekaGeneration, shape, QuantizedDungeonPosition(actor.Actor.Position),
-            actor.Actor.Oid == 0x3D26 ? 0 : actor.Actor.Rotation, _now.AddSeconds(delay), _now,
+            actor.Actor.Oid == 0x3D26 ? 0 : actor.Actor.Rotation, currentTime.AddSeconds(delay), currentTime,
             IconSource: actor, Icon: icon));
         if (eurekaAdministratorCombo.Count == 6)
             DungeonAoeOrder.Sort(eurekaAdministratorCombo, a => a.Activation);
@@ -37,7 +37,7 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsEurekaAdministrator || !cast.Observed) return;
         EurekaAdministratorAoe Aoe(GeometryTemplate shape) => new(++eurekaGeneration, shape,
-            cast.Location, cast.Rotation, cast.FinishAt, _now, cast);
+            cast.Location, cast.Rotation, cast.FinishAt, currentTime, cast);
         switch (cast.Rule.Action)
         {
             case 31447:

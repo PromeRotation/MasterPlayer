@@ -5,7 +5,7 @@ using MasterPlayer.Scripting;
 namespace MasterPlayer.Scripts.Fates;
 
 [MechanicScript("FATE：腐坏街道的守护者——忍耐基路伯", [1346],
-    "masterplayer.fate.arottenaffair", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。")]
+    "masterplayer.fate.arottenaffair", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。", DefaultEnabled = true)]
 public sealed class ARottenAffair : CrescentFateScript
 {
     public ARottenAffair() : base(0x4D61) { }

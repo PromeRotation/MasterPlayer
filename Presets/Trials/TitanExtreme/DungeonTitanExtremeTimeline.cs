@@ -98,7 +98,7 @@ internal sealed partial class DungeonEncounter
             {
                 titanExBuster = rock ? 1463u : 1464u;
                 titanExBusterHits = 0;
-                titanExBusterAt = _now.AddSeconds(delay);
+                titanExBusterAt = currentTime.AddSeconds(delay);
                 enter?.Invoke();
             },
             Exit: () =>
@@ -112,7 +112,7 @@ internal sealed partial class DungeonEncounter
     private void TitanExAddTumult(float delay)
     {
         titanExSteps.Add(new("激震第一击", delay, () => titanExTumultHits > 0,
-            Enter: () => { titanExTumult = true; titanExTumultHits = 0; titanExTumultAt = _now.AddSeconds(delay); },
+            Enter: () => { titanExTumult = true; titanExTumultHits = 0; titanExTumultAt = currentTime.AddSeconds(delay); },
             MaxOverdue: 10));
         for (var hit = 2; hit <= 4; ++hit)
         {

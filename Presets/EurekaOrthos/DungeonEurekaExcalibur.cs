@@ -46,7 +46,7 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsEurekaExcalibur || !cast.Observed) return;
         EurekaExcaliburAoe Aoe(GeometryTemplate shape, Vector3 position, float angle, DateTime activation)
-            => new(++eurekaGeneration, shape, position, angle, activation, _now, cast);
+            => new(++eurekaGeneration, shape, position, angle, activation, currentTime, cast);
         if (EurekaExcaliburShape(cast.Rule.Action) is { } ordinary)
         {
             eurekaExcaliburOrdinary.Add(Aoe(ordinary, cast.Location, cast.Rotation, cast.FinishAt));
@@ -95,7 +95,7 @@ internal sealed partial class DungeonEncounter
             case 31350:
                 var (sin, cos) = Math.SinCos(cast.Rotation + MathF.PI / 2);
                 eurekaThermalPattern = new(++eurekaGeneration, cast, cast.Rule.Action == 31350,
-                    cast.Rotation, new Vector3((float)sin, 0, (float)cos) * 4, _now, cast.FinishAt.AddSeconds(1.9d));
+                    cast.Rotation, new Vector3((float)sin, 0, (float)cos) * 4, currentTime, cast.FinishAt.AddSeconds(1.9d));
                 break;
             case 31346:
                 foreach (var degrees in new[] { 44.998f, -.003f })

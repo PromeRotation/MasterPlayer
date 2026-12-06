@@ -9,8 +9,19 @@ internal sealed partial class BozjaEncounter
 {
     private void Created(BozjaActor actor)
     {
+        NophicaCreated(actor);
+        KamlanautActorCreated(actor);
+        KirinActorCreated(actor);
+        FatherCreated(actor);
+        DawntrailQuestCreated(actor);
+        QuestControlCreated(actor);
+        CrescentCEActorCreated(actor);
+        AzeymaCreated(actor);
+        DestroyerCreated(actor);
         HeavyCreated(actor);
         LightCreated(actor);
+        CompoundCreated(actor);
+        KnaveCreated(actor);
         RaidenCreated(actor);
         GraveCreated(actor);
         RobotCreated(actor);
@@ -18,7 +29,11 @@ internal sealed partial class BozjaEncounter
             CreatedTower(actor, rule);
         HoofCreated(actor);
         HashmalCreated(actor);
-        if (actor.NativeNpc) SeekerCreated(actor);
+        if (actor.NativeNpc)
+        {
+            SeekerCreated(actor);
+            if (IsP12S2PallasAthena) P12S2Created(actor);
+        }
         foreach (var rule in Definition.Rules) FrostCreated(actor, rule);
         if (!Active || !actor.NativeNpc || actor.Actor.Oid != 0x1EB02E
             || !Definition.Rules.Any(r => r.Kind == BozjaRuleKind.ArenaChange)) return;
@@ -27,13 +42,98 @@ internal sealed partial class BozjaEncounter
         Casts.RemoveAll(c => c.Rule.Kind == BozjaRuleKind.ArenaChange);
     }
 
-    internal void Effect(ulong source, uint action, ulong target = 0, Vector3? position = null)
+    internal void Effect(ulong source, uint action, ulong target = 0, Vector3? position = null, uint globalSequence = 0, ushort? rotationInt = null, int targetCount = 0, ulong[]? targets = null)
     {
         PyromancerThermalEffect(source, action);
         PatriotEffect(source, action);
         MetalFoxEffect(source, action);
         if (Active && Actors.GetValueOrDefault(source) is { NativeNpc: true } caster)
         {
+            CriterionTrashEffect(action);
+            CriterionFrontEffect(action);
+            HeavyFlightEffect(caster, action);
+            MateusEffect(caster, action);
+            FalseIdolEffect(caster, action, position);
+            ByregotEffect(caster, action);
+            NaldthalEffect(caster, action, target);
+            MenphinaEffect(action);
+            HaloneEffect(action);
+            ThaliakEffect(caster, action);
+            AlthykEffect(action);
+            NophicaEffect(action);
+            FatherEffect(action);
+            DawntrailQuestEffect(caster, action, target);
+            ArdbertEffect(caster, action, rotationInt);
+            AlZahbiEffect(caster, action);
+            ThorneEffect(caster, action, rotationInt);
+            SliceEffect(caster, action);
+            ForkedMagicExtremeEffect(caster, action, globalSequence);
+            ForkedNormalEffect(caster, action, globalSequence);
+            ForkedNormalAevisEffect(caster, action, globalSequence);
+            ForkedNormalIndexEffect(caster, action, target, globalSequence);
+            EndwalkerMsqSoloEffect(caster, action, target, position);
+            QuestBossWave1Effect(caster, action, target, position);
+            ForkedSwordEffect(caster, action, position);
+            MerchantsEffect(caster, action, target);
+            HoneyEffect(caster, action, position);
+            VampEffect(action, target);
+            SugarEffect(action);
+            DaringEffect(caster, action, target, position, targets);
+            BlackCatEffect(caster, action, target);
+            TyrantEffect(caster, action, target);
+            LindwurmEffect(caster, action, target);
+            ShantotoEffect(action);
+            AlexanderEffect(action, target);
+            PromathiaEffect(action, target);
+            ShinryuEffect(source, action);
+            UltimaEffect(action);
+            KamlanautEffect(action);
+            KirinEffect(action, target);
+            EaldEffect(action);
+            Ad01PariEffect(action, target);
+            Ad01DaryaEffect(caster, action);
+            Ad01SwordEffect(action);
+            PrisheEffect(caster, action);
+            FafnirEffect(action);
+            ArkAngelsEffect(caster, action, target, targets, rotationInt);
+            ShadowLordEffect(caster, action, targets);
+            DuelEffect(caster, action, target, position ?? default);
+            C01AssEffect(caster, action, target, targets);
+            C02AmrEffect(caster, action, target, targets);
+            C03AaiEffect(caster, action, target, targets);
+            C01AmtEffect(caster, action, target, targets);
+            AllianceFinishEffect(caster, action, target);
+            DrsPart1Effect(caster, action, target, position);
+            DrsPart2Effect(caster, action, target, position);
+            StormbloodExtremeEffect(caster, action, target, position, targets);
+            EndwalkerExtremeEffect(caster, action, target, position, targets, rotationInt);
+            if (ForkedBloodEffect(caster, action, target, position ?? default, targets)) return;
+            if (IsDawntrailSavage) { ObserveDawntrailSavageEffect(caster, action, target, position, targets ?? [], rotationInt); return; }
+            if (IsDawntrailChaotic) { ObserveDawntrailChaoticEffect(caster, action, target, position); return; }
+            if (IsStormbloodUltimate) { ObserveStormbloodUltimateEffect(caster, action, target, position, targets, rotationInt); return; }
+            if (IsEndwalkerSavage) { ObserveEndwalkerSavageEffect(caster, action, target, position ?? default, targets); return; }
+            BruteEffect(action, target);
+            HowlingEffect(action);
+            DancingEffect(action);
+            if (IsBomberNormal && action == 37811) Casts.RemoveAll(c => c.Rule.Component == "BarbarousBarrageTower");
+            if (IsInfernalShadow && action == 35082) InfernalHellfire = default;
+            YozakuraEffect(caster, action, target, position);
+            GoraiEffect(action);
+            ShishioEffect(caster, action);
+            MokoEffect(caster, action);
+            GeryonEffect(caster, action, target, position);
+            SilkieEffect(caster, action, target, position);
+            GladiatorEffect(caster, action, target, position);
+            ZelessEffect(caster, action);
+            QuestControlEffect(caster, action, target, position);
+            CrescentCEEffect(caster, action, target, position, globalSequence, rotationInt, targetCount);
+            CrescentSouthHornEffect(caster, action);
+            AzeymaEffect(caster, action, position);
+            DestroyerEffect(caster, action);
+            XunEffect(caster, action);
+            CompoundEffect(action);
+            AegisEffect(caster, action, target);
+            SuperiorEffect(caster, action, target, position);
             DeathgazeEffect(action, target);
             Cll1Effect(caster, action);
             Cll4Effect(action);
@@ -58,6 +158,7 @@ internal sealed partial class BozjaEncounter
             AidaEffect(caster, action, position);
             CavalryEffect(action, target);
             if (IsHeavyArtillery && action == 20658) HeavyEnergy.Remove(caster);
+            if (IsKnave && action == 24244) HeavyEnergy.Remove(caster);
             LightEffect(action);
             RhalgrEffect(action);
             DahuEffect(caster, action);
@@ -76,7 +177,7 @@ internal sealed partial class BozjaEncounter
 
     private void UpdateInterruptHint(BozjaRule rule)
     {
-        if (IsAllianceTrash && rule.Hint != null)
+        if ((IsRoleDefense || IsAllianceTrash) && rule.Hint != null)
         {
             interruptHints[rule] = rule.Hint;
             return;
@@ -86,7 +187,10 @@ internal sealed partial class BozjaEncounter
     }
 
     internal IEnumerable<BozjaActor> InterruptTargets
-        => Active ? Casts.Where(c => c.Rule.Kind == BozjaRuleKind.Interrupt).Select(c => c.Source) : [];
+        => Active ? Casts.Where(c => c.Rule.Kind == BozjaRuleKind.Interrupt).Select(c => c.Source)
+            .Concat(IsEndwalkerExtreme ? EndwalkerExtremeInterruptTargets() : [])
+            .Concat(IsDawntrailSavage ? DawntrailSavageInterruptTargets() : [])
+            .Concat(IsDawntrailChaotic ? DawntrailChaoticInterruptTargets() : []) : [];
 
     internal bool ImmuneAt(int slot, DateTime activation)
         => slot is >= 0 and < 64 && (immunity[slot, 0] > activation

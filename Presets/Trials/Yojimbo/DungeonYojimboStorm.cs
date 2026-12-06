@@ -19,12 +19,12 @@ internal sealed partial class DungeonEncounter
             yojimboStormCaster = caster.Id;
             yojimboLockedPosition = caster.Position;
             yojimboLockedRotation = caster.Rotation;
-            yojimboStormAt = _now.AddSeconds(5);
+            yojimboStormAt = currentTime.AddSeconds(5);
             yojimboStorms.Add((true, caster.Position, caster.Rotation, yojimboStormAt));
         }
         if (cast.Rule.Action != 14409) return;
         var totalTime = (float)((cast.FinishAt - cast.StartedAt).TotalSeconds - .3);
-        yojimboSeaAt = _now.AddSeconds(totalTime);
+        yojimboSeaAt = currentTime.AddSeconds(totalTime);
         if (yojimboSides) return;
         var perpendicular = new Vector3(MathF.Cos(yojimboLockedRotation), 0, -MathF.Sin(yojimboLockedRotation)) * 10.5f;
         yojimboStorms.Add((false, yojimboLockedPosition - perpendicular, yojimboLockedRotation, yojimboSeaAt));

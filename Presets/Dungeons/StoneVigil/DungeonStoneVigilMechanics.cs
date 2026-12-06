@@ -17,7 +17,7 @@ internal sealed partial class DungeonEncounter
         {
             if (typhoons.Any(l => MathF.Abs(l.Next.Z - actor.Position.Z) < 1)) continue;
             var line = new DungeonTyphoonLine(actor.Id, actor.Position);
-            line.Initialize(_now);
+            line.Initialize(currentTime);
             typhoons.Add(line);
         }
     }
@@ -54,7 +54,7 @@ internal sealed partial class DungeonEncounter
         BardamTimeline(source, timeline, now);
         ActionTimeline(source, timeline);
         if (Active?.BossOid != 0x5AF || timeline != 0x8E || source != PrimaryId) return;
-        _now = now;
+        currentTime = now;
         var location = Quantize(new(0, -248), _actors[source].Position.Y);
         touchdown = new(source, new(1027, 0x5AF, "Touchdown", new CircleTemplate(5)),
             location, 0, now, now.AddSeconds(7.8));

@@ -55,7 +55,7 @@ internal sealed partial class DungeonEncounter
                 GeometryTemplate hint = bait.Action == 15389 && seiryuPhase2
                     ? new SohrKhaiWallHintTemplate(Arena, [new CircleGeometry(Arena.Position, radius)]) : new CircleTemplate(radius);
                 yield return new(id + "/position", "式神连线站位", hint, Arena.Position,
-                    Display: false, Activation: _now.AddSeconds(bait.Action == 15392 ? 5.9 : 6));
+                    Display: false, Activation: currentTime.AddSeconds(bait.Action == 15392 ? 5.9 : 6));
             }
             if (bait.Action is 15392 or 15389)
             {

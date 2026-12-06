@@ -26,7 +26,7 @@ internal sealed partial class DungeonEncounter
         }
         treasureBeamActors[id] = observed;
         var origin = IsTreasureThunder ? position : position - Vector3.UnitZ * 21;
-        treasureBeams.Add(new(id, QuantizedDungeonPosition(origin), rotation, _now, _now.AddSeconds(7.7)));
+        treasureBeams.Add(new(id, QuantizedDungeonPosition(origin), rotation, currentTime, currentTime.AddSeconds(7.7)));
     }
 
     private void TreasureBeamObserveMissing()

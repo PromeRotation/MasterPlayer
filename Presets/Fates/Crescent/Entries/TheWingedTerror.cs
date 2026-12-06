@@ -5,7 +5,7 @@ using MasterPlayer.Scripting;
 namespace MasterPlayer.Scripts.Fates;
 
 [MechanicScript("FATE：甲板清扫者——巨大鸟", [1252],
-    "masterplayer.fate.thewingedterror", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。")]
+    "masterplayer.fate.thewingedterror", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。", DefaultEnabled = true)]
 public sealed class TheWingedTerror : CrescentFateScript
 {
     public TheWingedTerror() : base(0x46C1) { }

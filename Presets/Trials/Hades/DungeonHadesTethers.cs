@@ -30,7 +30,7 @@ internal sealed partial class DungeonEncounter
         if (!HadesPlayer(player) || HadesPlayer(enemy)) return;
         if (present)
         {
-            if (hadesTetherAt == default) hadesTetherAt = (at ?? _now).AddSeconds(4.7);
+            if (hadesTetherAt == default) hadesTetherAt = (at ?? currentTime).AddSeconds(4.7);
             hadesBaits.Add(new(enemy, player, 16755, hadesTetherAt, ++hadesKey));
         }
         else
@@ -51,7 +51,7 @@ internal sealed partial class DungeonEncounter
                 hadesTetherPending.Remove(actor.Id);
             }
             if (raw != hadesTethers.GetValueOrDefault(actor.Id))
-                HadesTether(actor.Id, raw, 17, raw != 0, _now, snapshot: true);
+                HadesTether(actor.Id, raw, 17, raw != 0, currentTime, snapshot: true);
         }
     }
 }

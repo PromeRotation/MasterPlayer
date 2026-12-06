@@ -22,6 +22,8 @@ internal sealed partial class BozjaEncounter
         [new CircleTemplate(10), new DonutTemplate(10, 20), new DonutTemplate(20, 30)];
     private static readonly GeometryTemplate[] arachneEarthShapes =
         [new CircleTemplate(10.5f), new DonutTemplate(10.5f, 20.5f), new DonutTemplate(20.5f, 30.5f)];
+    private static readonly GeometryTemplate[] thunderGodEarthShapes =
+        [new CircleTemplate(15), new DonutTemplate(15, 30)];
     internal bool IsCrystals => !IsIrminsul && Definition.Rules.Any(r => r.Kind == BozjaRuleKind.CrystalSight);
     private List<BozjaActor> IrminsulBlockers => irminsulBlockers ??= Actors.Values.Where(a => a.Actor.Oid == 0x13F1).ToList();
     private List<BozjaActor> DimCrystals => dimCrystals ??= Actors.Values.Where(a => a.Actor.Oid == 0x31CD).ToList();
@@ -118,7 +120,7 @@ internal sealed partial class BozjaEncounter
             var index = earthSequences.FindIndex(s => s.Stage == stage && AlmostEqual(s.Cast.Origin, spell.Location));
             if (index < 0) return;
             var sequence = earthSequences[index];
-            if (stage == 2) earthSequences.RemoveAt(index);
+            if (stage == (IsThunderGod ? 1 : 2)) earthSequences.RemoveAt(index);
             else earthSequences[index] = (sequence.Cast with { Activation = Now.AddSeconds(IsCll4 ? 1.5d : 2d) }, stage + 1);
         }
         else if (rule.Kind is BozjaRuleKind.CrystalSpread or BozjaRuleKind.Spread)
@@ -136,14 +138,73 @@ internal sealed partial class BozjaEncounter
         earthCount = earthSequences.Count;
         earthVersion = NumEarthCasts;
         earthPublished.Clear();
+        var shapes = IsArachne ? arachneEarthShapes : earthShapes;
+        if (IsThunderGod) shapes = thunderGodEarthShapes;
         foreach (var (cast, stage) in earthSequences)
-            earthPublished.Add(cast with { ShapeOverride = (IsArachne ? arachneEarthShapes : earthShapes)[stage] });
+            earthPublished.Add(cast with { ShapeOverride = shapes[stage] });
     }
 
     internal void Icon(ulong source, uint icon, ulong target)
     {
         if (Actors.GetValueOrDefault(source) is { } iconActor)
         {
+            if (IsNaldthal && Active && NaldthalHas("DeepestPit")) NaldthalPit.Icon(iconActor, icon);
+            if (IsFalseIdol && Active)
+                FalseLighter.Icon(icon, Party.FirstOrDefault(p => p.EntityId == target)?.Slot ?? -1);
+            GoraiIcon(iconActor, icon, target);
+            ShishioIcon(iconActor, icon, target);
+            C02AmrIcon(iconActor, icon, target);
+            C03AaiIcon(iconActor, icon, target);
+            C01AmtIcon(iconActor, icon, target);
+            AllianceFinishIcon(iconActor, icon, target);
+            DrsPart1Icon(iconActor, icon, target);
+            StormbloodExtremeIcon(iconActor, icon, target);
+            EndwalkerExtremeIcon(iconActor, icon, target);
+            ForkedBloodIcon(iconActor, icon, target);
+            ForkedNormalIndexIcon(iconActor, icon, target);
+            EndwalkerMsqSoloIcon(iconActor, icon, target);
+            QuestBossWave1Icon(iconActor, icon, target);
+            ObserveDawntrailSavageIcon(iconActor, icon, target);
+            ObserveDawntrailChaoticIcon(iconActor, icon, target);
+            ObserveStormbloodUltimateIcon(iconActor, icon, target);
+            ObserveEndwalkerSavageIcon(iconActor, icon);
+            ArdbertIcon(iconActor, icon);
+            ImmaculateIcon(iconActor, icon, target);
+            ForkedAevisIcon(iconActor, icon);
+            MerchantsIcon(icon);
+            DaryaIcon(iconActor, icon, target);
+            SwordIcon(iconActor, icon, target);
+            MerchantObjectIcon(iconActor, icon, target);
+            HoneyIcon(iconActor, icon, target);
+            VampIcon(iconActor, icon);
+            SugarIcon(iconActor, icon);
+            DaringIcon(iconActor, icon, target);
+            TyrantIcon(iconActor, icon, target);
+            LindwurmIcon(iconActor, icon);
+            AlexanderIcon(iconActor, icon);
+            PromathiaIcon(iconActor, icon);
+            ShinryuIcon(iconActor, icon);
+            UltimaIcon(iconActor, icon);
+            KamlanautIcon(iconActor, icon, target);
+            EaldIcon(iconActor, icon);
+            Ad01PariIcon(iconActor, icon);
+            Ad01DaryaIcon(iconActor, icon, target);
+            Ad01SwordIcon(iconActor, icon);
+            FafnirIcon(iconActor, icon, target);
+            ArkAngelsIcon(iconActor, icon);
+            ShadowLordIcon(iconActor, icon);
+            BruteIcon(iconActor, icon, target);
+            HowlingIcon(iconActor, icon);
+            DancingIcon(iconActor, icon, target);
+            CrescentCEIcon(iconActor, icon);
+            CE115Icon(iconActor, icon);
+            DawntrailQuestIcon(iconActor, icon);
+            MenphinaIcon(iconActor, icon);
+            ThaliakIcon(iconActor, icon, target);
+            AegisIcon(iconActor, icon, target);
+            CompoundIcon(iconActor, icon);
+            if (IsSuperiorFlight && Active && Primary != null && !iconActor.IsPet)
+                SuperiorBait.Icon(icon, Primary, iconActor, Now);
             DeathgazeIcon(iconActor, icon);
             Cll1Icon(iconActor, icon, target);
             ArtIcon(iconActor, icon, target);
@@ -155,6 +216,7 @@ internal sealed partial class BozjaEncounter
             DahuSavageIcon(iconActor, icon, target);
             SeekerIcon(iconActor, icon, target);
             GauntletIcon(iconActor, icon);
+            DuelP2Icon(iconActor, icon, target);
         }
         if (!Active || Primary == null || icon is < 79 or > 82
             || Definition.Rules.FirstOrDefault(r => r.Kind == BozjaRuleKind.Hailfire) is not { } rule

@@ -5,7 +5,7 @@ using MasterPlayer.Scripting;
 namespace MasterPlayer.Scripts.Fates;
 
 [MechanicScript("FATE：湿度猎手——除湿之火", [1252],
-    "masterplayer.fate.adelicatebalance", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。")]
+    "masterplayer.fate.adelicatebalance", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。", DefaultEnabled = true)]
 public sealed class ADelicateBalance : CrescentFateScript
 {
     public ADelicateBalance() : base(0x46B8) { }

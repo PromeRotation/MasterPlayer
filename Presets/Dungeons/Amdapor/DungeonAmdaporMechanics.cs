@@ -21,11 +21,11 @@ internal sealed partial class DungeonEncounter
 
     private void SynchronizeAmdapor()
     {
-        if (Active?.BossOid != 0x5CC || _now < plagueEventTime.AddSeconds(.5)) return;
+        if (Active?.BossOid != 0x5CC || currentTime < plagueEventTime.AddSeconds(.5)) return;
         var target = _actors.GetValueOrDefault(PrimaryId)?.Tethers?.GetValueOrDefault(1u) ?? 0;
         if (target == plagueTarget) return;
         plagueTarget = target;
-        plagueActivation = _now.AddSeconds(6.1);
+        plagueActivation = currentTime.AddSeconds(6.1);
     }
 
     internal void Tether(ulong target, uint tether, bool present, DateTime now, ulong source = 0)

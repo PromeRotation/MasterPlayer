@@ -33,7 +33,7 @@ internal sealed partial class DungeonEncounter
             if (target == 0) shinryuTethers.Remove(source);
             else if (!shinryuTethers.TryGetValue(source, out var previous)
                 || previous.Player != target && previous.Enemy != target)
-                ShinryuTether(source, target, 9, true, _now, snapshot: true);
+                ShinryuTether(source, target, 9, true, currentTime, snapshot: true);
         }
     }
 

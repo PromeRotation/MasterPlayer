@@ -86,7 +86,7 @@ internal sealed partial class DungeonEncounter
             if (!correction || !barP3Clocks.TryGetValue(cast.Source, out var clock) || raw && !clock.Raw)
             {
                 var total = Math.Max(.05f, totalTime ?? (float)(cast.FinishAt - cast.StartedAt).TotalSeconds - .3f);
-                barP3Clocks[cast.Source] = (total, Math.Clamp((float)(_now - observedStart).TotalSeconds, 0, total), _now, raw);
+                barP3Clocks[cast.Source] = (total, Math.Clamp((float)(currentTime - observedStart).TotalSeconds, 0, total), currentTime, raw);
             }
         }
         barP3Started[cast.Source] = cast;
@@ -113,7 +113,7 @@ internal sealed partial class DungeonEncounter
                 else barP3Bursts[index] = line with
                 {
                     Next = cast.Location + line.Advance,
-                    Activation = _now.AddSeconds(1.2),
+                    Activation = currentTime.AddSeconds(1.2),
                     Remaining = line.Remaining - 1,
                 };
                 barP3BurstsDirty = true;
@@ -151,14 +151,14 @@ internal sealed partial class DungeonEncounter
 
     private void BarP3Update()
     {
-        BarP3AdvanceClocks(_now);
+        BarP3AdvanceClocks(currentTime);
         if (!barP3BurstsDirty) return;
         barP3BurstsDirty = false;
         barP3BurstAoes.Clear();
         // Source caches all futures, then all heads, only when the line count/version changes.
         foreach (var line in barP3Bursts)
         {
-            var at = line.Activation > _now ? line.Activation : _now;
+            var at = line.Activation > currentTime ? line.Activation : currentTime;
             var position = line.Next;
             for (var i = 1; i < Math.Min(line.Remaining, 4); ++i)
             {
@@ -251,7 +251,7 @@ internal sealed partial class DungeonEncounter
         foreach (var cast in barP3Raidwides)
             foreach (var actor in _actors.Values.Where(a => !a.Dead && a.PartySlot >= 0))
                 yield return new(actor.Id, actor.PartySlot, actor.PartyRole, actor.Name,
-                    _now.AddSeconds(BarP3Remaining(cast.Source)), "Raidwide");
+                    currentTime.AddSeconds(BarP3Remaining(cast.Source)), "Raidwide");
     }
 
     private IEnumerable<string> BarP3Hints(Vector3? position)

@@ -26,7 +26,7 @@ internal sealed partial class DungeonEncounter
                 module.YaquaruInitialized = true;
                 module.YaquaruPuddles.AddRange(palaceGuideActors.Values.Where(a => a.Actor.Oid == 0x1E9998 && a.Actor.EventState != 7));
             }
-            module.YaquaruHeavy.Observe(_actors.Values, PalaceEarlyPairRoster(), _now);
+            module.YaquaruHeavy.Observe(_actors.Values, PalaceEarlyPairRoster(), currentTime);
         }
         if (IsBlackRider)
         {

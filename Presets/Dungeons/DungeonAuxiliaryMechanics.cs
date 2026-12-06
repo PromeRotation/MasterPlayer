@@ -164,11 +164,11 @@ internal sealed partial class DungeonEncounter
         if (territory == StigmaCatalog.TERRITORY && Active?.BossOid == 0x3428) return StigmaFacing(player, rotation);
         if (Active?.BossOid == 0x1AFE) return SirenFacing(player, rotation);
         if (VisibleCarnivaleEyes != null && Active == null) return null;
-        var directions = Gazes.Where(c => c.FinishAt <= _now.AddSeconds(.75))
+        var directions = Gazes.Where(c => c.FinishAt <= currentTime.AddSeconds(.75))
             .Where(c => c.Rule.Action is not (11900 or 11922 or 14691 or 14951 or 14875 or 36624 or 3281 or 6403 or 37523 or 37537 or 17198 or 21090 or 40743 or 40757) && !NativeTreasureCatalog.GazeAction(c.Rule.Action)
                 || Vector2.DistanceSquared(new(c.Location.X, c.Location.Z), new(player.X, player.Z)) <= 10000f * 10000f)
             .Select(c => (Center: MathF.Atan2(c.Location.X - player.X, c.Location.Z - player.Z), HalfWidth: MathF.PI / 4))
-            .Concat(TreasureHexDirections(player).Where(d => d.Activation <= _now.AddSeconds(.75))
+            .Concat(TreasureHexDirections(player).Where(d => d.Activation <= currentTime.AddSeconds(.75))
                 .Select(d => (d.Center, d.HalfWidth))).ToArray();
         return DungeonFacingDirections.Solve(directions, rotation);
     }

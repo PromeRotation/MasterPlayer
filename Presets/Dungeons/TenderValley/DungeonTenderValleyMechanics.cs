@@ -35,7 +35,7 @@ internal sealed partial class DungeonEncounter
             if (Active.BossOid == 0x4164 && a.Oid is 0x1EBA86 or 0x1EBA87 or 0x1EBA88)
                 tenderSludge.Add(a.Id);
             if (Active.BossOid == 0x4253 && a.Tethers?.ContainsKey(37) == true && !tenderTetherObserved.Contains(a.Id))
-                TenderTether(a.Id, 37, true, _now);
+                TenderTether(a.Id, 37, true, currentTime);
         }
     }
 

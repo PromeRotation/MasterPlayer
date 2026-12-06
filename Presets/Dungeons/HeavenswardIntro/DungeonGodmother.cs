@@ -46,7 +46,7 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsGodmother || Active == null || actor.Oid != 0x18E9
             || !godmotherActors.TryGetValue(actor.Id, out var state) || !godmotherCreated.Add(state)) return;
-        godmotherExplosions.Add(new(++godmotherGeneration, state, QuantizedDungeonPosition(actor.Position), _now.AddSeconds(10)));
+        godmotherExplosions.Add(new(++godmotherGeneration, state, QuantizedDungeonPosition(actor.Position), currentTime.AddSeconds(10)));
     }
 
     private void GodmotherFinish(DungeonPendingCast cast)

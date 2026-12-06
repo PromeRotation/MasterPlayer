@@ -9,5 +9,5 @@ namespace MasterPlayer.Scripts.Hunts;
     152u, 153u, 154u, 155u, 156u, 180u, 250u, 397u, 398u, 399u, 400u, 401u, 402u,
     612u, 613u, 614u, 620u, 621u, 622u, 813u, 814u, 815u, 816u, 817u, 818u,
     956u, 957u, 958u, 959u, 960u, 961u, 1187u, 1188u, 1189u, 1190u, 1191u, 1192u],
-    "masterplayer.hunts.simple", "1.0.0", "XSZ", "按敌人实例处理范围与伤害预告；保留局部地形。")]
+    "masterplayer.hunts.simple", "1.0.0", "XSZ", "按敌人实例处理范围与伤害预告；保留局部地形。", DefaultEnabled = true)]
 public sealed class SimpleHunts : SimpleHuntScript;

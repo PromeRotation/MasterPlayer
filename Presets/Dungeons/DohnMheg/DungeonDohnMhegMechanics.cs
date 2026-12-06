@@ -145,7 +145,7 @@ internal sealed partial class DungeonEncounter
             if (!dohnSaplings.Contains(sapling.Id))
             {
                 dohnSaplings.Add(sapling.Id);
-                dohnFeedingAt = dohnBirths.GetValueOrDefault(sapling.Id, _now).AddSeconds(10.9);
+                dohnFeedingAt = dohnBirths.GetValueOrDefault(sapling.Id, currentTime).AddSeconds(10.9);
             }
         dohnSaplings.RemoveAll(id => !_actors.TryGetValue(id, out var actor) || actor.Dead);
         foreach (var actor in _actors.Values.Where(a => !a.Dead && !dohnTetherEvents.Contains(a.Id)))

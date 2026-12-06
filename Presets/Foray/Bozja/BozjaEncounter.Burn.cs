@@ -20,7 +20,7 @@ internal sealed partial class BozjaEncounter
 
     private void ObserveBurnRawCast(BozjaActor actor)
     {
-        if (!IsBurn && !IsGauntlet && !IsAllianceTrash) return;
+        if (!IsBurn && !IsGauntlet && !IsAllianceTrash && !IsDawntrailQuest) return;
         var next = actor.Actor.Cast is { } raw ? raw with
         {
             Rotation = raw.Rotation ?? actor.Actor.Rotation,
@@ -219,6 +219,6 @@ internal sealed partial class BozjaEncounter
     internal IEnumerable<BozjaEye> EyesFor(BozjaActor? viewer)
     {
         if (IsCll4 && Cll4DawonArena) return [];
-        return viewer == null ? Eyes : Eyes.Concat(BurnEyes(viewer)).Concat(GauntletEyes(viewer)).Concat(OwainEyes(viewer));
+        return viewer == null ? Eyes.Concat(Drs1Eyes()) : Eyes.Concat(Drs1Eyes()).Concat(DrsPart2Eyes(viewer)).Concat(BurnEyes(viewer)).Concat(GauntletEyes(viewer)).Concat(OwainEyes(viewer)).Concat(AlthykEyes(viewer)).Concat(DuelEyes(viewer)).Concat(C03AaiEyes(viewer)).Concat(EndwalkerSavageEyes());
     }
 }

@@ -65,7 +65,7 @@ internal sealed partial class DungeonEncounter
         if (completed && cast.Rule.Action == 15903)
         {
             anyderGrowthHits = 0;
-            RefreshAnyderGrowth(_now);
+            RefreshAnyderGrowth(currentTime);
         }
     }
 

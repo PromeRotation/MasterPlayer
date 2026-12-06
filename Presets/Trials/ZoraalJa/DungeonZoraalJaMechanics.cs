@@ -57,7 +57,7 @@ internal sealed partial class DungeonEncounter
                     // Preserve the prior raw baseline while an older snapshot
                     // catches up. A later distinct raw state can supersede a
                     // packet that never received its matching snapshot.
-                    if (next == previous || _now < pending.At.AddSeconds(.5)) continue;
+                    if (next == previous || currentTime < pending.At.AddSeconds(.5)) continue;
                     zoraalPendingTethers.Remove(key);
                     if (next != 0) ZoraalAddTrack(key.Item1);
                 }
@@ -123,7 +123,7 @@ internal sealed partial class DungeonEncounter
         if (!IsZoraalJa || Active?.BossOid != 0x42B4 || Arena == null) return;
         if (index == 0x20 && state == 0x00020001)
             zoraalTransition = new("zoraal/transition", "场地收缩预告", ZoraalJaCatalog.Transition(Arena.Position.Y),
-                Arena.Position, Activation: _now.AddSeconds(8));
+                Arena.Position, Activation: currentTime.AddSeconds(8));
         if (index == 0x20 && state == 0x00080004)
         {
             zoraalTransition = null;
@@ -137,7 +137,7 @@ internal sealed partial class DungeonEncounter
         if (!IsZoraalJa || Active?.BossOid != 0x42B4) return;
         var key = (source, id);
         var previous = zoraalPendingTethers.TryGetValue(key, out var pending) ? pending.Target : zoraalRawTethers.GetValueOrDefault(key);
-        zoraalPendingTethers[key] = (present ? target : 0, _now);
+        zoraalPendingTethers[key] = (present ? target : 0, currentTime);
         // Raw capture and the packet describe one tether state transition.
         if (present && previous != target) ZoraalAddTrack(source);
     }
@@ -159,13 +159,13 @@ internal sealed partial class DungeonEncounter
         var adjusted = offset + shift;
         var position = QuantizedDungeonPosition(new(100 + right.X * adjusted, actor.Position.Y, 100 + right.Y * adjusted));
         zoraalTracks.Add(new($"zoraal/track/{++zoraalKey}", "连线飞剑预判", new RectangleTemplate(5, 20),
-            position, rotation, Activation: _now.AddSeconds(13.3)));
+            position, rotation, Activation: currentTime.AddSeconds(13.3)));
     }
 
     private void ZoraalIcon(ulong source, uint icon)
     {
         if (!IsZoraalJa || Active?.BossOid != 0x42B4 || icon != 376 || !zoraalActors.TryGetValue(source, out var actor)) return;
-        zoraalSpreads.Add((actor, _now.AddSeconds(5.1), ++zoraalKey));
+        zoraalSpreads.Add((actor, currentTime.AddSeconds(5.1), ++zoraalKey));
     }
 
     private void ZoraalEffect(ulong source, uint action, ulong target)
@@ -178,7 +178,7 @@ internal sealed partial class DungeonEncounter
             zoraalSpreads.RemoveAt(index >= 0 ? index : 0);
         }
         if (action == 35567 && zoraalActors.TryGetValue(source, out var caster) && zoraalActors.TryGetValue(target, out var victim))
-            zoraalStacks.Add((caster, victim, _now.AddSeconds(5.4), ++zoraalKey));
+            zoraalStacks.Add((caster, victim, currentTime.AddSeconds(5.4), ++zoraalKey));
         if (action == 37750 && ++zoraalStackHits >= 4 && zoraalStacks.Count > 0)
         {
             zoraalStacks.RemoveAt(0);

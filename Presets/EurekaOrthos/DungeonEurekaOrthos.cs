@@ -1,6 +1,7 @@
 using System.Numerics;
 using MasterPlayer.Spatial.Geometry;
 using MasterPlayer.Spatial.SafeZone;
+using MasterPlayer.Mechanics.Shared;
 
 namespace MasterPlayer.Mechanics.Dungeons;
 
@@ -149,13 +150,12 @@ internal sealed partial class DungeonEncounter
         {
             var angle = caster.Rotation;
             var diagonals = new[] { -45.003f, 44.998f, 134.999f, -135.005f };
-            const float degreesToRadians = MathF.PI / 180f;
             var diagonal = diagonals.Any(degrees =>
             {
-                var difference = angle - degrees * degreesToRadians;
+                var difference = angle - degrees * MathConstants.DegToRad;
                 while (difference < -MathF.PI) difference += MathF.Tau;
                 while (difference > MathF.PI) difference -= MathF.Tau;
-                return MathF.Abs(difference) <= degreesToRadians;
+                return MathF.Abs(difference) <= MathConstants.DegToRad;
             });
             position += direction * (diagonal ? 22.627417f : 22f);
         }

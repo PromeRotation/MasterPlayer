@@ -111,13 +111,13 @@ internal sealed partial class DungeonEncounter
     {
         if (territory != XelphatolCatalog.TERRITORY) return;
         if (Active?.BossOid == 0x17B5 && xelArenaWarning == null && _actors.GetValueOrDefault(PrimaryId)?.Position.Z > -10)
-            XelSiegeWarning(false, _now);
+            XelSiegeWarning(false, currentTime);
         if (Active?.BossOid == 0x179F)
         {
             if (!xelShrunk && xelArenaWarning == null)
             {
                 var ring = XelphatolArenas.DotoliRing(Arena!.Position.Y);
-                xelArenaWarning = new("xel/dotoli/ring", "缩场预告", new DungeonShapeTemplate(ring), ring.Position, Activation: _now.AddSeconds(4));
+                xelArenaWarning = new("xel/dotoli/ring", "缩场预告", new DungeonShapeTemplate(ring), ring.Position, Activation: currentTime.AddSeconds(4));
             }
             var fresh = false;
             foreach (var wind in _actors.Values.Where(a => a.Oid == 0x17A0))
@@ -126,7 +126,7 @@ internal sealed partial class DungeonEncounter
         }
         foreach (var id in xelSpreads.Keys.Where(id => !_actors.TryGetValue(id, out var a) || a.Dead).ToArray()) xelSpreads.Remove(id);
         foreach (var id in xelStacks.Keys.Where(id => !_actors.TryGetValue(id, out var a) || a.Dead).ToArray()) xelStacks.Remove(id);
-        if (xelHotBlast != null && _now >= xelHotBlast.FinishAt.AddSeconds(1)) xelHotBlast = null;
+        if (xelHotBlast != null && currentTime >= xelHotBlast.FinishAt.AddSeconds(1)) xelHotBlast = null;
     }
 
     private void XelRemoved(ulong id)

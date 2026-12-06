@@ -67,6 +67,6 @@ internal sealed partial class BozjaEncounter
         }
         // GenericBaitAway uses the first raw bait clock, including a dead
         // source retained ahead of the currently active baits.
-        if (mask != 0) yield return new(mask, Casts.First(c => c.Rule == rule).Activation, IsVirtue ? "Tankbuster" : "Raidwide");
+        if (mask != 0) yield return new(mask, Casts.First(c => c.Rule == rule).Activation, IsRokkonGorai || IsEnenra || IsTimesBygone || IsNaldthal || IsRhalgrDestroyer || IsAzeyma || IsFalseIdol || IsSuperiorFlight || IsVirtue || IsAegis || IsCompound || IsKnave ? "Tankbuster" : "Raidwide");
     }
 }

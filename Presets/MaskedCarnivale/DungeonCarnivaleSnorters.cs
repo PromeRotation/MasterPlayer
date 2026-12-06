@@ -11,15 +11,15 @@ internal sealed partial class DungeonEncounter
     private void CarnivaleSnorterCreated(CarnivaleModuleState module, AlphaActorState actor)
     {
         var state = module.Snorter!;
-        if (actor.Actor.Oid == 0x2CEC) state.ExplosiveCreatedAt = _now;
+        if (actor.Actor.Oid == 0x2CEC) state.ExplosiveCreatedAt = currentTime;
         if (actor.Actor.Oid != 0x2CF9 || CarnivaleEnemies(0x2CF9).Count() != 8) return;
-        state.FungahActivation = _now.AddSeconds(5d);
+        state.FungahActivation = currentTime.AddSeconds(5d);
         if (CarnivaleEnemies(0x2CEC).FirstOrDefault() is not { } explosive) return;
         var p = new Vector2(explosive.Position.X, explosive.Position.Z);
         foreach (var special in new Vector2[] { new(96, 94), new(92, 100), new(96, 106), new(108, 100) })
             if (MathF.Abs(p.X - special.X) <= 3 && MathF.Abs(p.Y - special.Y) <= 3)
             {
-                state.FungahActivation = _now.AddSeconds(5.3d);
+                state.FungahActivation = currentTime.AddSeconds(5.3d);
                 state.OtherPatterns = true;
                 break;
             }
@@ -36,7 +36,7 @@ internal sealed partial class DungeonEncounter
             {
                 var state = module.Snorter!;
                 state.Bombs.Add((++state.Generation, actor));
-                state.ExplosionActivation = _now.AddSeconds(6d);
+                state.ExplosionActivation = currentTime.AddSeconds(6d);
             }
         }
     }
@@ -78,7 +78,7 @@ internal sealed partial class DungeonEncounter
                 foreach (var cast in CarnivaleOrderedCasts.Where(c => c.Rule.Action == 19266))
                     state.SnortEffectEnds = cast.FinishAt.AddSeconds(2.5d);
             }
-            if (state.SnortEffectEnds != default && state.SnortEffectEnds < _now)
+            if (state.SnortEffectEnds != default && state.SnortEffectEnds < currentTime)
                 state.SnortEffectEnds = default;
         }
     }
@@ -86,11 +86,11 @@ internal sealed partial class DungeonEncounter
     private IEnumerable<DungeonAmbientAoe> CarnivaleSnorterExplosions()
     {
         if (CarnivaleSnorter is not { } state || carnivaleSelected == null) yield break;
-        if (state.SnortEffectEnds != default && state.SnortEffectEnds <= _now) yield break;
+        if (state.SnortEffectEnds != default && state.SnortEffectEnds <= currentTime) yield break;
         foreach (var bomb in state.Bombs)
         {
             var position = bomb.Actor.Actor.Position;
-            if (state.SnortEffectEnds > _now)
+            if (state.SnortEffectEnds > currentTime)
             {
                 var delta = position - carnivaleSelected.Primary.Actor.Position;
                 delta.Y = 0;
@@ -131,7 +131,7 @@ internal sealed partial class DungeonEncounter
         if (CarnivaleEnemies(0x2CEC).FirstOrDefault() is { } first)
         {
             if (!first.Dead) yield return $"A {first.Name} spawned, destroy it asap.";
-            if (first.Targetable) yield return $"Explosion in ca.: {Math.Max(35 - (_now - state.ExplosiveCreatedAt).TotalSeconds, 0):f1}s";
+            if (first.Targetable) yield return $"Explosion in ca.: {Math.Max(35 - (currentTime - state.ExplosiveCreatedAt).TotalSeconds, 0):f1}s";
         }
         var bombs = CarnivaleSnorterExplosions().ToArray();
         if (bombs.Any(a => a.Shape.Resolve(a.Position, 0, null).Contains(position)))

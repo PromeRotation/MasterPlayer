@@ -14,6 +14,7 @@ namespace MasterPlayer.Scripting;
 [AttributeUsage(AttributeTargets.Class)]
 internal sealed class MechanicScriptAttribute : Attribute
 {
+    public bool DefaultEnabled { get; init; }
     public MechanicScriptAttribute(string name, uint[] territorys, string guid, string version, string author, string note)
         => _ = (name, territorys, guid, version, author, note);
 }
@@ -33,6 +34,10 @@ public abstract class MasterPlayerScript
     protected virtual void OnUpdate(float deltaTime) { }
     protected virtual void OnStop() { }
     public virtual IEnumerable<string> GetMechanisms() => [];
+    public virtual bool HandlesCast(LogSystemCastStartEvent cast) => false;
+    public virtual bool SuppressesTerritoryModules => true;
+    public virtual string? PredictedDamageText { get; protected set; }
+    public virtual string? MechanicHintsText { get; protected set; }
     public bool IsMechanismEnabled(string mechanism) => mechanism != "文字提示";
     protected void Log(string text) => throw new NotSupportedException(text);
     protected void LogError(string text) => Errors.Add(text);

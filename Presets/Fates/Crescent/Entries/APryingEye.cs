@@ -5,7 +5,7 @@ using MasterPlayer.Scripting;
 namespace MasterPlayer.Scripts.Fates;
 
 [MechanicScript("FATE：监视之瞳——岛屿监视者", [1252],
-    "masterplayer.fate.apryingeye", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。")]
+    "masterplayer.fate.apryingeye", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。", DefaultEnabled = true)]
 public sealed class APryingEye : CrescentFateScript
 {
     public APryingEye() : base(0x47DC) { }

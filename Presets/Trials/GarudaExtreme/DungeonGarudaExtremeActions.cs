@@ -7,7 +7,7 @@ internal sealed partial class DungeonEncounter
         if (!IsGarudaExtreme || !GarudaExAi || plume.Oid != 0x600 || plume.TargetId == PlayerId
             || _actors.GetValueOrDefault(PlayerId) is not { } player || !ThornTank(player)
             || _actors.GetValueOrDefault(plume.TargetId) is not { } tank || !HasStatus(tank, 379)) return false;
-        var stacks = statusChanges.TryGetValue((tank.Id, 379), out var change) && _now < change.ChangedAt.AddSeconds(.5)
+        var stacks = statusChanges.TryGetValue((tank.Id, 379), out var change) && currentTime < change.ChangedAt.AddSeconds(.5)
             ? change.Param : tank.StatusParams?.GetValueOrDefault(379u) ?? 0;
         return stacks >= 2;
     }

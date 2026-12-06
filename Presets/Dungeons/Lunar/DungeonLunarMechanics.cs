@@ -42,7 +42,7 @@ internal sealed partial class DungeonEncounter
                     var delay = lunarConfluences == 0 ? 8.1 : 25.9;
                     if (lunarConfluences > 1) delay = 32;
                     lunarCrosses.Add(new($"lunar/cross/{++lunarSerial}", "魔杖连续十字", new DungeonCrossTemplate(40, 4),
-                        QuantizedDungeonPosition(actor.Position), actor.Rotation, Activation: _now.AddSeconds(delay)));
+                        QuantizedDungeonPosition(actor.Position), actor.Rotation, Activation: currentTime.AddSeconds(delay)));
                 }
                 if (actor.Statuses?.Contains(3364u) == true) { lunarDoom.Add(actor.Id); lunarDoomUnconfirmed.Remove(actor.Id); }
                 else if (lunarDoomLosses.Remove(actor.Id) || !lunarDoomUnconfirmed.Contains(actor.Id)) lunarDoom.Remove(actor.Id);

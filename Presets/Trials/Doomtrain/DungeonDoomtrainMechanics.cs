@@ -75,7 +75,7 @@ internal sealed partial class DungeonEncounter
         { length = ground ? 20 : 10; offset = ground ? 0 : 20; }
         if (doomCar == 5 && actor.Position.X > 105)
         { length = 10; offset = ground ? 0 : 10; }
-        doomLevin.Add((DoomActor(actor), _now.AddSeconds(7), length, offset, ++doomKey));
+        doomLevin.Add((DoomActor(actor), currentTime.AddSeconds(7), length, offset, ++doomKey));
     }
 
     private void DoomCast(DungeonPendingCast cast)
@@ -189,11 +189,11 @@ internal sealed partial class DungeonEncounter
         if (icon == 343 && DoomEnabled(DoomtrainComponent.TankBait))
         {
             if (!doomActors.TryGetValue(target, out var victim)) doomActors.TryGetValue(source, out victim);
-            if (victim != null) doomTankBaits.Add((victim, _now.AddSeconds(5), ++doomKey));
+            if (victim != null) doomTankBaits.Add((victim, currentTime.AddSeconds(5), ++doomKey));
         }
         if (icon == 642 && DoomEnabled(DoomtrainComponent.Ray)
             && doomActors.TryGetValue(source, out var caster) && doomActors.TryGetValue(target, out var player))
-            doomRays.Add((caster, player, _now.AddSeconds(9.7), ++doomKey));
+            doomRays.Add((caster, player, currentTime.AddSeconds(9.7), ++doomKey));
     }
 
     private void DoomStatus(ulong actor, uint status, bool present, ushort param, DateTime? expiry, ulong source)

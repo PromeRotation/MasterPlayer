@@ -54,7 +54,7 @@ internal sealed partial class DungeonEncounter
         {
             if (!_actors.Values.Any(a => a.Oid == 0x7EA && !a.Dead)) twinDreadTarget = 0;
             if (twinTwisterPositions.Count == 0 && _actors.GetValueOrDefault(PrimaryId)?.Cast is { Action: 1249 } cast
-                && cast.FinishAt <= _now)
+                && cast.FinishAt <= currentTime)
                 twinTwisterPositions.AddRange(_actors.Values.Where(a => a.PartySlot >= 0 && !a.Dead).Select(a => (a.Position, cast.FinishAt)));
             // Source clears predictions even when the first observed object has EventState 7.
             if (_actors.Values.Any(a => a.Oid == 0x1E8910)) twinTwisterPositions.Clear();
@@ -73,7 +73,7 @@ internal sealed partial class DungeonEncounter
         if (twinSentenceCasts.TryGetValue(cast.Source, out var previous)
             && Math.Abs((cast.StartedAt - previous).TotalSeconds) < .25) return;
         twinSentenceCasts[cast.Source] = cast.StartedAt;
-        twinNextSentence = _now.AddSeconds(36);
+        twinNextSentence = currentTime.AddSeconds(36);
         twinTankedByOT = !twinTankedByOT;
     }
 
@@ -82,7 +82,7 @@ internal sealed partial class DungeonEncounter
         if (!IsTwintania || Active == null) return;
         if (TwinCommonActive)
         {
-            if (action == 1240) twinNextPlummet = _now.AddSeconds(12.5);
+            if (action == 1240) twinNextPlummet = currentTime.AddSeconds(12.5);
             if (action == 1458) ++twinSentenceHits;
         }
         if (TwinP2)
@@ -90,18 +90,18 @@ internal sealed partial class DungeonEncounter
             if (action == 1452)
             {
                 twinFireball = TwinMark(target);
-                twinFireballAt = _now.AddSeconds(4.5); twinNextFireball = _now.AddSeconds(25);
+                twinFireballAt = currentTime.AddSeconds(4.5); twinNextFireball = currentTime.AddSeconds(25);
             }
             if (action == 1246) twinFireball = 0;
             if (action == 1451)
             {
                 twinConflag = TwinMark(target);
-                twinConflagAt = _now.AddSeconds(2.5); twinNextConflag = _now.AddSeconds(35);
+                twinConflagAt = currentTime.AddSeconds(2.5); twinNextConflag = currentTime.AddSeconds(35);
             }
         }
         if (TwinDiveActive)
         {
-            if (action == 1456) { twinDiveTarget = _actors.GetValueOrDefault(target)?.Position; twinDiveAt = _now.AddSeconds(1.7); }
+            if (action == 1456) { twinDiveTarget = _actors.GetValueOrDefault(target)?.Position; twinDiveAt = currentTime.AddSeconds(1.7); }
             if (action == 1247) twinDiveTarget = null;
         }
         if (twinStage == 17 && action == 1248) ++twinProfusionHits;
@@ -115,7 +115,7 @@ internal sealed partial class DungeonEncounter
         }
         if ((twinStage == 0 && action == 1243 || TwinP5 && action == 670)
             && (_actors.GetValueOrDefault(target)?.Position ?? location) is { } position)
-            twinPuddles.Add((position, TwinP5 ? _now.AddSeconds(1.5) : _now, ++twinPuddleKey));
+            twinPuddles.Add((position, TwinP5 ? currentTime.AddSeconds(1.5) : currentTime, ++twinPuddleKey));
     }
 
     private void TwinStatus(ulong target, uint status, bool present, DateTime? expiry)
@@ -126,16 +126,16 @@ internal sealed partial class DungeonEncounter
             twinFettered.Add(target);
             if (target == twinConflag) twinConflag = 0;
         }
-        if (status == 348) twinDisseminate[target] = (expiry ?? default, _now, present);
+        if (status == 348) twinDisseminate[target] = (expiry ?? default, currentTime, present);
     }
 
     private bool TwinKillHygieia()
     {
         var asclepius = _actors.Values.FirstOrDefault(a => a.Oid == 0x7E9);
         if (asclepius == null) return true;
-        if (twinDisseminate.TryGetValue(asclepius.Id, out var pending) && _now < pending.At.AddSeconds(.5))
-            return !pending.Present || (pending.Expiry - _now).TotalSeconds < 10;
-        return !HasStatus(asclepius, 348) || (asclepius.StatusExpirations?.GetValueOrDefault(348u) - _now)?.TotalSeconds < 10;
+        if (twinDisseminate.TryGetValue(asclepius.Id, out var pending) && currentTime < pending.At.AddSeconds(.5))
+            return !pending.Present || (pending.Expiry - currentTime).TotalSeconds < 10;
+        return !HasStatus(asclepius, 348) || (asclepius.StatusExpirations?.GetValueOrDefault(348u) - currentTime)?.TotalSeconds < 10;
     }
 
     private static string TwinCombatRole(DungeonActor actor) => actor.ClassJob switch

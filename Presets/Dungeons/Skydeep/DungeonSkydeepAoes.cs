@@ -18,7 +18,7 @@ internal sealed partial class DungeonEncounter
             yield return new($"sky/bubble/{serial}/display", "移动泡泡", new DungeonCapsuleTemplate(1.1f, 3),
                 bubble.Position, bubble.Rotation, Navigate: false);
             yield return new($"sky/bubble/{serial}/nav", "移动泡泡预测", new DungeonCapsuleTemplate(1.1f, 3),
-                bubble.Position, bubble.Rotation, Display: false, Activation: _now.AddSeconds(1.5));
+                bubble.Position, bubble.Rotation, Display: false, Activation: currentTime.AddSeconds(1.5));
             yield return new($"sky/bubble/{serial}/obstacle", "泡泡障碍", new CircleTemplate(1.1f),
                 bubble.Position, Display: false, Obstacle: true);
         }
@@ -39,7 +39,7 @@ internal sealed partial class DungeonEncounter
                 [new RectangleGeometry(Arena.Position, 0, 3, 80)]), Arena.Position, Display: false,
                 Activation: impact?.FinishAt ?? skyStones[0].Activation);
         }
-        if (skyShatters.Count > 0 && skyShatters[0].Activation!.Value.AddSeconds(-6) <= _now)
+        if (skyShatters.Count > 0 && skyShatters[0].Activation!.Value.AddSeconds(-6) <= currentTime)
             foreach (var shatter in skyShatters) yield return shatter;
         foreach (var action in new uint[] { 36677, 36667, 36707 })
         {

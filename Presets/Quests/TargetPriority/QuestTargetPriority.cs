@@ -59,9 +59,9 @@ internal static class QuestTargetPriority
     internal static ulong Select(uint territory, IEnumerable<ReplayActorState> actors, ulong current, Vector3 position,
         IReadOnlySet<ulong>? party = null, uint? allowedFateId = null, Func<ReplayActorState, int?>? assignedPriority = null, float? playerHeight = null)
     {
-        if (territory is 827 or 1252 or 1346 || territory == 920 && assignedPriority != null)
+        if (territory is 827 or 1252 or 1346 || territory is 1137 or 1179 or 1180 or 734 or 917 or 920 or 1054 or 1118 or 1069 or 1315 or 1368 && assignedPriority != null)
         {
-            // Native foray modules use the active module path: normalize all candidates
+            // Native modules use the active module path: normalize all candidates
             // before selecting the nearest highest-priority target in X/Z.
             var candidates = actors.Where(LegalTarget).Select(a => (Actor: a,
                 Priority: EffectivePriority(territory, a, position with { Y = playerHeight ?? position.Y }, party, allowedFateId, assignedPriority))).ToList();
@@ -110,8 +110,8 @@ internal static class QuestTargetPriority
         else if (actor.AggroPlayer || actor.InCombat && party?.Contains(actor.TargetId) == true)
             priority = 0;
         if (priority == -1) return priority;
-        if (territory is not (827 or 1252 or 1346 or 1190 or 960 or 1192 or 814 or 540 or 957 or 818 or 545 or 547 or 552 or 1127 or 1128 or 1129) && actor.Statuses.Any(s => invincibleStatuses.Contains(s.Id))) priority = -2;
+        if (territory is not (1179 or 1180 or 827 or 1252 or 1346 or 1190 or 960 or 1192 or 814 or 540 or 957 or 818 or 545 or 547 or 552 or 1127 or 1128 or 1129) && actor.Statuses.Any(s => invincibleStatuses.Contains(s.Id))) priority = -2;
         var assigned = assignedPriority?.Invoke(actor) ?? AssignedPriority(territory, actor);
-        return PartialOverride(territory) ? assigned ?? priority : assigned ?? 0;
+        return territory is 1179 or 1180 or 1054 or 1118 or 1069 or 1315 or 1368 || PartialOverride(territory) ? assigned ?? priority : assigned ?? 0;
     }
 }

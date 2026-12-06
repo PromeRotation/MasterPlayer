@@ -56,7 +56,7 @@ internal sealed partial class DungeonEncounter
             case 30888:
                 if (_actors.GetValueOrDefault(cast.Source) is { } caster)
                     stepsLines.Add(new(++stepsLineId, caster.Position, cast.FinishAt,
-                        (cast.FinishAt > _now ? cast.FinishAt : _now).AddSeconds(1), 5));
+                        (cast.FinishAt > currentTime ? cast.FinishAt : currentTime).AddSeconds(1), 5));
                 break;
             case 30185:
                 stepsFlame = new("steps/flame", "连续吐息35次", RayRectangleTemplate.Symmetric(20, 500),
@@ -122,11 +122,11 @@ internal sealed partial class DungeonEncounter
                 yield return new("steps/cauterize", "向南离开俯冲区域", new RectangleTemplate(44, 78), Arena.Position + Vector3.UnitZ);
             else
                 yield return new("steps/cauterize", "俯冲", RayRectangleTemplate.Symmetric(44, 160), boss.Position, MathF.PI,
-                    Activation: boss.Cast?.FinishAt ?? _now);
+                    Activation: boss.Cast?.FinishAt ?? currentTime);
         }
         if (stepsScorching)
             yield return new("steps/scorching", "灼热吐息", new RectangleTemplate(20, 200), boss.Position, boss.Rotation,
-                Activation: boss.Cast?.FinishAt ?? _now);
+                Activation: boss.Cast?.FinishAt ?? currentTime);
         foreach (var actor in _actors.Values.Where(a => !a.Dead && a.Targetable && a.Oid is 0x3AB3 or 0x3AAB or 0x3AB6 or 0x3AC2 or 0x3AB8))
         {
             if (_actors.GetValueOrDefault(actor.TargetId) is not { } target) continue;

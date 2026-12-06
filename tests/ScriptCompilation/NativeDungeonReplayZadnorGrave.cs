@@ -84,8 +84,8 @@ internal static partial class NativeDungeonReplayRegression
         Check(ownerA.Length == 2 && ownerB.Length == 2
             && !beforeIds.Where(ownerA.Contains).SequenceEqual(ownerA)
             && !beforeIds.Where(ownerB.Contains).SequenceEqual(ownerB), "CE42 both owners require a real permutation before sorting");
-        visibility.GetType().GetMethod("SetPreviewOrder")!.Invoke(visibility, ["CE42-line-owner", ownerA]);
-        visibility.GetType().GetMethod("SetPreviewOrder")!.Invoke(visibility, ["CE42-line-owner-B", ownerB]);
+        visibility.GetType().GetMethod("SetPreviewOrder")!.Invoke(visibility, ["CE42-line-owner", ownerA, false]);
+        visibility.GetType().GetMethod("SetPreviewOrder")!.Invoke(visibility, ["CE42-line-owner-B", ownerB, false]);
         var orderedLines = AllLines();
         var queueA = new Queue<string>(ownerA);
         var queueB = new Queue<string>(ownerB);

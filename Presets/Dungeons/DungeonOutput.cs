@@ -10,11 +10,12 @@ internal sealed class DungeonOutput(ScriptSafeZoneApi safeZone, ScriptDrawApi dr
     Action<IReadOnlyList<SolverTeleporter>>? publishTeleporters = null)
 {
     private readonly Dictionary<string, (DungeonPendingCast Cast, SafeZoneAreaHandle Handle)> _areas = [];
-    private readonly HashSet<string> _previews = [];
+    private readonly HashSet<string> previews = [];
     private readonly Dictionary<string, (DungeonAmbientAoe Aoe, SafeZoneAreaHandle Handle)> ambientAreas = [];
     private readonly Dictionary<string, (Vector4[] Inputs, WorldPolygonTemplate[] Shapes)> adaptedGeometry = [];
     private readonly HashSet<string> activeAdaptations = [];
-    private IGeometryShape? _boundary;
+    private IGeometryShape? boundary;
+    private DateTime boundaryObservedAt;
 
     public void Apply(DungeonEncounter encounter, DateTime now, bool ripplesEnabled)
     {
@@ -28,11 +29,12 @@ internal sealed class DungeonOutput(ScriptSafeZoneApi safeZone, ScriptDrawApi dr
             || encounter.IsKefka && (!encounter.Kefka.Active || encounter.Kefka.Slot < 0)
             || encounter.IsThordan && (!encounter.Thordan.Active || encounter.Thordan.Slot < 0))
             navigationBoundary = null;
-        if (!ReferenceEquals(_boundary, navigationBoundary))
+        if (!ReferenceEquals(boundary, navigationBoundary))
         {
             Clear();
-            _boundary = navigationBoundary;
-            if (_boundary != null) manager.SetArenaBoundary(_boundary);
+            boundary = navigationBoundary;
+            boundaryObservedAt = now;
+            if (boundary != null) manager.SetArenaBoundary(boundary);
         }
         var wanted = new HashSet<string>();
         var casts = encounter.OutputCasts.Where(c => c.Value.Rule.Shape != null).ToDictionary();
@@ -151,9 +153,9 @@ internal sealed class DungeonOutput(ScriptSafeZoneApi safeZone, ScriptDrawApi dr
                 color: new Vector4(.7529412f, .7529412f, .7529412f, 1));
             }
         }
-        foreach (var id in _previews.Where(id => !wanted.Contains(id))) draw.Remove(id);
-        _previews.Clear();
-        _previews.UnionWith(wanted);
+        foreach (var id in previews.Where(id => !wanted.Contains(id))) draw.Remove(id);
+        previews.Clear();
+        previews.UnionWith(wanted);
         publishTeleporters?.Invoke(encounter.NativeTeleporters);
     }
 
@@ -373,14 +375,14 @@ internal sealed class DungeonOutput(ScriptSafeZoneApi safeZone, ScriptDrawApi dr
     {
         publishTeleporters?.Invoke([]);
         foreach (var source in _areas.Keys.ToArray()) RemoveArea(source);
-        foreach (var id in _previews) draw.Remove(id);
-        _previews.Clear();
+        foreach (var id in previews) draw.Remove(id);
+        previews.Clear();
         foreach (var area in ambientAreas.Values) safeZone.Remove(area.Handle);
         ambientAreas.Clear();
         adaptedGeometry.Clear();
         activeAdaptations.Clear();
-        if (_boundary != null && ReferenceEquals(manager.BuildSnapshot(DateTime.UtcNow).ArenaBoundary, _boundary)) manager.ClearArenaBoundary();
-        _boundary = null;
+        if (boundary != null && ReferenceEquals(manager.BuildSnapshot(boundaryObservedAt).ArenaBoundary, boundary)) manager.ClearArenaBoundary();
+        boundary = null;
     }
 
     private void RemoveArea(string source)

@@ -57,7 +57,7 @@ internal sealed partial class DungeonEncounter
                 && MathF.Abs(MathF.IEEERemainder(s.Rotation - cast.Rotation, MathF.Tau)) <= .05f);
             if (index < 0) continue;
             if (order == 2) module.Ballasts.RemoveAt(index);
-            else module.Ballasts[index] = module.Ballasts[index] with { Order = order + 1, Activation = _now.AddSeconds(.6) };
+            else module.Ballasts[index] = module.Ballasts[index] with { Order = order + 1, Activation = currentTime.AddSeconds(.6) };
         }
     }
 

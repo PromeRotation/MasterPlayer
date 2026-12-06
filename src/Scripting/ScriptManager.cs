@@ -223,7 +223,8 @@ public sealed class ScriptManager : IDisposable
             Author: attr?.Author ?? "未知",
             Note: attr?.Note ?? "",
             Region: RegionName(attr?.Territorys),
-            SourcePath: sourcePath);
+            SourcePath: sourcePath,
+            DefaultEnabled: attr?.DefaultEnabled ?? false);
     }
 
     private static string RegionName(uint[]? territorys)
@@ -464,15 +465,7 @@ public sealed class ScriptManager : IDisposable
 
     public bool IsScriptEnabled(string id)
         => MasterPlayerSettings.Instance.ScriptEnabled.TryGetValue(id, out var enabled) ? enabled
-            : Mechanics.PilgrimsTraverse.PtBossCatalog.IsScript(id)
-                || Mechanics.PalaceOfTheDead.PalaceCatalog.IsScript(id)
-                || Mechanics.Dungeons.CastrumAbaniaCatalog.IsScript(id)
-                 || Mechanics.Dungeons.ArrDungeonCatalog.IsScript(id)
-                 || Mechanics.Bozja.AllianceTrashCatalog.IsScript(id)
-                 || id is "masterplayer.hoh.floors" or "masterplayer.eureka.floors" or "masterplayer.pilgrims.floors" or "masterplayer.foray.hydatos"
-                     or "masterplayer.foray.bozja.south" or "masterplayer.foray.zadnor" or "masterplayer.foray.delubrum.normal" or "masterplayer.foray.delubrum.savage"
-                 || Mechanics.Fates.CrescentFateCatalog.Definitions.Any(d => id == $"masterplayer.fate.{d.Name.ToLowerInvariant()}")
-                 || id == Mechanics.Hunts.SimpleHuntCatalog.SCRIPT_ID;
+            : _descriptors.FirstOrDefault(d => string.Equals(d.Metadata.Id, id, StringComparison.OrdinalIgnoreCase))?.Metadata.DefaultEnabled == true;
 
     public void SetScriptEnabled(string id, bool enabled)
     {
@@ -613,14 +606,7 @@ public sealed class ScriptManager : IDisposable
 
     public bool IsGenericDodgeSuppressed(LogSystemCastStartEvent cast)
         => IsGenericDodgeSuppressed(cast.ActionId)
-           || _running.Values.Any(r => r.Script is VisualMechanicScript script && script.SuppressesGenericDodge(cast)
-                || r.Script is Mechanics.PalaceOfTheDead.PalaceScript palace && palace.HandlesCast(cast)
-                || r.Script is Mechanics.DeepDungeon.DeepDungeonFloorScript floor && floor.HandlesCast(cast)
-                || r.Script is Mechanics.Hunts.SimpleHuntScript hunt && hunt.HandlesCast(cast)
-                || r.Script is Mechanics.Fates.CrescentFateScript fate && fate.HandlesCast(cast)
-                || r.Script is Mechanics.Bozja.BozjaScript bozja && bozja.HandlesCast(cast)
-                || r.Script is Mechanics.Hydatos.HydatosScript hydatos && hydatos.HandlesCast(cast)
-                 || r.Script is Mechanics.Dungeons.DungeonScript dungeon && dungeon.HandlesCast(cast));
+           || _running.Values.Any(r => r.Script.HandlesCast(cast));
 
     private static Type[] GetAssemblyTypes(Assembly assembly)
     {

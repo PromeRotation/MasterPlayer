@@ -16,10 +16,10 @@ internal sealed partial class DungeonEncounter
         if (!IsArrTrial || Active == null) return;
         if (territory == ArrTrialCatalog.IFRIT && arrNailSpawn == default
             && _actors.Values.FirstOrDefault(a => a.Oid == 0xD0) is { Targetable: true })
-            arrNailSpawn = _now;
+            arrNailSpawn = currentTime;
         if (territory == ArrTrialCatalog.TITAN && arrHeartSpawn == default
             && _actors.Values.Any(a => a.Oid == 0x5E3 && a.Targetable && !a.Dead))
-            arrHeartSpawn = _now;
+            arrHeartSpawn = currentTime;
     }
 
     private void ArrTrialCast(DungeonPendingCast cast)
@@ -101,10 +101,10 @@ internal sealed partial class DungeonEncounter
             if (!IsArrTrial || Active == null) return null;
             if (territory == ArrTrialCatalog.IFRIT && arrNailSpawn != default
                 && _actors.Values.FirstOrDefault(a => a.Oid == 0xD0) is { Targetable: true, Dead: false })
-                return $"火柱狂暴剩余：{Math.Max(35 - (_now - arrNailSpawn).TotalSeconds, 0):F1} 秒";
+                return $"火柱狂暴剩余：{Math.Max(35 - (currentTime - arrNailSpawn).TotalSeconds, 0):F1} 秒";
             if (territory == ArrTrialCatalog.TITAN && arrHeartSpawn != default
                 && _actors.Values.Any(a => a.Oid == 0x5E3 && a.Targetable && !a.Dead))
-                return $"心核狂暴剩余：{Math.Max(62 - (_now - arrHeartSpawn).TotalSeconds, 0):F1} 秒";
+                return $"心核狂暴剩余：{Math.Max(62 - (currentTime - arrHeartSpawn).TotalSeconds, 0):F1} 秒";
             return null;
         }
     }

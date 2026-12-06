@@ -3,7 +3,7 @@ using MasterPlayer.Mechanics.Dungeons;
 
 namespace MasterPlayer.Mechanics.Bozja;
 
-internal sealed class BozjaArtChaser(long generation, BozjaActor source, BozjaActor target, Vector3 previous, DateTime activation)
+internal sealed class BozjaArtChaser(long generation, BozjaActor source, BozjaActor target, Vector3 previous, DateTime activation, int maxCasts)
 {
     internal readonly long Generation = generation;
     internal readonly BozjaActor Source = source;
@@ -11,7 +11,8 @@ internal sealed class BozjaArtChaser(long generation, BozjaActor source, BozjaAc
     internal Vector3 Previous = previous;
     internal DateTime Activation = activation;
     internal float MoveDistance;
-    internal int Remaining = 5;
+    internal readonly int MaxCasts = maxCasts;
+    internal int Remaining = maxCasts;
 
     internal Vector3 Predicted()
     {

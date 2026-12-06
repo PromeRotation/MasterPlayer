@@ -54,7 +54,7 @@ internal sealed partial class DungeonEncounter
             if (_actors.GetValueOrDefault(first.Source)?.Cast is { } observed)
             {
                 var total = Math.Max(.05f, observed.TotalTime ?? (float)(observed.FinishAt - observed.StartedAt).TotalSeconds - .3f);
-                var elapsed = Math.Clamp((float)(_now - observed.StartedAt).TotalSeconds, 0, total);
+                var elapsed = Math.Clamp((float)(currentTime - observed.StartedAt).TotalSeconds, 0, total);
                 remaining = total + .3f - elapsed;
             }
             yield return $"Kill before detonation! {remaining:f1}s left";

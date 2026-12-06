@@ -271,7 +271,7 @@ internal static class PalaceScriptRegression
             object runningPalace = ((IEnumerable)manager.Running.Values).Cast<dynamic>().Single().Script;
             var palaceType = assembly.GetType("MasterPlayer.Mechanics.PalaceOfTheDead.PalaceScript")!;
             void Command(string name, params object[] arguments)
-                => palaceType.GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(runningPalace, arguments);
+                => palaceType.GetMethod(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(runningPalace, arguments);
             var removedProperties = new[] { "ClearBehavior", "AutoPassage", "AutoMoveTreasure", "OpenChestsFirst",
                 "GoldCoffer", "SilverCoffer", "BronzeCoffer", "FullClear", "MaxPull", "FloorRooms",
                 "FloorDestination", "RequestedPomanderSlot" };
@@ -279,7 +279,7 @@ internal static class PalaceScriptRegression
                 Check(palaceType.GetProperty(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance) == null,
                     $"Removed Palace setting/output still exists: {name}");
             foreach (var name in new[] { "SelectFloorRoom", "ClearFloorDestination", "SetAutoPomanderEnabled", "IsAutoPomanderEnabled" })
-                Check(palaceType.GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance) == null,
+                Check(palaceType.GetMethod(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance) == null,
                     $"Removed Palace command still exists: {name}");
             foreach (var name in new[] { "PalaceFloorInteraction", "PalacePomanderControl", "PalaceFloorNavigation", "PalaceFloorOptions", "PalaceClearBehavior" })
                 Check(assembly.GetType("MasterPlayer.Mechanics.PalaceOfTheDead." + name) == null,

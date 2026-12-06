@@ -10,6 +10,35 @@ internal static partial class NativeDungeonReplayRegression
     private static void RunAllianceTrash(object managerObject, object runtimeObject, object controllerObject,
         Action<string, IEnumerable<string>> load, Action stop, Func<object[]> previews, Func<int> dangers)
     {
+        RunCompoundReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunKnaveReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunXunReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunMustadioReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunAgriasReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunThunderGodReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunUltimaAllianceReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunConstruct7Replay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunMateusReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunFalseIdolReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunByregotReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunAzeymaReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunNaldthalReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunMenphinaReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunHaloneReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunThaliakReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunNophicaReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunFatherFirstReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunDawntrailQuestBatchReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunQuestControlBatchReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunCrescentCEBatchReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunRoleDefenseBatchReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunRhalgrDestroyerBridgeRetained(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunHeavyFlightReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunSuperiorFlightReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunAegisReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunRidoranaReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunEngelsReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
+        RunAllianceNoxReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
         RunDeathgazeReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
         RunArachneReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);
         RunIrminsulReplay(managerObject, runtimeObject, controllerObject, load, stop, previews, dangers);

@@ -37,14 +37,14 @@ internal sealed partial class DungeonEncounter
                     yield return new($"titan-ex/buster/party/{member.Id}", "顺劈避开队伍", new FanTemplate(100, MathF.PI * 2 / 3),
                         origin, MathF.Atan2(member.Position.X - boss.Position.X, member.Position.Z - boss.Position.Z), Display: false);
         }
-        if (titanExHoldUntil > _now)
+        if (titanExHoldUntil > currentTime)
         {
             var toCenter = new Vector2(-boss.Position.X, -boss.Position.Z);
             if (toCenter.LengthSquared() > 0) toCenter = Vector2.Normalize(toCenter);
             var stand = boss.Position + new Vector3(toCenter.X, 0, toCenter.Y) * 2;
             yield return new("titan-ex/upheaval/stand", "地动后继续保持引导地裂", new DonutTemplate(1.5f, 100), stand,
                 Display: false, Activation: titanExHoldUntil);
-            if (_actors.GetValueOrDefault(PlayerId) is { } player && !KnockbackImmune(player, _now))
+            if (_actors.GetValueOrDefault(PlayerId) is { } player && !KnockbackImmune(player, currentTime))
             {
                 var direction = new Vector2(player.Position.X - boss.Position.X, player.Position.Z - boss.Position.Z);
                 if (direction.LengthSquared() > 0) direction = Vector2.Normalize(direction);
@@ -55,7 +55,7 @@ internal sealed partial class DungeonEncounter
         // AI is evaluated before the gaoler voidzone component in the source.
         var mechanicDangers = _casts.Values.Any(c => c.Rule.Action is 1467 or 1468 or 1475 or 1470)
             || titanExMaxBombs > 0 && titanExBursts.Count > 0
-            || titanExBuster != 0 && boss.TargetId != PlayerId || titanExHoldUntil > _now || titanExCrushRadius > 0;
+            || titanExBuster != 0 && boss.TargetId != PlayerId || titanExHoldUntil > currentTime || titanExCrushRadius > 0;
         var haveGaolers = _actors.Values.Any(a => a.Oid == 0x8F2 && !a.Dead && a.Targetable);
         if (!haveGaolers && !titanExKillBomb && boss.TargetId != PlayerId && !mechanicDangers
             && _actors.GetValueOrDefault(PlayerId) is { } memberPlayer)
@@ -101,7 +101,7 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsTitanExtreme || Active == null) yield break;
         yield return $"泰坦阶段 {titanExPhase + 1}：{titanExSteps[titanExStep].Name}";
-        if (titanExTumult) yield return $"激震：已结算 {titanExTumultHits}/4，下次约 {Math.Max(0, (titanExTumultAt - _now).TotalSeconds):F1} 秒";
+        if (titanExTumult) yield return $"激震：已结算 {titanExTumultHits}/4，下次约 {Math.Max(0, (titanExTumultAt - currentTime).TotalSeconds):F1} 秒";
         if (titanExCrushRadius > 0) yield return $"大地粉碎：全队伤害，进入 {titanExCrushRadius - 2}–{titanExCrushRadius} 码安全环";
         if (titanExFetters.Contains(PlayerId)) yield return "牢狱点名：治疗去后场，其他人靠首领";
         if (titanExKillBomb) yield return "优先击杀中央炸弹";

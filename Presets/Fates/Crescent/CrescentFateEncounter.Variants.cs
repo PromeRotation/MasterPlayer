@@ -16,6 +16,7 @@ internal sealed partial class CrescentFateEncounter
 
     private void Created(CrescentFateActor actor, CrescentFateRule? only = null)
     {
+        GardenerActorCreated(actor, only);
         if (actor.Actor.Oid != 0x46D8) return;
         foreach (var rule in Definition.Rules.Where(r => r.Kind == CrescentFateRuleKind.CreatedCircle
             && (only == null || ReferenceEquals(r, only))))
@@ -32,9 +33,35 @@ internal sealed partial class CrescentFateEncounter
         GeometryTemplate? shape = null;
         switch (rule.Kind)
         {
+            case CrescentFateRuleKind.StormWave:
+                StartWaves(source, rule);
+                return true;
+            case CrescentFateRuleKind.DarkMistVoidFireIII:
+                StartFatalAllure(source, rule);
+                return true;
+            case CrescentFateRuleKind.OrderedBreath:
+            case CrescentFateRuleKind.OctupleSwipe:
+            case CrescentFateRuleKind.SortedTremor:
+                StartDirectionCombo(source, rule);
+                return true;
+            case CrescentFateRuleKind.IceOrbs:
+                return true;
+            case CrescentFateRuleKind.TwoConcentric:
+            case CrescentFateRuleKind.FifoGaze:
+            case CrescentFateRuleKind.TwinTentacle:
+            case CrescentFateRuleKind.Tideline:
+                StartTwinFate(source, rule);
+                return true;
+            case CrescentFateRuleKind.TripleFlight:
+                StartTripleFlight(source, rule);
+                return true;
             case CrescentFateRuleKind.CreatedCircle:
             case CrescentFateRuleKind.StatusCircle:
             case CrescentFateRuleKind.Observer:
+            case CrescentFateRuleKind.GardenerMarch:
+                return true;
+            case CrescentFateRuleKind.GardenerBurst:
+                StartGardenerBurst(source, rule);
                 return true;
             case CrescentFateRuleKind.Concentric:
                 if (Array.IndexOf(rule.Actions, cast.ActionId) % 3 != 0) return true;
@@ -84,6 +111,20 @@ internal sealed partial class CrescentFateEncounter
 
     private bool FinishVariant(CrescentFateActor source, ReplayCast cast, CrescentFateRule rule)
     {
+        if (rule.Kind == CrescentFateRuleKind.StormWave)
+        {
+            FinishWaves(source.Actor.Id, cast.ActionId);
+            return true;
+        }
+        if (rule.Kind is CrescentFateRuleKind.OrderedBreath or CrescentFateRuleKind.RetainedCircle
+            or CrescentFateRuleKind.IceOrbs or CrescentFateRuleKind.OctupleSwipe or CrescentFateRuleKind.SortedTremor) return true;
+        if (rule.Kind is CrescentFateRuleKind.TwoConcentric or CrescentFateRuleKind.FifoGaze
+            or CrescentFateRuleKind.TwinTentacle or CrescentFateRuleKind.Tideline)
+        {
+            FinishTwinFate(cast, rule);
+            return true;
+        }
+        if (rule.Kind == CrescentFateRuleKind.TripleFlight) return true;
         switch (rule.Kind)
         {
             case CrescentFateRuleKind.CreatedCircle:
@@ -115,14 +156,19 @@ internal sealed partial class CrescentFateEncounter
             case CrescentFateRuleKind.Freefall:
             case CrescentFateRuleKind.Puddle:
             case CrescentFateRuleKind.Observer:
+            case CrescentFateRuleKind.DarkMistVoidFireIII:
+            case CrescentFateRuleKind.GardenerBurst:
+            case CrescentFateRuleKind.GardenerMarch:
                 return true;
             default:
                 return false;
         }
     }
 
-    internal void Effect(ulong sourceId, uint action, uint globalSequence = 0)
+    internal void Effect(ulong sourceId, uint action, uint globalSequence = 0,
+        IReadOnlyList<ulong>? targets = null, ulong[][]? rawEffects = null)
     {
+        FatalAllurePreEffect(sourceId, action, globalSequence, targets, rawEffects);
         if (!Actors.TryGetValue(sourceId, out var source) || !NativeNpc(source.Actor)) return;
         // OpCastEvent sets this even when no phase is currently active; a later
         // cold activation must see the event history of this original cast.
@@ -132,6 +178,20 @@ internal sealed partial class CrescentFateEncounter
         {
             switch (rule.Kind)
             {
+                case CrescentFateRuleKind.StormWave:
+                    EffectWaves(source, action);
+                    break;
+                case CrescentFateRuleKind.OrderedBreath:
+                case CrescentFateRuleKind.OctupleSwipe:
+                case CrescentFateRuleKind.SortedTremor:
+                    DirectionEffect(rule, action, sourceId, globalSequence);
+                    break;
+                case CrescentFateRuleKind.TwinTentacle:
+                    TripleFlightEffect(rule, action);
+                    break;
+                case CrescentFateRuleKind.TripleFlight:
+                    TripleFlightEffect(rule, action);
+                    break;
                 case CrescentFateRuleKind.Freefall when action == 47584:
                     if (globalSequence == 0 || freefallSequences.Add(globalSequence))
                     {
@@ -147,6 +207,12 @@ internal sealed partial class CrescentFateEncounter
                     if (globalSequence == 0 || puddleSequences.Add(globalSequence))
                         Casts.RemoveAll(c => ReferenceEquals(c.Rule, rule) && c.Source.Actor.Id == sourceId);
                     break;
+                case CrescentFateRuleKind.DarkMistVoidFireIII:
+                    EffectFatalAllure(rule, action);
+                    break;
+                case CrescentFateRuleKind.GardenerBurst:
+                    EffectGardenerBurst(action, sourceId, source.Actor.Position, globalSequence);
+                    break;
             }
         }
     }
@@ -156,6 +222,7 @@ internal sealed partial class CrescentFateEncounter
         if (!Active) return;
         foreach (var rule in Definition.Rules)
         {
+            PruneDirectionCombo(rule);
             if (rule.Kind == CrescentFateRuleKind.Freefall)
                 while (Casts.FindIndex(c => ReferenceEquals(c.Rule, rule)) is var index && index >= 0
                     && now > Casts[index].Activation.AddSeconds(1d))
@@ -163,8 +230,10 @@ internal sealed partial class CrescentFateEncounter
             else if (rule.Kind == CrescentFateRuleKind.DelayedStorm)
                 Casts.RemoveAll(c => ReferenceEquals(c.Rule, rule) && now > c.Activation.AddSeconds(1d));
         }
+        UpdateWaves();
+        UpdateFatalAllure();
         concentricDisplay.Clear();
-        concentricDisplay.AddRange(Casts.Where(c => c.Rule.Kind == CrescentFateRuleKind.Concentric));
+        concentricDisplay.AddRange(Casts.Where(c => c.Rule.Kind is CrescentFateRuleKind.Concentric or CrescentFateRuleKind.TwoConcentric));
     }
 
     internal CrescentFateCast[] VisibleAoes()
@@ -172,7 +241,24 @@ internal sealed partial class CrescentFateEncounter
         var visible = new List<CrescentFateCast>();
         foreach (var rule in Definition.Rules)
         {
-            if (rule.Kind is CrescentFateRuleKind.Gaze or CrescentFateRuleKind.Raidwide) continue;
+            if (rule.Kind is CrescentFateRuleKind.Gaze or CrescentFateRuleKind.FifoGaze or CrescentFateRuleKind.Raidwide
+                or CrescentFateRuleKind.GardenerMarch) continue;
+            if (rule.Kind == CrescentFateRuleKind.GardenerBurst)
+            {
+                visible.AddRange(gardenerBursts);
+                continue;
+            }
+            if (rule.Kind == CrescentFateRuleKind.StormWave)
+            {
+                visible.AddRange(waveDisplay);
+                continue;
+            }
+            if (rule.Kind is CrescentFateRuleKind.OrderedBreath or CrescentFateRuleKind.OctupleSwipe
+                or CrescentFateRuleKind.SortedTremor or CrescentFateRuleKind.IceOrbs)
+            {
+                visible.AddRange(VisibleDirectionCombo(rule));
+                continue;
+            }
             if (rule.Kind == CrescentFateRuleKind.Observer)
             {
                 // Enemies(allObservers) concatenates each OID's insertion-order list.
@@ -182,7 +268,7 @@ internal sealed partial class CrescentFateEncounter
                             actor.Actor.Rotation, now.AddSeconds(1.1d), default));
                 continue;
             }
-            if (rule.Kind == CrescentFateRuleKind.Concentric)
+            if (rule.Kind is CrescentFateRuleKind.Concentric or CrescentFateRuleKind.TwoConcentric)
             {
                 visible.AddRange(concentricDisplay.Where(c => ReferenceEquals(c.Rule, rule)));
                 continue;
@@ -191,9 +277,26 @@ internal sealed partial class CrescentFateEncounter
             var group = Casts.Where(c => ReferenceEquals(c.Rule, rule)).ToArray();
             var cross = rule.Kind == CrescentFateRuleKind.DeferredCircle
                 ? Casts.FirstOrDefault(c => c.Rule.Component == "WildWildBreath") : null;
-            for (var i = 0; i < group.Length; ++i)
+            var maximum = rule.Kind == CrescentFateRuleKind.TripleFlight ? 2 : rule.MaxCasts;
+            if (rule.Kind == CrescentFateRuleKind.Tideline)
+                maximum = group.Length == 9 ? 3 : group.Length > 3 ? 4 : group.Length;
+            for (var i = 0; i < Math.Min(group.Length, maximum); ++i)
             {
                 var cast = group[i];
+                if (rule.Kind is CrescentFateRuleKind.DangerAoe or CrescentFateRuleKind.StormWaveStart)
+                    cast = cast with { Danger = true };
+                if (rule.Kind == CrescentFateRuleKind.TwinTentacle && i == 0)
+                    cast = cast with { Risky = true };
+                if (rule.Kind == CrescentFateRuleKind.Tideline)
+                {
+                    var danger = maximum == 4 && i < 2 || maximum == 3 && i == 0;
+                    cast = cast with { Danger = cast.Danger || danger,
+                        Risky = cast.Risky || danger || maximum == 2 };
+                }
+                if (rule.Kind == CrescentFateRuleKind.TripleFlight && i == 0)
+                    cast = cast with { Risky = true, Danger = cast.Danger || group.Length > 1 };
+                if (rule.Kind == CrescentFateRuleKind.Aoe && rule.MaxDangerColor is { } maxDanger)
+                    cast = cast with { Danger = group.Length > maxDanger && i < maxDanger };
                 if (rule.Kind == CrescentFateRuleKind.Freefall)
                 {
                     visible.Add(cast);
@@ -233,6 +336,7 @@ internal sealed partial class CrescentFateEncounter
 
     internal int? TargetPriority(ReplayActorState actor)
     {
+        if (Definition.Name == "FatalAllure") return FatalAllureTargetPriority(actor);
         if (Definition.Name != "ADelicateBalance") return null;
         if (actor.Oid == Definition.PrimaryOid) return 1;
         return actor.InCombat ? 0 : -3;
@@ -276,7 +380,10 @@ internal sealed partial class CrescentFateEncounter
             var old = actor.Statuses[i];
             var value = next[i];
             actor.Statuses[i] = value;
-            if (!Active || actor.IsPet || value == null) continue;
+            if (!Active || actor.IsPet) continue;
+            if (old != null && (value == null || old.Id != value.Id || old.SourceId != value.SourceId))
+                GardenerStatus(actor, old, false);
+            if (value == null) continue;
             if (old == null || old.Id != value.Id || old.SourceId != value.SourceId || old.Param != value.Param
                 || (value.ExpiresAt - old.ExpiresAt).TotalSeconds > 1d) Gain(actor, value);
         }
@@ -284,6 +391,7 @@ internal sealed partial class CrescentFateEncounter
 
     private void Gain(CrescentFateActor actor, ReplayStatus status, CrescentFateRule? only = null)
     {
+        GardenerStatus(actor, status, true, only);
         if (status.Id != 4221 || status.Param != 2) return;
         foreach (var rule in Definition.Rules.Where(r => r.Kind == CrescentFateRuleKind.StatusCircle
             && (only == null || ReferenceEquals(r, only))))

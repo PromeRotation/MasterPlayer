@@ -38,7 +38,7 @@ internal sealed partial class DungeonEncounter
             && (Active?.BossOid == 0x2803 && a.Oid == 0x2804 || Active?.BossOid == 0x2805 && a.Oid == 0x1EAC39)))
         {
             if (!twinningSeen.Add(actor.Id)) continue;
-            var birth = twinningBirths.GetValueOrDefault(actor.Id, _now);
+            var birth = twinningBirths.GetValueOrDefault(actor.Id, currentTime);
             var p = QuantizedDungeonPosition(actor.Position);
             if (actor.Oid == 0x2804)
                 twinningShocks[actor.Id] = new($"twinning/shock/{actor.Id}", "雷球延迟爆炸", new CircleTemplate(6),

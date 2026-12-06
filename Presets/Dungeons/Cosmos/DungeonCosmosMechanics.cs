@@ -83,11 +83,11 @@ internal sealed partial class DungeonEncounter
                     cosmosPools.Remove(id);
         if (Active?.BossOid != 0x2C13) return;
         foreach (var (source, tether) in cosmosTethers.ToArray())
-            if (_now >= tether.Time.AddSeconds(.5)) cosmosTethers.Remove(source);
+            if (currentTime >= tether.Time.AddSeconds(.5)) cosmosTethers.Remove(source);
         foreach (var actor in _actors.Values.Where(a => a.Tethers != null))
             if (!cosmosTethers.ContainsKey(actor.Id))
                 foreach (var tether in actor.Tethers!.Where(t => t.Key is 1 or 57))
-                    cosmosTethers[actor.Id] = (tether.Value, tether.Key, true, _now.AddSeconds(-.5));
+                    cosmosTethers[actor.Id] = (tether.Value, tether.Key, true, currentTime.AddSeconds(-.5));
         cosmosCharges.RemoveAll(id => !_actors.TryGetValue(id, out var a) || a.Dead);
         foreach (var id in cosmosBlackFlames.Keys.Where(id => !_actors.TryGetValue(id, out var a) || a.Dead).ToArray()) cosmosBlackFlames.Remove(id);
     }

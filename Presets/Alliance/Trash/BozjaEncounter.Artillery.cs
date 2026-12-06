@@ -77,14 +77,18 @@ internal sealed partial class BozjaEncounter
 
     private IEnumerable<BozjaAoe> HeavyAoes(BozjaRule rule)
     {
-        if (!IsHeavyArtillery || rule.Component != "Energy") yield break;
-        foreach (var energy in HeavyEnergy)
-            yield return new(new(-energy.BirthOrder, rule, energy, energy.Actor.Position, energy.Actor.Rotation, default), false, true);
+        if (!(IsFalseIdol || IsHeavyArtillery || IsHeavyFlight || IsKnave || IsXun) || rule.Component != "Energy") yield break;
+        for (var i = 0; i < HeavyEnergy.Count; ++i)
+        {
+            var energy = HeavyEnergy[i];
+            yield return new(new(IsFalseIdol || IsHeavyFlight || IsKnave || IsXun ? -i - 1 : -energy.BirthOrder, rule, energy,
+                energy.Actor.Position, energy.Actor.Rotation, default), false, true);
+        }
     }
 
     private IEnumerable<BozjaZone> HeavyNavigation(BozjaRule rule)
     {
-        if (!IsHeavyArtillery || rule.Component != "Energy" || HeavyEnergy.Count == 0) yield break;
+        if (!(IsFalseIdol || IsHeavyArtillery || IsHeavyFlight || IsKnave || IsXun) || rule.Component != "Energy" || HeavyEnergy.Count == 0) yield break;
         var sources = HeavyEnergy.Select(a => (a.Actor.Position, a.Actor.Rotation)).ToArray();
         yield return new("heavy/energy/future", rule.Component, Now.AddSeconds(1.1d),
             new BozjaEnergyTemplate(sources), default, 0);

@@ -119,7 +119,7 @@ internal sealed partial class DungeonEncounter
             {
                 if (qitanaStatues.ContainsKey(actor.Id)) continue;
                 if (actor.Tethers?.GetValueOrDefault(37u) is > 0 and var target)
-                    QitanaTether(actor.Id, target, 37, true, _now, false);
+                    QitanaTether(actor.Id, target, 37, true, currentTime, false);
             }
         if (Active?.BossOid == 0x27B0)
         {
@@ -127,13 +127,13 @@ internal sealed partial class DungeonEncounter
                 qitanaPreliminaryTowers.Remove(id);
             foreach (var actor in _actors.Values.Where(a => a.Oid == 0x1EAACD && !a.Dead && qitanaSeenTowers.Add(a.Id)))
                 qitanaPreliminaryTowers[actor.Id] = new($"qitana/tower/preliminary/{actor.Id}", "落柱预告",
-                    new FanTemplate(15, MathF.PI / 6), actor.Position, actor.Rotation, Activation: qitanaBirths.GetValueOrDefault(actor.Id, _now).AddSeconds(12));
+                    new FanTemplate(15, MathF.PI / 6), actor.Position, actor.Rotation, Activation: qitanaBirths.GetValueOrDefault(actor.Id, currentTime).AddSeconds(12));
         }
         if (Active?.BossOid != 0x27B1) return;
         foreach (var actor in _actors.Values.Where(a => !a.Dead && !qitanaHoundEvents.Contains(a.Id) && a.Tethers != null))
             foreach (var tether in actor.Tethers!.Where(t => t.Key is 1 or 57))
                 if (!qitanaHounds.Keys.Any(k => k.Source == actor.Id || k.Target == actor.Id))
-                    QitanaTether(actor.Id, tether.Value, tether.Key, true, _now, false);
+                    QitanaTether(actor.Id, tether.Value, tether.Key, true, currentTime, false);
         foreach (var key in qitanaHounds.Keys.Where(k => !_actors.TryGetValue(k.Source, out var enemy) || enemy.Dead
             || !_actors.TryGetValue(k.Target, out var player) || player.Dead).ToArray()) qitanaHounds.Remove(key);
         var zones = _actors.Values.Where(a => a.Oid == 0x1E972C).ToArray();

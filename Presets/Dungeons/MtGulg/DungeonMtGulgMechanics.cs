@@ -91,7 +91,7 @@ internal sealed partial class DungeonEncounter
         foreach (var actor in _actors.Values.Where(a => !a.Dead && a.Oid is 0x27CD or 0x1EAACF or 0x27D0 or 0x1EAB62))
         {
             if (!gulgSeen.Add(actor.Id)) continue;
-            var birth = gulgBirths.GetValueOrDefault(actor.Id, _now);
+            var birth = gulgBirths.GetValueOrDefault(actor.Id, currentTime);
             if (Active.BossOid == 0x27CC)
             {
                 if (actor.Oid == 0x27CD)

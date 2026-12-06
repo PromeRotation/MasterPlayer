@@ -18,7 +18,7 @@ internal sealed partial class DungeonEncounter
         // A newly activated component locks its own clock; existing records keep
         // the original Start deadline even while raw clock fields drift.
         if (cast.Rule.Action is not (14691 or 14692 or 14693 or 14694 or 14710 or 14265 or 14363 or 14365 or 14364 or 15057 or 15048 or 15076 or 14873 or 15055 or 14704 or 14748 or 14706 or 14747 or 15081 or 14906 or 14907 or 15325 or 14771 or 19266 or 19055 or 18689 or 18961 or 18965 or 18691 or 18962 or 18963 or 18840 or 18842 or 23117 or 23126 or 23119 or 34457 or 34460 or 34451 or 34453 or 34464 or 34468 or 34466)) return cast;
-        var earliest = _now.AddSeconds((double).3f);
+        var earliest = currentTime.AddSeconds((double).3f);
         return cast.FinishAt < earliest ? cast with { FinishAt = earliest } : cast;
     }
     internal bool UsesCarnivaleNativeEffect(uint action) => IsCarnivale && action is 14364 or 15057 or 15048 or 15076 or 15081 or 14771 or 19259 or 19256 or 19257 or 18974 or 18973 or 18840 or 18986 or 23119 or 23127 or 34452 or 34454;

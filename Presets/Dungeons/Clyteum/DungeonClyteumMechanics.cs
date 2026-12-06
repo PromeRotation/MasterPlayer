@@ -25,10 +25,10 @@ internal sealed partial class DungeonEncounter
     internal DateTime? ClyteumStopActivation => territory == ClyteumCatalog.TERRITORY
         && Active?.BossOid == 0x4C2C && _actors.GetValueOrDefault(PlayerId) is { Dead: false }
         && clyStay.TryGetValue(PlayerId, out var at) ? at : null;
-    internal bool RequireClyteumStop => ClyteumStopActivation is { } at && at < _now.AddSeconds(1);
+    internal bool RequireClyteumStop => ClyteumStopActivation is { } at && at < currentTime.AddSeconds(1);
     internal bool RequireClyteumMovement => territory == ClyteumCatalog.TERRITORY
         && Active?.BossOid == 0x4C28 && _actors.GetValueOrDefault(PlayerId) is { Dead: false, PartySlot: >= 0 } player
-        && clyMove.TryGetValue(player.PartySlot, out var at) && at <= _now.AddSeconds(1);
+        && clyMove.TryGetValue(player.PartySlot, out var at) && at <= currentTime.AddSeconds(1);
 
     private static int ClySimpleGroup(uint action) => action switch
     {
@@ -59,7 +59,7 @@ internal sealed partial class DungeonEncounter
         if (c.Rule.Action == 48882) Upsert(clyTowers);
         if (c.Rule.Action == 48878) Upsert(clyKbs);
         if (c.Rule.Action == 48931 && fresh && _actors.GetValueOrDefault(c.Source)?.Oid == 0x4C28)
-            foreach (var a in _actors.Values.Where(a => a.PartySlot >= 0 && !a.Dead)) clyMove[a.PartySlot] = _now.AddSeconds(5);
+            foreach (var a in _actors.Values.Where(a => a.PartySlot >= 0 && !a.Dead)) clyMove[a.PartySlot] = currentTime.AddSeconds(5);
         var group = ClySimpleGroup(c.Rule.Action);
         if (group != 0 && clySimple.Count(v => ClySimpleGroup(v.Rule.Action) == group) >= 99)
         {
@@ -158,7 +158,7 @@ internal sealed partial class DungeonEncounter
         if (clyBeam != null && _actors.TryGetValue(PlayerId, out var player))
         {
             var shape = new RectangleGeometry(clyBeam.Position, clyBeam.Rotation, 40, 20);
-            if (shape.Contains(player.Position, 0)) clyStay[PlayerId] = _now;
+            if (shape.Contains(player.Position, 0)) clyStay[PlayerId] = currentTime;
             else clyStay.Remove(PlayerId);
         }
         if (!RequireClyteumMovement) { clyMoveAnchor = null; return; }

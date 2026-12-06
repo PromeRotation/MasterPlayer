@@ -26,7 +26,7 @@ internal sealed partial class DungeonEncounter
         if (Active?.BossOid != 0x8FB) return;
         foreach (var actor in _actors.Values)
             if (!actor.Dead)
-                PharosStatus(actor.Id, 374, true, StatusParam(actor, 374), _now);
+                PharosStatus(actor.Id, 374, true, StatusParam(actor, 374), currentTime);
         foreach (var id in corruptingBursts.Keys.Where(id => !_actors.TryGetValue(id, out var actor) || actor.Dead).ToArray())
             corruptingBursts.Remove(id);
     }

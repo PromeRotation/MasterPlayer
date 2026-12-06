@@ -80,7 +80,7 @@ internal sealed partial class DungeonEncounter
     private IEnumerable<string> ValigHints()
     {
         if (!IsValigarmanda || Active == null || _actors.GetValueOrDefault(PlayerId) is not { } player) yield break;
-        if (ValigFreezeAt is var at && at != default && _now >= at.AddSeconds(-3)) yield return "冻结粉尘：持续移动";
+        if (ValigFreezeAt is var at && at != default && currentTime >= at.AddSeconds(-3)) yield return "冻结粉尘：持续移动";
         if (valigDisaster.Any(at => at != default)) yield return "三连灾变：全屏伤害";
         if (valigGroundHint.ElementAtOrDefault(player.PartySlot < 0 ? 64 : player.PartySlot)) yield return "留在地面";
         if (valigTalons.Any(b => !b.Target.Actor.Dead)) yield return "冰爪：范围死刑";

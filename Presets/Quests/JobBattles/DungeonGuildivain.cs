@@ -43,7 +43,7 @@ internal sealed partial class DungeonEncounter
         if (!_actors.TryGetValue(source, out var from) || !_actors.TryGetValue(target, out var to)) return;
         var (enemy, player) = from.Player || from.Buddy ? (to, from) : (from, to);
         if (!player.Player && !player.Buddy || enemy.Player || enemy.Buddy) return;
-        if (guildivainActivation == default) guildivainActivation = _now;
+        if (guildivainActivation == default) guildivainActivation = currentTime;
         guildivainBaits.Add((++guildivainBaitId, source, target, enemy, player, false, false));
     }
 

@@ -31,7 +31,7 @@ internal sealed partial class DungeonEncounter
         {
             for (var i = 0; i < points.Length; ++i)
                 yuweEarth.Add(new($"yuwe/earth/{key}/{i}", "跃地连续爆炸", new CircleTemplate(5),
-                    YuweRotate(new(points[i].X, Arena.Position.Y, points[i].Y), angle), Activation: _now.AddSeconds(delay + interval * i)));
+                    YuweRotate(new(points[i].X, Arena.Position.Y, points[i].Y), angle), Activation: currentTime.AddSeconds(delay + interval * i)));
         }
         if (cast.Rule.Action == 40661)
         {

@@ -7,10 +7,11 @@ using MasterPlayer.Settings;
 using MasterPlayer.Spatial.Geometry;
 using MasterPlayer.Spatial.SafeZone;
 using PromeRotation.LogSystem;
+using MasterPlayer.Mechanics.DeepDungeon;
 
 namespace MasterPlayer.Mechanics.PilgrimsTraverse;
 
-public abstract class PilgrimsBossScript(int floor) : MasterPlayerScript
+public abstract class PilgrimsBossScript(int floor) : MasterPlayerScript, IDeepDungeonBossObserver
 {
     private readonly PtBossEncounter encounter = floor switch
     {
@@ -27,6 +28,9 @@ public abstract class PilgrimsBossScript(int floor) : MasterPlayerScript
     private DateTime nextScan;
     private bool suspended;
     public bool EncounterActive => encounter.Active;
+    public override bool SuppressesTerritoryModules => EncounterActive;
+    bool IDeepDungeonBossObserver.ObserveDeepDungeonBoss(DateTime now, byte dungeonId) => dungeonId == 4 && ObserveFloorBoss(now);
+
     internal bool ObserveFloorBoss(DateTime now)
     {
         Scan(now);
@@ -37,7 +41,6 @@ public abstract class PilgrimsBossScript(int floor) : MasterPlayerScript
     public bool TargetControlActive => floor is 10 or 40 or 99 && !suspended && encounter.Active && !IsReplay && ReplayWorld == null
         && CurrentPlayer is { Dead: false } player && encounter.Boundary.Contains(player.Position);
     public ulong PreferredTargetId { get; private set; }
-    public string? PredictedDamageText { get; private set; }
 
     protected override void OnStart()
     {

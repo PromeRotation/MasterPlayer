@@ -29,7 +29,7 @@ internal sealed partial class DungeonEncounter
             foreach (var actor in _actors.Values.Where(a => a.Oid is 0x4174 or 0x4175))
                 if (alexObserved.Add(actor.Id))
                 {
-                    var at = alexQueue.Count == 0 ? _now.AddSeconds(9.9) : alexQueue[0].Aoe.Activation!.Value.AddSeconds(2.5 * alexQueue.Count);
+                    var at = alexQueue.Count == 0 ? currentTime.AddSeconds(9.9) : alexQueue[0].Aoe.Activation!.Value.AddSeconds(2.5 * alexQueue.Count);
                     var donut = actor.Oid == 0x4174;
                     AlexAddQueue(new($"alex/queue/{++alexSerial}", donut ? "连续月环" : "连续十字",
                         donut ? new DonutTemplate(4, 40) : new DungeonCrossTemplate(40, 3),

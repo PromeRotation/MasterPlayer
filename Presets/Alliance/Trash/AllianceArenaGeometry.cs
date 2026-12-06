@@ -6,12 +6,13 @@ namespace MasterPlayer.Mechanics.Dungeons;
 
 // Resolved arenas need the source's relative-coordinate edge arithmetic.
 // Converting to mirrored local points or rounded world vertices changes corners.
-internal sealed partial class AllianceArenaGeometry : GeometryShape
+internal sealed partial class AllianceArenaGeometry : GeometryShape, IFillPolygonGeometry
 {
     private const float EDGE_EPSILON = 1e-7f;
     private readonly Vector2[][] contours;
+    internal IReadOnlyList<Vector2[]> RelativeContours => contours;
     private readonly Vector2[][]? triangles;
-    internal IReadOnlyList<IReadOnlyList<Vector3>>? FillPolygons { get; }
+    public IReadOnlyList<IReadOnlyList<Vector3>>? FillPolygons { get; }
     private readonly (float Low, float High, float StartX, float Slope, float Intercept, float MinX, float MaxX)[] edges;
     private readonly (float Y, float MinX, float MaxX)[] horizontal;
     private readonly Vector2 minimum;

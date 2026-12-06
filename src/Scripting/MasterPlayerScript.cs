@@ -43,6 +43,18 @@ public abstract class MasterPlayerScript
     /// </summary>
     public virtual IEnumerable<string> GetMechanisms() => [];
 
+    /// <summary>事件级通用躲避接管：返回 true 时通用躲避跳过该读条。</summary>
+    public virtual bool HandlesCast(LogSystemCastStartEvent cast) => false;
+
+    /// <summary>运行期间是否整体压制当前区域的 BMR 机制模块（区域脚本默认压制）。</summary>
+    public virtual bool SuppressesTerritoryModules => true;
+
+    /// <summary>当前预计伤害摘要，供界面展示；无则返回 null。</summary>
+    public virtual string? PredictedDamageText { get; protected set; }
+
+    /// <summary>当前机制文字提示摘要，供界面展示；无则返回 null。</summary>
+    public virtual string? MechanicHintsText { get; protected set; }
+
     /// <summary>当前原生机制时间线；不运行或没有时间线时返回 null。</summary>
     public virtual ScriptTimeline? GetTimeline() => null;
 

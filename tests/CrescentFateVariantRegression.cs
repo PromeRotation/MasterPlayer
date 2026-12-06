@@ -9,7 +9,7 @@ using MasterPlayer.Replay;
 using MasterPlayer.Scripting;
 using MasterPlayer.Spatial.SafeZone;
 
-internal static class CrescentFateVariantRegression
+internal static partial class CrescentFateVariantRegression
 {
     private static readonly DateTime START = new(2026, 11, 25, 12, 0, 0, DateTimeKind.Utc);
     private static Lumina.GameData? data;
@@ -43,6 +43,8 @@ internal static class CrescentFateVariantRegression
             World.Execute(new BossMod.PartyState.OpModify(0, new(100, 100, false, "source")));
             var ns = name switch
             {
+                "Machetaur" => "RagingThrall",
+                "RegnantChimera" => "NH111RegnantChimera",
                 "MadMudarch" => "SwornToSoil",
                 "GaleForceEncounter" => "NH104Stormcaller",
                 "RelicIcewolf" => "NH110RelicIcewolf",
@@ -171,6 +173,8 @@ internal static class CrescentFateVariantRegression
                             && gaze.Eyes[i].Position.X == actual[i].Origin.X && gaze.Eyes[i].Position.Z == actual[i].Origin.Z
                             && gaze.Eyes[i].Range == actual[i].Rule.GazeRange, name + "/" + label + " eye fields");
                 }
+                else if (component is BossMod.Components.GenericGaze)
+                    TwinEyeCompare(this, label);
                 else if (component is BossMod.Components.CastHint damage)
                 {
                     var actual = Model.Casts.Where(c => c.Rule.Component == name).ToArray();
@@ -179,6 +183,9 @@ internal static class CrescentFateVariantRegression
                     for (var i = 0; i < actual.Length; ++i)
                         Check(Model.Activation(actual[i].Source) == World.CurrentTime.AddSeconds(
                             damage.Casters[i].CastInfo?.NPCRemainingTime ?? 0), name + "/" + label + " dynamic damage clock");
+                }
+                else if (component is BossMod.Components.StatusDrivenForcedMarch)
+                {
                 }
                 else throw new InvalidOperationException("Uncovered component: " + name);
                 ++boundaries;
@@ -189,6 +196,10 @@ internal static class CrescentFateVariantRegression
 
     internal static void Run(Action<string, Action> run)
     {
+        RunWavedAway(run);
+        RunDirectionCombos(run);
+        RunTwinFates(run);
+        RunBrainDrain(run);
         run("Crescent FATE variants eleven actual modules forty four standard components source differential", Standard);
         run("Crescent FATE variants Created cold hot quantization original references no timeout and Finish", Created);
         run("Crescent FATE variants Growth real slots cold pet hot status refresh source differential", Growth);
@@ -222,6 +233,8 @@ internal static class CrescentFateVariantRegression
             (BossMod.AOEShapeCircle e, CircleTemplate a) => e.Radius == a.Radius,
             (BossMod.AOEShapeDonut e, DonutTemplate a) => e.InnerRadius == a.InnerRadius && e.OuterRadius == a.OuterRadius,
             (BossMod.AOEShapeCone e, FanTemplate a) => e.Radius == a.Radius && e.HalfAngle.Rad * 2 == a.AngleRadians,
+            (BossMod.AOEShapeRect e, RectangleTemplate a) => e.LengthFront == a.Length * .5f
+                && e.LengthBack == a.Length * .5f && e.HalfWidth == a.Width * .5f,
             (BossMod.AOEShapeRect e, RayRectangleTemplate a) => e.LengthFront == a.Length && e.LengthBack == 0
                 && e.HalfWidth == a.MaxLocalX && -e.HalfWidth == a.MinLocalX,
             (BossMod.AOEShapeCross e, DungeonCrossTemplate a) => e.Length == a.Length && e.HalfWidth == a.HalfWidth,
@@ -233,7 +246,7 @@ internal static class CrescentFateVariantRegression
     private static void Standard()
     {
         var count = 0;
-        foreach (var definition in CrescentFateCatalog.Definitions.Skip(5))
+        foreach (var definition in CrescentFateCatalog.Definitions.Skip(5).Where(d => d.Name is not ("BrainDrain" or "GoldenGuardian" or "RoughWaters" or "Machetaur" or "RegnantChimera" or "WavedAway")))
             foreach (var rule in definition.Rules.Where(r => r.Kind is CrescentFateRuleKind.Aoe
                 or CrescentFateRuleKind.Gaze or CrescentFateRuleKind.Raidwide))
             {

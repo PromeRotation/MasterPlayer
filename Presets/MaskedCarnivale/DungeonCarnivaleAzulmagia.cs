@@ -8,7 +8,7 @@ internal sealed partial class DungeonEncounter
         or 14765 or 14774 or 14775 or 14773 or 14771 or 14770;
 
     private bool CarnivaleHasStatus(DungeonActor actor, uint status)
-        => statusChanges.TryGetValue((actor.Id, status), out var change) && _now < change.ChangedAt.AddSeconds(.5)
+        => statusChanges.TryGetValue((actor.Id, status), out var change) && currentTime < change.ChangedAt.AddSeconds(.5)
             ? change.Present
             : actor.StatusSlots?.Any(s => s.Id == status) ?? actor.Statuses?.Contains(status) == true;
 

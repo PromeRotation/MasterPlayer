@@ -228,11 +228,11 @@ internal sealed partial class DungeonEncounter
     private IEnumerable<string> TwinHints()
     {
         if (!IsTwintania || Active == null) yield break;
-        if (TwinCommonActive) yield return $"下次死亡宣告约 {(twinNextSentence - _now).TotalSeconds:F1} 秒，当前坦克 {TwinTankRole}";
+        if (TwinCommonActive) yield return $"下次死亡宣告约 {(twinNextSentence - currentTime).TotalSeconds:F1} 秒，当前坦克 {TwinTankRole}";
         if (TwinP2)
         {
-            if (twinFireball == 0) yield return $"下次火球约 {(twinNextFireball - _now).TotalSeconds:F1} 秒";
-            if (twinConflag == 0) yield return $"下次火牢约 {(twinNextConflag - _now).TotalSeconds:F1} 秒";
+            if (twinFireball == 0) yield return $"下次火球约 {(twinNextFireball - currentTime).TotalSeconds:F1} 秒";
+            if (twinConflag == 0) yield return $"下次火牢约 {(twinNextConflag - currentTime).TotalSeconds:F1} 秒";
         }
         if (TwinP4 && _casts.GetValueOrDefault(PrimaryId)?.Rule.Action == 1249) yield return "旋风：保持移动";
         if (TwinP5 && twinHatchTarget == PlayerId) yield return "孵化：进入拘束装置";

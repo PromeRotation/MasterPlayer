@@ -135,7 +135,7 @@ internal sealed partial class DungeonEncounter
         if (Active?.BossOid == 0x1A9E)
         {
             if (_actors.GetValueOrDefault(PrimaryId)?.Cast == null) bardamRush.Clear();
-            else if (_now >= bardamTetherAt.AddSeconds(.5))
+            else if (currentTime >= bardamTetherAt.AddSeconds(.5))
             {
                 var tethers = _actors.Values.Where(a => a.Tethers != null).SelectMany(a => a.Tethers!.Where(t => t.Key is 1 or 57)
                     .Select(t => (Source: a.Id, Target: t.Value))).ToArray();
@@ -144,7 +144,7 @@ internal sealed partial class DungeonEncounter
                 foreach (var tether in tethers)
                 {
                     var id = _actors.GetValueOrDefault(tether.Source)?.PartySlot >= 0 ? tether.Source : tether.Target;
-                    if (!bardamRush.ContainsKey(id)) BardamTether(tether.Source, tether.Target, 1, true, _now);
+                    if (!bardamRush.ContainsKey(id)) BardamTether(tether.Source, tether.Target, 1, true, currentTime);
                 }
             }
         }

@@ -10,6 +10,8 @@ namespace MasterPlayer.Mechanics.DeepDungeon;
 // lifetimes. In particular, a non-null replacement expires only the latter.
 internal abstract class DeepDungeonFloorEncounter
 {
+    /// <summary>Optional diagnostic text a concrete floor model wants shown with the mechanic hints.</summary>
+    internal virtual string? LosDiagnostic { get; private protected set; }
     private readonly Dictionary<ulong, PalaceTrashCaster> actors = [];
     private readonly Dictionary<PalaceTrashCaster, PalaceCast> ordinary = [];
     private readonly Dictionary<PalaceTrashCaster, PalaceTrashGaze> genericGazes = [];

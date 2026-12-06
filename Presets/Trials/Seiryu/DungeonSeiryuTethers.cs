@@ -63,7 +63,7 @@ internal sealed partial class DungeonEncounter
                 seiryuTetherPending.Remove(source);
             }
             if (raw != seiryuTethers.GetValueOrDefault(source))
-                SeiryuTether(source, raw, 17, raw != 0, _now, snapshot: true);
+                SeiryuTether(source, raw, 17, raw != 0, currentTime, snapshot: true);
         }
     }
 }

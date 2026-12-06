@@ -22,9 +22,9 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsHardTrial || Active == null) return;
         if (territory == HardTrialCatalog.IFRIT && hardNailSpawn == default
-            && _actors.Values.Any(a => a.Oid == 0xD2 && a.Targetable && !a.Dead)) hardNailSpawn = _now;
+            && _actors.Values.Any(a => a.Oid == 0xD2 && a.Targetable && !a.Dead)) hardNailSpawn = currentTime;
         if (territory == HardTrialCatalog.TITAN && hardHeartSpawn == default
-            && _actors.Values.Any(a => a.Oid == 0x5E4 && a.Targetable && !a.Dead)) hardHeartSpawn = _now;
+            && _actors.Values.Any(a => a.Oid == 0x5E4 && a.Targetable && !a.Dead)) hardHeartSpawn = currentTime;
         for (var i = 0; i < hardCyclones.Count; ++i)
             if (_actors.TryGetValue(hardCyclones[i].Id, out var actor)) hardCyclones[i] = actor;
     }
@@ -127,7 +127,7 @@ internal sealed partial class DungeonEncounter
                 var locked = _casts.GetValueOrDefault(actor.Id);
                 yield return new($"hard-trial/cyclone/{i}", "深红旋风", RayRectangleTemplate.Symmetric(12, 43),
                     locked?.Location ?? cast?.Location ?? actor.Position, locked?.Rotation ?? cast?.Rotation ?? actor.Rotation,
-                    Activation: locked?.FinishAt ?? cast?.FinishAt ?? _now.AddSeconds(4));
+                    Activation: locked?.FinishAt ?? cast?.FinishAt ?? currentTime.AddSeconds(4));
             }
         }
         if (territory == HardTrialCatalog.GARUDA)
@@ -182,10 +182,10 @@ internal sealed partial class DungeonEncounter
             if (!IsHardTrial || Active == null) return null;
             if (territory == HardTrialCatalog.IFRIT && hardNailSpawn != default
                 && _actors.Values.Any(a => a.Oid == 0xD2 && a.Targetable && !a.Dead))
-                return $"火柱狂暴剩余：{Math.Max(55 - (_now - hardNailSpawn).TotalSeconds, 0):F1} 秒";
+                return $"火柱狂暴剩余：{Math.Max(55 - (currentTime - hardNailSpawn).TotalSeconds, 0):F1} 秒";
             if (territory == HardTrialCatalog.TITAN && hardHeartSpawn != default
                 && _actors.Values.Any(a => a.Oid == 0x5E4 && a.Targetable && !a.Dead))
-                return $"心核狂暴剩余：{Math.Max(62 - (_now - hardHeartSpawn).TotalSeconds, 0):F1} 秒";
+                return $"心核狂暴剩余：{Math.Max(62 - (currentTime - hardHeartSpawn).TotalSeconds, 0):F1} 秒";
             return null;
         }
     }
@@ -214,7 +214,7 @@ internal sealed partial class DungeonEncounter
 
     private bool HardTrialGreenTether(DungeonActor actor)
     {
-        if (hardTethers.TryGetValue(actor.Id, out var tether) && _now < tether.At.AddSeconds(.5)) return tether.Id == 4;
+        if (hardTethers.TryGetValue(actor.Id, out var tether) && currentTime < tether.At.AddSeconds(.5)) return tether.Id == 4;
         return actor.Tethers?.ContainsKey(4) == true;
     }
 

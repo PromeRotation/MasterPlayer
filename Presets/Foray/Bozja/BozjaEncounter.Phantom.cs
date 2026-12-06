@@ -8,6 +8,7 @@ namespace MasterPlayer.Mechanics.Bozja;
 internal sealed partial class BozjaEncounter
 {
     internal int NumPhantomLinesFinished { get; private set; }
+    private readonly BozjaPhantomArenaCache phantomArenaCache = new();
 
     private void StartPhantom(BozjaActor actor, BozjaRule rule)
     {
@@ -57,7 +58,7 @@ internal sealed partial class BozjaEncounter
             Casts.RemoveAll(c => c.Rule == rule);
             Casts.Add(new(++serial, rule, actor, Center, 0, Now.AddSeconds(4d))
             {
-                ShapeOverride = new BozjaPhantomArenaTemplate(Center),
+                ShapeOverride = new BozjaPhantomArenaTemplate(Center, phantomArenaCache),
             });
         }
         else if (state == 0x00080010)

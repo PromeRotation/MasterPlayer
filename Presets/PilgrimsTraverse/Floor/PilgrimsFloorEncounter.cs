@@ -20,7 +20,7 @@ internal sealed class PilgrimsFloorEncounter : DeepDungeonFloorEncounter
     private readonly bool[] penalty = new bool[4];
     private ReplayPartyMember[] party = [];
 
-    internal static uint[] SpecialActions => [42091, 44758, 44732, 44852, 41427, 42523, 43133, 41512, 44727];
+    internal static readonly uint[] SpecialActions = [42091, 44758, 44732, 44852, 41427, 42523, 43133, 41512, 44727];
     internal static bool OwnsTerritory(uint territory) => territory is >= 1281 and <= 1290;
     // These native MP consumers also retain packet-locked first hits and recorded
     // follow-up timings. Do not silence them when replacing AutoClear.

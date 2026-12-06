@@ -8,7 +8,7 @@ internal sealed partial class DungeonEncounter
     private DateTime? IoStopActivation => IsIo && Active != null
         && _actors.GetValueOrDefault(PlayerId) is { Dead: false, PartySlot: >= 0 } actor
         && HasStatus(actor, 1269) && ioCaution.TryGetValue(actor.Id, out var activation) ? activation : null;
-    private bool IoRequireAllStop => IoStopActivation is { } activation && activation < _now.AddSeconds(1);
+    private bool IoRequireAllStop => IoStopActivation is { } activation && activation < currentTime.AddSeconds(1);
 
     private void IoRemoved(ulong id)
     {

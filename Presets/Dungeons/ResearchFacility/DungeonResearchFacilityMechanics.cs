@@ -35,7 +35,7 @@ internal sealed partial class DungeonEncounter
         if (Active?.BossOid != 0xE97 || tether != 17) return;
         if (_actors.TryGetValue(source, out var tetherSource) && tetherSource.PartySlot >= 0) (source, target) = (target, source);
         researchLaserEvents.Add(source);
-        researchLaserChanged[source] = _now;
+        researchLaserChanged[source] = currentTime;
         if (present) researchLasers[source] = (target, timestamp);
         else researchLasers.Remove(source);
     }
@@ -46,7 +46,7 @@ internal sealed partial class DungeonEncounter
         {
             researchLasers.Remove(source);
             researchLaserEvents.Add(source);
-            researchLaserChanged[source] = _now;
+            researchLaserChanged[source] = currentTime;
         }
         if (Active?.BossOid == 0xE9A && action is 4335 or 4336)
             foreach (var key in researchStacks.Keys.Where(k => k.Action == action).ToArray()) researchStacks.Remove(key);
@@ -58,7 +58,7 @@ internal sealed partial class DungeonEncounter
         if (Active?.BossOid == 0xE97)
             foreach (var turret in _actors.Values.Where(a => a.Oid == 0xE98 && !a.Dead))
             {
-                if (researchLaserChanged.TryGetValue(turret.Id, out var changed) && _now < changed.AddSeconds(.5)) continue;
+                if (researchLaserChanged.TryGetValue(turret.Id, out var changed) && currentTime < changed.AddSeconds(.5)) continue;
                 var target = turret.Tethers?.GetValueOrDefault(17u) ?? 0;
                 if (target == 0)
                     target = _actors.Values.FirstOrDefault(a => a.PartySlot >= 0 && !a.Dead
@@ -69,11 +69,11 @@ internal sealed partial class DungeonEncounter
                     researchLaserEvents.Remove(turret.Id);
                 }
                 else if (!researchLaserEvents.Contains(turret.Id) && !researchLasers.ContainsKey(turret.Id))
-                    researchLasers[turret.Id] = (target, _now);
+                    researchLasers[turret.Id] = (target, currentTime);
             }
         if (Active?.BossOid == 0xE9A)
             foreach (var actor in _actors.Values.Where(a => a.PartySlot >= 0 && !a.Dead && HasStatus(a, 2518)))
-                if (researchSeenBinds.Add(actor.Id)) researchStacks[(actor.Id, 4335)] = (4, 2, _now.AddSeconds(6.2));
+                if (researchSeenBinds.Add(actor.Id)) researchStacks[(actor.Id, 4335)] = (4, 2, currentTime.AddSeconds(6.2));
         foreach (var key in researchStacks.Keys.Where(k => !_actors.TryGetValue(k.Target, out var a) || a.Dead).ToArray()) researchStacks.Remove(key);
         foreach (var id in researchLasers.Keys.Where(id => !_actors.TryGetValue(id, out var a) || a.Dead).ToArray()) researchLasers.Remove(id);
     }

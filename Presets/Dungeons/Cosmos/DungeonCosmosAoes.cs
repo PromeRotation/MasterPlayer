@@ -39,7 +39,7 @@ internal sealed partial class DungeonEncounter
                 yield return new($"cosmos/broom/{broom.Id}/now", "扫帚当前位置", new CircleTemplate(3.125f), broom.Position, Display: false);
                 foreach (var (length, delay) in new (float, double)[] { (5, 1.1), (10, 3), (20, 10), (30, double.PositiveInfinity) })
                     yield return new($"cosmos/broom/{broom.Id}/{length}", "扫帚后续移动", new DungeonCapsuleTemplate(3.125f, length),
-                        broom.Position, broom.Rotation, Display: false, Activation: double.IsPositiveInfinity(delay) ? DateTime.MaxValue : _now.AddSeconds(delay));
+                        broom.Position, broom.Rotation, Display: false, Activation: double.IsPositiveInfinity(delay) ? DateTime.MaxValue : currentTime.AddSeconds(delay));
             }
         }
         if (Active?.BossOid == 0x2C04)
@@ -134,7 +134,7 @@ internal sealed partial class DungeonEncounter
                     Navigate: false, Safe: true, OutlineOnly: true);
             yield return new("cosmos/flame/enter", "将火传给家具", new SohrKhaiWallHintTemplate(Arena,
                 furniture.Select(a => (IGeometryShape)new CircleGeometry(a.Position, .8f)).ToArray()), Arena.Position,
-                Display: false, Activation: burning.StatusExpirations?.GetValueOrDefault(2136u, _now) ?? _now);
+                Display: false, Activation: burning.StatusExpirations?.GetValueOrDefault(2136u, currentTime) ?? currentTime);
         }
         if (cosmosBlackFlames.ContainsKey(PlayerId) || cosmosCharges.Contains(PlayerId))
             foreach (var actor in furniture)

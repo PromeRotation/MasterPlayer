@@ -64,7 +64,7 @@ internal sealed partial class DungeonEncounter
         var observed = _actors.GetValueOrDefault(cast.Source)?.Cast;
         if (observed?.Action != cast.Rule.Action) return cast.FinishAt;
         var total = observed.TotalTime ?? (float)Math.Max(0, (observed.FinishAt - observed.StartedAt).TotalSeconds - .3);
-        var minimum = _now.AddSeconds((total + .3f) - total);
+        var minimum = currentTime.AddSeconds((total + .3f) - total);
         return observed.FinishAt > minimum ? observed.FinishAt : minimum;
     }
 

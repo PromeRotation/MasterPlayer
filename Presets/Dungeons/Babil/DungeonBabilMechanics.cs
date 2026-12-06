@@ -29,8 +29,8 @@ internal sealed partial class DungeonEncounter
     private bool IsBabilAnima => territory == BabilCatalog.TERRITORY && Active?.BossOid == 0x33FD;
 
     public bool WantsBabilKnockbackImmunity => IsBabilAnima && _actors.TryGetValue(PlayerId, out var player)
-        && babilTethers.Any(t => t.Key.Target == PlayerId && t.Value.Activation.AddSeconds(-6) <= _now
-            && _now < t.Value.Activation.AddSeconds(1) && !KnockbackImmune(player, t.Value.Activation));
+        && babilTethers.Any(t => t.Key.Target == PlayerId && t.Value.Activation.AddSeconds(-6) <= currentTime
+            && currentTime < t.Value.Activation.AddSeconds(1) && !KnockbackImmune(player, t.Value.Activation));
 
     private void SynchronizeBabil()
     {
@@ -52,14 +52,14 @@ internal sealed partial class DungeonEncounter
             {
                 var pair = source.PartySlot >= 0 ? (Source: target, Target: source.Id) : (Source: source.Id, Target: target);
                 observed.Add(pair);
-                if (!babilTetherEvents.TryGetValue(pair, out var changed) || _now >= changed.AddSeconds(.5))
-                    if (!babilTethers.TryGetValue(pair, out var old) || old.Id != id) BabilTether(source.Id, target, id, true, _now, false);
+                if (!babilTetherEvents.TryGetValue(pair, out var changed) || currentTime >= changed.AddSeconds(.5))
+                    if (!babilTethers.TryGetValue(pair, out var old) || old.Id != id) BabilTether(source.Id, target, id, true, currentTime, false);
             }
         }
         foreach (var pair in babilTethers.Keys.Where(p => !observed.Contains(p)
-            && (!babilTetherEvents.TryGetValue(p, out var changed) || _now >= changed.AddSeconds(.5))).ToArray())
+            && (!babilTetherEvents.TryGetValue(p, out var changed) || currentTime >= changed.AddSeconds(.5))).ToArray())
             babilTethers.Remove(pair);
-        foreach (var id in babilTetherClocks.Where(p => p.Value.AddSeconds(1) <= _now).Select(p => p.Key).ToArray())
+        foreach (var id in babilTetherClocks.Where(p => p.Value.AddSeconds(1) <= currentTime).Select(p => p.Key).ToArray())
             babilTetherClocks.Remove(id);
     }
 

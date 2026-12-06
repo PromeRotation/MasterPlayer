@@ -48,7 +48,7 @@ internal sealed partial class DungeonEncounter
         foreach (var actor in _actors.Values)
         {
             var stacks = actor.StatusParams?.GetValueOrDefault(905u) ?? 0;
-            if (statusChanges.TryGetValue((actor.Id, 905), out var change) && _now < change.ChangedAt.AddSeconds(.5))
+            if (statusChanges.TryGetValue((actor.Id, 905), out var change) && currentTime < change.ChangedAt.AddSeconds(.5))
                 stacks = change.Present ? change.Param : (ushort)0;
             graoullyIce[actor.Id] = (ushort)stacks;
             var present = HasStatus(actor, 904);
@@ -90,11 +90,11 @@ internal sealed partial class DungeonEncounter
         else
         {
             yield return new("graoully/prey/separate", "避免提前交接", new CircleTemplate(5), partner.Position,
-                Display: false, Activation: _now.AddSeconds(1));
+                Display: false, Activation: currentTime.AddSeconds(1));
             if (boss.Targetable)
                 yield return new("graoully/prey/avoid-cleave", "Prey顺劈避让", shape, boss.Position,
                     MathF.Atan2(partner.Position.X - boss.Position.X, partner.Position.Z - boss.Position.Z),
-                    Display: false, Activation: _now.AddSeconds(1));
+                    Display: false, Activation: currentTime.AddSeconds(1));
         }
     }
 }

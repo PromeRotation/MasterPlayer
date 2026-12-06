@@ -18,8 +18,8 @@ internal sealed partial class DungeonEncounter
             var source = regulaDetonating[0];
             var cast = _casts.GetValueOrDefault(source);
             var observed = _actors.GetValueOrDefault(source)?.Cast;
-            var finish = observed?.Action == 6032 ? observed.FinishAt : cast?.FinishAt ?? _now;
-            return $"Kill turret before detonation! {(finish - _now).TotalSeconds:f1}s left";
+            var finish = observed?.Action == 6032 ? observed.FinishAt : cast?.FinishAt ?? currentTime;
+            return $"Kill turret before detonation! {(finish - currentTime).TotalSeconds:f1}s left";
         }
     }
 

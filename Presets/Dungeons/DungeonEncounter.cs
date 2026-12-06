@@ -4,29 +4,6 @@ using MasterPlayer.Spatial.SafeZone;
 
 namespace MasterPlayer.Mechanics.Dungeons;
 
-internal sealed record DungeonCastObservation(uint Action, Vector3 Location, float? Rotation, DateTime StartedAt, DateTime FinishAt, ulong TargetId = 0, Vector3? SourcePosition = null, float? TotalTime = null, bool? IsSpell = null);
-internal sealed record DungeonActor(ulong Id, uint Oid, Vector3 Position, bool Dead = false, bool Targetable = true, bool InCombat = false,
-    DungeonCastObservation? Cast = null, ulong TargetId = 0, string Name = "", int PartySlot = -1, string PartyRole = "",
-    uint[]? Statuses = null, bool Hostile = true, int? RenderFlags = null,
-    IReadOnlyDictionary<uint, ushort>? StatusParams = null, float HitboxRadius = .5f, float Rotation = 0,
-    byte EventState = 0, IReadOnlyDictionary<uint, ulong>? Tethers = null, IReadOnlyDictionary<uint, DateTime>? StatusExpirations = null,
-    byte AnimationState1 = 0, byte ModelState = 0, uint ClassJob = 0, uint? EventAnimation = null, uint NameId = 0,
-    byte AnimationState2 = 0, bool Buddy = false, IReadOnlyList<MasterPlayer.Replay.ReplayIncomingEffect>? IncomingEffects = null,
-    IReadOnlyDictionary<uint, ulong>? StatusSources = null, uint? Hp = null, uint? MaxHp = null, bool AggroPlayer = false,
-    bool FriendlyNpc = false, bool? IsEnemy = null, ushort? ObjectIndex = null, bool Player = false, uint? FateId = null, IReadOnlyList<MasterPlayer.Replay.ReplayStatus>? StatusSlots = null, ushort NativeType = 0,
-    MasterPlayer.Replay.ReplayTether? FirstTether = null, ulong GameObjectId = 0);
-internal sealed record DungeonPendingCast(ulong Source, DungeonCastRule Rule, Vector3 Location, float Rotation, DateTime StartedAt, DateTime FinishAt, ulong TargetId = 0)
-{
-    public bool EffectSeen { get; set; }
-    public bool UntilObservedEnd { get; init; }
-    public bool Observed { get; set; }
-    public Vector3? SourcePosition { get; init; }
-    public DateTime FinishEventBoundary { get; init; }
-    public DateTime? InputFinishAt { get; init; }
-}
-
-internal sealed record DungeonDamagePrediction(ulong TargetId, int PartySlot, string Role, string Name, DateTime Activation, string DamageType);
-
 internal sealed partial class DungeonEncounter(uint territory, Action<string>? warning = null)
 {
     public DungeonDefinition[] Definitions { get; } = ArrDungeonCatalog.Create(territory);
@@ -139,7 +116,7 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
                 yield return new($"sand/{i}", sandPillars[i]);
             foreach (var line in typhoons)
                 for (var i = 0; i < line.Predictions.Length; ++i)
-                    if (line.Predictions[i].FinishAt.AddSeconds(2) > _now)
+                    if (line.Predictions[i].FinishAt.AddSeconds(2) > currentTime)
                         yield return new($"typhoon/{line.Source}/{i}", line.Predictions[i]);
             if (touchdown != null) yield return new("touchdown", touchdown);
             foreach (var cast in terminusEst.Values) yield return new($"terminus/{cast.Source}", cast);
@@ -155,7 +132,7 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
             for (var i = 0; i < malboroCasts.Count; ++i) yield return new($"malboro/{i}", malboroCasts[i]);
         }
     }
-    public IEnumerable<DungeonActor> ActiveRipples => _ripples.Where(r => (r.Value & 0x40000) != 0)
+    public IEnumerable<DungeonActor> ActiveRipples => ripples.Where(r => (r.Value & 0x40000) != 0)
         .Select(r => _actors.GetValueOrDefault(r.Key)).OfType<DungeonActor>().Where(a => !a.Dead);
     public string CoralColor { get; private set; } = "Unknown";
     public IEnumerable<DungeonDamagePrediction> PredictedDamage
@@ -311,15 +288,16 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
                     yield return new(target.Id, target.PartySlot, target.PartyRole, target.Name, bait.FinishAt, "Raidwide");
         }
     }
+    // _actors/_casts keep underscore names: ScriptCompilation tests read them by reflection.
     private readonly Dictionary<ulong, DungeonActor> _actors = [];
     private readonly Dictionary<ulong, DungeonPendingCast> _casts = [];
     private readonly Dictionary<ulong, (uint Action, DateTime StartedAt, DateTime EndedAt, HashSet<uint> ActionsAtEnd)> _finished = [];
     private readonly Dictionary<(ulong Source, uint Action, uint Sequence), DateTime> _effects = [];
-    private readonly Dictionary<ulong, uint> _ripples = [];
+    private readonly Dictionary<ulong, uint> ripples = [];
     private readonly HashSet<(ulong Source, uint Action)> _missingRotation = [];
     private readonly List<DungeonConcentricSequence> sequences = [];
     private readonly Dictionary<(ulong Actor, uint Status), (bool Present, DateTime ChangedAt, ushort Param)> statusChanges = [];
-    private DateTime _now;
+    private DateTime currentTime;
     private ulong glowingPlatform;
 
     public void Synchronize(IEnumerable<DungeonActor> actors, Vector3? player, DateTime now, Func<string, bool>? enabled = null, ulong playerId = 0)
@@ -354,7 +332,7 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
             QuantumSynchronize(actors, now, enabled, playerId);
             return;
         }
-        _now = now;
+        currentTime = now;
         BarP3AdvanceClocks(now);
         PlayerId = playerId;
         if (IsHeavenOnHigh)
@@ -883,7 +861,7 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
         PalaceEarlyPairCommitRoster();
         foreach (var source in _casts.Keys.Where(id => !_actors.ContainsKey(id)).ToArray()) RemoveActor(source);
         foreach (var source in delayedDamage.Keys.Where(id => !_actors.ContainsKey(id)).ToArray()) delayedDamage.Remove(source);
-        foreach (var source in _ripples.Keys.Where(id => !_actors.ContainsKey(id)).ToArray()) _ripples.Remove(source);
+        foreach (var source in ripples.Keys.Where(id => !_actors.ContainsKey(id)).ToArray()) ripples.Remove(source);
         foreach (var created in fateCreatedActors.Values.Where(a => !_actors.ContainsKey(a.Id)))
             ChiCreated(created, observed: false);
         SynchronizeFate();
@@ -989,7 +967,7 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
 
     public void StartCast(ulong source, DungeonCastObservation cast, DateTime now, bool fromPacket = true)
     {
-        _now = now;
+        currentTime = now;
         var definition = Active;
         if (IsBarPassage) definition = BarPassageCastDefinition(cast.Action);
         else if (IsCarnivale) definition = CarnivaleCastDefinition(cast.Action);
@@ -1446,18 +1424,18 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
             && (action == 0 || action == unclaimed.Action)
             && (CarnivaleEyeAction(unclaimed.Action) || unclaimed.Action == 14710 || CarnivaleEarlyAction(unclaimed.Action) || CarnivaleBoomAction(unclaimed.Action) || CarnivaleBehemothAction(unclaimed.Action)
                 || CarnivalePitAction(unclaimed.Action) || CarnivaleAzulmagiaAction(unclaimed.Action) || CarnivalePapaAction(unclaimed.Action) || CarnivaleSnorterAction(unclaimed.Action) || CarnivaleDraugarAction(unclaimed.Action) || CarnivaleRedAction(unclaimed.Action) || CarnivaleSiegfriedAction(unclaimed.Action) || CarnivaleGogoAction(unclaimed.Action) || CarnivaleGoldorAction(unclaimed.Action))
-            && (endedAt ?? _now) >= unclaimed.StartedAt)
-            RecordCastFinish(source, unclaimed.Action, unclaimed.StartedAt, endedAt ?? _now);
+            && (endedAt ?? currentTime) >= unclaimed.StartedAt)
+            RecordCastFinish(source, unclaimed.Action, unclaimed.StartedAt, endedAt ?? currentTime);
         if (IsCarnivale && carnivaleUnobservedEnds.TryGetValue(source, out var unobserved)
             && (action == 0 || action == unobserved.Rule.Action)
-            && (endedAt ?? _now) >= unobserved.FinishEventBoundary)
+            && (endedAt ?? currentTime) >= unobserved.FinishEventBoundary)
             carnivaleUnobservedEnds.Remove(source);
         if (IsMalboro) { MalboroFinish(source, action); return; }
         if ((IsPalaceSerpent || IsSteel && source == PrimaryId) && _actors.GetValueOrDefault(source) is { Cast: { } observed } serpent
-            && (action == 0 || action == observed.Action) && (endedAt ?? _now) >= observed.StartedAt)
+            && (action == 0 || action == observed.Action) && (endedAt ?? currentTime) >= observed.StartedAt)
         {
             _actors[source] = serpent with { Cast = null };
-            RecordCastFinish(source, observed.Action, observed.StartedAt, endedAt ?? _now);
+            RecordCastFinish(source, observed.Action, observed.StartedAt, endedAt ?? currentTime);
         }
         if (_casts.TryGetValue(source, out var cast) && (action == 0 || action == cast.Rule.Action
             || IsCarnivale && (cast.Rule.Action is 14888 or 14884 or 14871 or 14876 or 14906 or 14907 or 19059 or 19064 or 19067 or 18696 or 18895 or 18971 or 18984 or 18836 or 18837 or 18838 or 18839 or 18841 or 18897 or 23101 or 23105 or 23131 or 23122 or 20055 or 23123 or 23129 or 34448
@@ -1465,19 +1443,19 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
                 || cast.Rule.Action == 34449 && carnivaleLoaded.Any(m => m.Started && m.Primary.Actor.Oid == 0x3FA5))))
         {
             var predictedEnd = cast.FinishAt.AddSeconds(-0.3);
-            var time = endedAt ?? (_now < predictedEnd ? _now : predictedEnd);
+            var time = endedAt ?? (currentTime < predictedEnd ? currentTime : predictedEnd);
             if (time < cast.StartedAt) return;
             // A newer observed native generation cannot be ended by an older queued event.
             if ((IsCarnivale || UsesDeepDungeonCastIdentity) && endedAt is { } eventTime && eventTime < cast.FinishEventBoundary) return;
             if (IsNativeTreasure)
             {
-                TreasureSequenceFinish(cast, _now);
-                TreasureGymnasionFinish(cast, _now);
+                TreasureSequenceFinish(cast, currentTime);
+                TreasureGymnasionFinish(cast, currentTime);
                 TreasureNarkissosFinish(cast);
                 TreasureBitterFinish(cast);
                 TreasureFortressFinish(cast);
                 TreasureHexFinish(cast);
-                TreasureIceFinish(cast, _now);
+                TreasureIceFinish(cast, currentTime);
                 TreasureCreatedCircleFinish(cast);
                 TreasureVaultGroupFinish(cast);
                 TreasureCastBaitFinish(cast);
@@ -1534,7 +1512,7 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
                 {
                     if (completed && Active != null)
                     {
-                        sequence.Advance(Active, endedAt ?? _now);
+                        sequence.Advance(Active, endedAt ?? currentTime);
                         if (sequence.Finished) sequences.Remove(sequence);
                     }
                     else sequences.Remove(sequence);
@@ -1543,23 +1521,23 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
             _casts.Remove(source);
             mainScenarioCastOrder.Remove(source);
             regulaDetonating.Remove(source);
-            SnowcloakFinish(cast, completed, endedAt ?? _now);
+            SnowcloakFinish(cast, completed, endedAt ?? currentTime);
             KeeperFinish(cast, completed);
             AeryFinish(cast, completed);
             GubalFinish(cast, completed);
             ResearchStarFinish(cast, completed);
-            ArboretumFinish(cast, completed, endedAt ?? _now);
-            SohrFinish(cast, completed, endedAt ?? _now);
+            ArboretumFinish(cast, completed, endedAt ?? currentTime);
+            SohrFinish(cast, completed, endedAt ?? currentTime);
             XelFinish(cast, completed);
             BaelFinish(cast, completed);
             SirenFinish(cast, completed);
             ShisuiFinish(cast, completed);
-            BardamFinish(cast, completed, endedAt ?? _now);
+            BardamFinish(cast, completed, endedAt ?? currentTime);
             DomaFinish(cast, completed);
             AlaMhigoFinish(cast, completed);
             BurnFinish(cast, completed);
             GhimlytFinish(cast, completed);
-            HolminsterFinish(cast, completed, endedAt ?? _now);
+            HolminsterFinish(cast, completed, endedAt ?? currentTime);
             DohnFinish(cast, completed);
             QitanaFinish(cast, completed);
             MalikahFinish(cast, completed);
@@ -1569,25 +1547,25 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
             CosmosFinish(cast, completed);
             AnamnesisFinish(cast, completed);
             HeroesFinish(cast, completed);
-            MatoyaFinish(cast, endedAt ?? _now);
+            MatoyaFinish(cast, endedAt ?? currentTime);
             ZotFinish(cast);
             BabilFinish(cast);
             VanaspatiFinish(cast);
             KtisisFinish(cast);
-            AitiascopeFinish(cast, endedAt ?? _now);
-            DeadEndsFinish(cast, endedAt ?? _now);
+            AitiascopeFinish(cast, endedAt ?? currentTime);
+            DeadEndsFinish(cast, endedAt ?? currentTime);
             if (territory == StigmaCatalog.TERRITORY) stigmaCharges.Remove(source);
             AlzadaalFinish(cast);
             TroiaFinish(cast);
-            LapisFinish(cast, completed, endedAt ?? _now);
+            LapisFinish(cast, completed, endedAt ?? currentTime);
             AetherfontFinish(cast);
             LunarFinish(cast);
-            IhuyFinish(cast, endedAt ?? _now);
+            IhuyFinish(cast, endedAt ?? currentTime);
             WorqorFinish(cast);
-            SkydeepFinish(cast, endedAt ?? _now);
+            SkydeepFinish(cast, endedAt ?? currentTime);
             VanguardFinish(cast);
             OrigenicsFinish(cast);
-            AlexFinish(cast, endedAt ?? _now);
+            AlexFinish(cast, endedAt ?? currentTime);
             TenderFinish(cast);
             StrayFinish(cast);
             YuweFinish(cast);
@@ -1598,13 +1576,13 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
             ArrTrialFinish(cast);
             LabyrinthFinish(cast);
             SyrcusFinish(cast);
-            ArrQuestFinish(cast, endedAt ?? _now);
+            ArrQuestFinish(cast, endedAt ?? currentTime);
             UltimaFinish(cast.Rule.Action);
-            GarudaExFinish(cast, endedAt ?? _now);
-            TitanExFinish(cast, endedAt ?? _now);
+            GarudaExFinish(cast, endedAt ?? currentTime);
+            TitanExFinish(cast, endedAt ?? currentTime);
             PortaFinish(cast);
             HardTrialFinish(cast);
-            ThornFinish(cast, endedAt ?? _now);
+            ThornFinish(cast, endedAt ?? currentTime);
             LakshmiFinish(cast);
             ShinryuFinish(cast);
             TsukuyomiFinish(cast);
@@ -1629,7 +1607,7 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
     public void Effect(ulong source, uint action, uint sequence, DateTime now, ulong target = 0, Vector3? location = null, DateTime? occurredAt = null,
         float? sourceRotation = null, bool? hasTargets = null, Vector3? sourcePosition = null)
     {
-        _now = now;
+        currentTime = now;
         if (UsesEurekaNativeEffect(action))
         {
             EurekaEffect(source, action, target, location, now);
@@ -1826,16 +1804,16 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
         XelAnimation(source, state);
         ShisuiAnimation(source, state);
         AlaMhigoAnimation(source, state);
-        GhimlytAnimation(source, state, timestamp ?? _now);
-        DohnAnimation(source, state, timestamp ?? _now, timestamp.HasValue);
-        QitanaAnimation(source, state, timestamp ?? _now, timestamp.HasValue);
-        GulgAnimation(source, state, timestamp ?? _now, timestamp.HasValue);
-        AmaurotAnimation(source, state, timestamp ?? _now, timestamp.HasValue);
-        AnyderAnimation(source, state, timestamp ?? _now);
-        AnamnesisAnimation(source, state, timestamp ?? _now, timestamp.HasValue);
+        GhimlytAnimation(source, state, timestamp ?? currentTime);
+        DohnAnimation(source, state, timestamp ?? currentTime, timestamp.HasValue);
+        QitanaAnimation(source, state, timestamp ?? currentTime, timestamp.HasValue);
+        GulgAnimation(source, state, timestamp ?? currentTime, timestamp.HasValue);
+        AmaurotAnimation(source, state, timestamp ?? currentTime, timestamp.HasValue);
+        AnyderAnimation(source, state, timestamp ?? currentTime);
+        AnamnesisAnimation(source, state, timestamp ?? currentTime, timestamp.HasValue);
         HeroesAnimation(source, state);
         if (Active?.BossOid == 0x1A1 && _actors.TryGetValue(source, out var actor) && actor.Oid is >= 0x1E8615 and <= 0x1E8618)
-            _ripples[source] = state;
+            ripples[source] = state;
     }
 
     public void StatusChanged(ulong target, uint status, bool present, DateTime timestamp, ushort param = 0, DateTime? expiresAt = null, ulong sourceId = 0)
@@ -1903,14 +1881,14 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
     }
 
     private bool HasStatus(DungeonActor actor, uint status)
-        => statusChanges.TryGetValue((actor.Id, status), out var change) && _now < change.ChangedAt.AddSeconds(0.5)
+        => statusChanges.TryGetValue((actor.Id, status), out var change) && currentTime < change.ChangedAt.AddSeconds(0.5)
             ? change.Present
             : actor.Statuses?.Contains(status) == true;
 
     public void RemoveActor(ulong source, DateTime? timestamp = null, bool destroyed = true)
     {
         if (UsesDeepDungeonCastIdentity && _casts.TryGetValue(source, out var hohCast))
-            Finish(source, hohCast.Rule.Action, timestamp ?? _now);
+            Finish(source, hohCast.Rule.Action, timestamp ?? currentTime);
         if (UsesDeepDungeonCastIdentity && destroyed) treasureObservedCasts.Remove(source);
         if (IsHeavenOnHigh && destroyed) HeavenOnHighSpawnRemoved(source);
         if (IsPalaceManagedBoss && destroyed) PalaceGuideRemoved(source);
@@ -1930,13 +1908,13 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
         if (destroyed && IsHopeOnTheWaves) hopeActors.Remove(source);
         fateObservedCasts.Remove(source);
         if (destroyed) TreasureYanRemoved(source);
-        if (destroyed) TreasureHexRemoved(source, timestamp ?? _now);
+        if (destroyed) TreasureHexRemoved(source, timestamp ?? currentTime);
         if (destroyed) TreasureRoomDestroyed(source);
         if (destroyed) TreasureCreatedCircleDestroyed(source);
         if (destroyed) TreasureRotationDestroyed(source);
         if (destroyed) TreasureBeamDestroyed(source);
         if (destroyed) TreasurePlayerGazeRemoved(source);
-        if (destroyed && IsTreasureNarkissos) treasurePlayerStatuses.Remove(source, timestamp ?? _now);
+        if (destroyed && IsTreasureNarkissos) treasurePlayerStatuses.Remove(source, timestamp ?? currentTime);
         if (destroyed) TreasureMolterRemoved(source);
         if (IsNativeTreasure)
         {
@@ -1978,13 +1956,13 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
         {
             if (IsNativeTreasure)
             {
-                TreasureSequenceFinish(endingCast, _now);
-                TreasureGymnasionFinish(endingCast, _now);
+                TreasureSequenceFinish(endingCast, currentTime);
+                TreasureGymnasionFinish(endingCast, currentTime);
                 TreasureNarkissosFinish(endingCast);
                 TreasureBitterFinish(endingCast);
                 TreasureFortressFinish(endingCast);
                 TreasureHexFinish(endingCast);
-                TreasureIceFinish(endingCast, _now);
+                TreasureIceFinish(endingCast, currentTime);
                 TreasureCreatedCircleFinish(endingCast);
                 TreasureVaultGroupFinish(endingCast);
                 TreasureCastBaitFinish(endingCast);
@@ -2019,7 +1997,7 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
         InnocenceRemoved(source);
         HadesRemoved(source);
         WolRemoved(source);
-        HydaRemoved(source, timestamp ?? _now);
+        HydaRemoved(source, timestamp ?? currentTime);
         AsuraRemoved(source);
         ZeleniaRemoved(source);
         ValigRemoved(source);
@@ -2038,34 +2016,34 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
             ArrTrialFinish(trialRemoved);
             LabyrinthFinish(trialRemoved);
             SyrcusFinish(trialRemoved);
-            ArrQuestFinish(trialRemoved, timestamp ?? _now);
+            ArrQuestFinish(trialRemoved, timestamp ?? currentTime);
             UltimaFinish(trialRemoved.Rule.Action);
-            GarudaExFinish(trialRemoved, timestamp ?? _now);
-            TitanExFinish(trialRemoved, timestamp ?? _now);
+            GarudaExFinish(trialRemoved, timestamp ?? currentTime);
+            TitanExFinish(trialRemoved, timestamp ?? currentTime);
         }
         if (IsPorta && _casts.TryGetValue(source, out var portaRemoved)) PortaFinish(portaRemoved);
         if (IsHardTrial && _casts.TryGetValue(source, out var hardRemoved)) HardTrialFinish(hardRemoved);
         if (IsHardTrial) hardTethers.Remove(source);
-        if (IsThornmarch && _casts.TryGetValue(source, out var thornRemoved)) ThornFinish(thornRemoved, timestamp ?? _now);
+        if (IsThornmarch && _casts.TryGetValue(source, out var thornRemoved)) ThornFinish(thornRemoved, timestamp ?? currentTime);
         if (IsLakshmi && _casts.TryGetValue(source, out var lakshmiRemoved)) LakshmiFinish(lakshmiRemoved);
         if (IsWhorleater)
         {
             whorlSeen.Remove(source);
             whorlBirths.Remove(source);
         }
-        if (_casts.TryGetValue(source, out var lapisRemoved)) LapisFinish(lapisRemoved, true, timestamp ?? _now);
+        if (_casts.TryGetValue(source, out var lapisRemoved)) LapisFinish(lapisRemoved, true, timestamp ?? currentTime);
         if (_casts.TryGetValue(source, out var aetherfontRemoved)) AetherfontFinish(aetherfontRemoved);
         if (_casts.TryGetValue(source, out var lunarRemoved)) LunarFinish(lunarRemoved);
-        if (_casts.TryGetValue(source, out var ihuyRemoved)) IhuyFinish(ihuyRemoved, timestamp ?? _now);
+        if (_casts.TryGetValue(source, out var ihuyRemoved)) IhuyFinish(ihuyRemoved, timestamp ?? currentTime);
         if (_casts.TryGetValue(source, out var worqorRemoved)) WorqorFinish(worqorRemoved);
         SkydeepRemoved(source);
         if (_casts.TryGetValue(source, out var vanguardRemoved)) VanguardFinish(vanguardRemoved);
         if (_casts.TryGetValue(source, out var origenicsRemoved)) OrigenicsFinish(origenicsRemoved);
-        if (_casts.TryGetValue(source, out var alexRemoved)) AlexFinish(alexRemoved, timestamp ?? _now);
+        if (_casts.TryGetValue(source, out var alexRemoved)) AlexFinish(alexRemoved, timestamp ?? currentTime);
         if (_casts.TryGetValue(source, out var tenderRemoved)) TenderFinish(tenderRemoved);
-        StrayRemoved(source, timestamp ?? _now);
+        StrayRemoved(source, timestamp ?? currentTime);
         YuweRemoved(source);
-        UnderRemoved(source, timestamp ?? _now);
+        UnderRemoved(source, timestamp ?? currentTime);
         MesoRemoved(source);
         if (_casts.TryGetValue(source, out var clyRemoved)) ClyFinish(clyRemoved);
         if (territory == MistwakeCatalog.TERRITORY)
@@ -2074,7 +2052,7 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
             mistRocks.RemoveAll(a => a.Id == source);
         }
         if (territory == YuweyawataCatalog.TERRITORY && _casts.TryGetValue(source, out var yuweRemoved)) YuweFinish(yuweRemoved);
-        if (_casts.TryGetValue(source, out var skydeepRemoved)) SkydeepFinish(skydeepRemoved, timestamp ?? _now);
+        if (_casts.TryGetValue(source, out var skydeepRemoved)) SkydeepFinish(skydeepRemoved, timestamp ?? currentTime);
         lapisRoars.Remove(source);
         lapisEyes.Remove(source); lapisEyeUnconfirmed.Remove(source); lapisEyeLosses.Remove(source);
         lapisDoom.Remove(source); lapisDoomUnconfirmed.Remove(source); lapisDoomLosses.Remove(source);
@@ -2115,14 +2093,14 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
         CosmosRemoved(source);
         AnamnesisRemoved(source);
         HeroesRemoved(source);
-        MatoyaRemoved(source, timestamp ?? _now);
+        MatoyaRemoved(source, timestamp ?? currentTime);
         if (_casts.TryGetValue(source, out var zotRemoved)) ZotFinish(zotRemoved);
         BabilRemoved(source);
         vanaspatiBubbles.Remove(source);
         if (_casts.TryGetValue(source, out var vanaspatiRemoved)) VanaspatiFinish(vanaspatiRemoved);
         if (_casts.TryGetValue(source, out var ktisisRemoved)) KtisisFinish(ktisisRemoved);
-        if (_casts.TryGetValue(source, out var aitiascopeRemoved)) AitiascopeFinish(aitiascopeRemoved, timestamp ?? _now);
-        if (_casts.TryGetValue(source, out var deadEndsRemoved)) DeadEndsFinish(deadEndsRemoved, timestamp ?? _now);
+        if (_casts.TryGetValue(source, out var aitiascopeRemoved)) AitiascopeFinish(aitiascopeRemoved, timestamp ?? currentTime);
+        if (_casts.TryGetValue(source, out var deadEndsRemoved)) DeadEndsFinish(deadEndsRemoved, timestamp ?? currentTime);
         if (deadEndsElimination?.Source == source || deadEndsElimination?.TargetId == source) deadEndsElimination = null;
         aitiascopeReturnSources.Remove(source);
         if (aitiascopeBite?.Source == source || aitiascopeBite?.TargetId == source) aitiascopeBite = null;
@@ -2147,7 +2125,7 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
         if (_casts.Remove(source, out var removed))
             sequences.RemoveAll(s => s.Matches(removed));
         _finished.Remove(source);
-        _ripples.Remove(source);
+        ripples.Remove(source);
         _missingRotation.RemoveWhere(k => k.Source == source);
         sequences.RemoveAll(s => s.Source == source);
         orbs.Remove(source);
@@ -2271,21 +2249,21 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
     {
         if (IsAlteRoite)
         {
-            _now = now;
+            currentTime = now;
             AlteRoite.Update(now);
             AlteRoitePublish();
             return;
         }
         if (IsHalicarnassus)
         {
-            _now = now;
+            currentTime = now;
             Halicarnassus.Update(now);
             HalicarnassusPublish();
             return;
         }
         if (IsThordan)
         {
-            _now = now;
+            currentTime = now;
             Thordan.Update(now);
             ThordanPublish();
             return;
@@ -2308,7 +2286,7 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
             QuantumPublishState();
             return;
         }
-        _now = now;
+        currentTime = now;
         TreasureFortressUpdate();
         BarP3Update();
         TickResearch(now);
@@ -2420,7 +2398,7 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
         if (player is { } treasurePosition && (TreasureObstacles().Any(a => a.Shape.Resolve(a.Position, a.Rotation, null).Contains(treasurePosition))
             || TreasureVoidzoneAction != 0 && TrialVoidzoneAoes().Any(a => a.Shape.Resolve(a.Position, a.Rotation, null).Contains(treasurePosition))))
             yield return "GTFO from voidzone!";
-        if (IoStopActivation is { } ioActivation && ioActivation <= _now.AddSeconds(1000))
+        if (IoStopActivation is { } ioActivation && ioActivation <= currentTime.AddSeconds(1000))
             yield return "Stop everything!";
         if (player is { } jobPosition && NodeAoes().Concat(SteelAoes())
             .Any(a => a.Shape.Resolve(a.Position, a.Rotation, null).Contains(jobPosition)))
@@ -2621,13 +2599,13 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
         if (GaiusEnrageSeconds is { } remaining) yield return $"优先击杀分身：狂暴剩余 {remaining:F1} 秒";
         if (Active?.BossOid == 0x41D && bavaroisKiter == PlayerId && PlayerId != 0) yield return "被布丁点名：远离首领风筝";
         if (corruptingBursts.ContainsKey(PlayerId)) yield return "三层水晶：远离队友爆炸";
-        if (snowDrift != null && snowDrift.FinishAt <= _now.AddSeconds(3)) yield return "雪飘：持续移动，暂禁读条";
+        if (snowDrift != null && snowDrift.FinishAt <= currentTime.AddSeconds(3)) yield return "雪飘：持续移动，暂禁读条";
         if (akhMorn != null) yield return $"死亡轮回：保持四人分摊，剩余 {4 - akhMornHits} 次";
         if (flamethrower != null) yield return $"持续喷火：保持离开扇形，剩余 {6 - flameHits} 次";
         if (sohmBaits.Keys.Any(k => k.Target == PlayerId))
             yield return Active?.BossOid == 0xE8F ? "花香点名：将扇形诱导至队友外" : "前往场边诱导，远离队友";
         if (Active?.BossOid == 0xEA6 && chargeTarget == PlayerId && chargeTarget != 0)
-            yield return $"将雷电连线传给石像：剩余 {Math.Max(0, (chargeActivation - _now).TotalSeconds):F1} 秒";
+            yield return $"将雷电连线传给石像：剩余 {Math.Max(0, (chargeActivation - currentTime).TotalSeconds):F1} 秒";
         if (Active?.BossOid == 0x39CA && _actors.TryGetValue(sableTarget, out var chained) && HasStatus(chained, 3324))
             yield return $"打破 {chained.Name} 的黑锁";
         if (Active?.BossOid is 0x1056 or 0x3DA7 && holyChains.ContainsKey(PlayerId)) yield return "锁链：持续远离连线队友";
@@ -2981,7 +2959,7 @@ internal sealed partial class DungeonEncounter(uint territory, Action<string>? w
             module.RayCasts.Clear();
             module.RayPredictions.Clear();
         }
-        _casts.Clear(); _finished.Clear(); _effects.Clear(); _ripples.Clear(); _missingRotation.Clear(); sequences.Clear(); statusChanges.Clear();
+        _casts.Clear(); _finished.Clear(); _effects.Clear(); ripples.Clear(); _missingRotation.Clear(); sequences.Clear(); statusChanges.Clear();
     }
 
     private void UpdateCoral()

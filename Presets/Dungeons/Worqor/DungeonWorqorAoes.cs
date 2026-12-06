@@ -1,6 +1,7 @@
 using System.Numerics;
 using MasterPlayer.Spatial.Geometry;
 using MasterPlayer.Spatial.SafeZone;
+using MasterPlayer.Mechanics.Shared;
 
 namespace MasterPlayer.Mechanics.Dungeons;
 
@@ -56,7 +57,7 @@ internal sealed partial class DungeonEncounter
                     Arena.Position, Display: false, Activation: wind.Activation);
             else if (worqorWindIndex >= 0x20 && player != null)
             {
-                var tank = player.PartyRole == "Tank" || player.ClassJob is 1 or 3 or 19 or 21 or 32 or 37;
+                var tank = player.PartyRole == "Tank" || JobRoleHelper.IsTank(player.ClassJob);
                 if (tank)
                     yield return new("worqor/wind/tank", "坦克保持中心十二码内", new SohrKhaiWallHintTemplate(Arena, [new CircleGeometry(Arena.Position, 12)]),
                         Arena.Position, Display: false, Activation: wind.Activation);
@@ -134,7 +135,7 @@ internal sealed partial class DungeonEncounter
                 whirlwind.Position, Display: false, Obstacle: true);
             foreach (var (length, seconds) in new (float, double)[] { (3.5f, 1.1), (7, 3), (14, 10), (21, double.MaxValue) })
                 yield return new($"worqor/whirlwind/{whirlwind.Id}/{length}", "旋风前方预测", new DungeonCapsuleTemplate(5, length),
-                    whirlwind.Position, whirlwind.Rotation, Display: false, Activation: seconds == double.MaxValue ? DateTime.MaxValue : _now.AddSeconds(seconds));
+                    whirlwind.Position, whirlwind.Rotation, Display: false, Activation: seconds == double.MaxValue ? DateTime.MaxValue : currentTime.AddSeconds(seconds));
         }
         var orbs = _actors.Values.Where(a => a.Oid == 0x4162 && !a.Dead).ToArray();
         foreach (var orb in orbs)
@@ -158,7 +159,7 @@ internal sealed partial class DungeonEncounter
             else if (action == 39074 && winds.Length > 0)
             {
                 IGeometryShape[] safe;
-                if ((cast.FinishAt - _now).TotalSeconds > 3) safe = [new CircleGeometry(cast.Location, 8)];
+                if ((cast.FinishAt - currentTime).TotalSeconds > 3) safe = [new CircleGeometry(cast.Location, 8)];
                 else
                 {
                     float[] angles = worqorWEWE ? [15, -165, 105, -75] : [-15, 165, -105, 75];

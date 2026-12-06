@@ -17,7 +17,7 @@ internal sealed partial class DungeonEncounter
             yield return new($"ark/vengeance/{line.Key}", "龙之复仇连续圆", new CircleTemplate(6),
                 QuantizedDungeonPosition(line.Position), Activation: line.At, Color: new Vector4(1, 1, 0, 1));
         foreach (var aoe in arkPulses) yield return aoe;
-        if (arkLane != null && _now < arkLane.Activation) yield return arkLane;
+        if (arkLane != null && currentTime < arkLane.Activation) yield return arkLane;
         foreach (var aoe in ArkTowerAoes()) yield return aoe;
         foreach (var aoe in ArkPartyAoes()) yield return aoe;
     }
@@ -41,7 +41,7 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsArkveld || Active == null || _actors.GetValueOrDefault(PlayerId) is not { } player) yield break;
         if (arkVengeance.Count > 0) yield return "避开龙之复仇连续圆";
-        if (arkLane != null && _now < arkLane.Activation) yield return "龙之恩惠：避开扫射一侧";
+        if (arkLane != null && currentTime < arkLane.Activation) yield return "龙之恩惠：避开扫射一侧";
         var party = _actors.Values.Where(a => a.PartySlot >= 0 && !a.Dead).ToArray();
         foreach (var action in new[] { 43853u, 43854u })
         {

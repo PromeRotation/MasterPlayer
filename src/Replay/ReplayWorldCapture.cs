@@ -240,6 +240,7 @@ internal sealed class ReplayWorldCapture
             Name = obj.Name.TextValue, Kind = (byte)obj.ObjectKind, SubKind = obj.SubKind, OwnerId = obj.OwnerId,
             ObjectIndex = native != null ? native->ObjectIndex : null,
             FateId = native != null ? native->FateId : null,
+            LayoutId = native != null ? native->LayoutId : null,
             IsEnemy = native != null
                 ? native->IsCharacter() && NativeActionManager.ClassifyTarget((NativeCharacter*)native) == NativeActionManager.TargetCategory.Enemy
                 : null,
@@ -254,6 +255,8 @@ internal sealed class ReplayWorldCapture
         if (obj is IBattleChara battle)
         {
             var battleNative = (NativeBattleChara*)obj.Address;
+            var forayInfo = native != null && native->IsCharacter()
+                ? ((NativeCharacter*)native)->GetForayInfo() : null;
             var tethers = new List<ReplayTether>();
             var tetherSlot = 0;
             foreach (var tether in battleNative != null ? battleNative->Vfx.Tethers : [])
@@ -280,6 +283,7 @@ internal sealed class ReplayWorldCapture
                 NameId = battle.NameId, InCombat = (battle.StatusFlags & StatusFlags.InCombat) != 0,
                 Hostile = (battle.StatusFlags & StatusFlags.Hostile) != 0,
                 Level = battle.Level, ClassJob = battle.ClassJob.RowId,
+                ForayLevel = forayInfo != null ? forayInfo->Level : null,
                 Hp = battle.CurrentHp, MaxHp = battle.MaxHp, Mp = battle.CurrentMp, MaxMp = battle.MaxMp, Shield = battle.ShieldPercentage,
                 ModelState = battleNative != null ? battleNative->Timeline.ModelState : (byte)0, AnimationState1 = battleNative != null ? battleNative->Timeline.AnimationState[0] : (byte)0,
                 AnimationState2 = battleNative != null ? battleNative->Timeline.AnimationState[1] : (byte)0, Cast = cast, Tethers = tethers.ToArray(),

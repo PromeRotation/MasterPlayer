@@ -72,7 +72,7 @@ internal sealed partial class DungeonEncounter
         if (!IsIseultalon) return;
         var correction = iseultalonStarted.TryGetValue(cast.Source, out var previous)
             && previous.Rule.Action == cast.Rule.Action && previous.StartedAt == cast.StartedAt;
-        if (cast.Rule.Action == 14602 && !correction) deathRayActivation = _now.AddSeconds(6.1d);
+        if (cast.Rule.Action == 14602 && !correction) deathRayActivation = currentTime.AddSeconds(6.1d);
         var towers = cast.Rule.Action switch { 14609 => electrocutionTowers, 14981 => electrocution2Towers, _ => null };
         if (towers != null)
         {

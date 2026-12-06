@@ -207,7 +207,7 @@ internal sealed partial class DungeonEncounter
         {
             if (actor.Tethers?.TryGetValue(272, out var target) == true)
             {
-                WorqorTether(actor.Id, target, 272, true, _now);
+                WorqorTether(actor.Id, target, 272, true, currentTime);
                 if (worqorFreezePairs.Contains((actor.Id, target))) worqorFreezeObserved.Add((actor.Id, target));
             }
             if (worqorCreated.Add(actor.Id) && actor.Oid == 0x4160)

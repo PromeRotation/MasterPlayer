@@ -10,7 +10,7 @@ internal sealed partial class DungeonEncounter
     {
         if (territory != XelphatolCatalog.TERRITORY || Active == null || Arena == null) yield break;
         if (xelArenaWarning != null) yield return xelArenaWarning;
-        if (xelHotBlast != null && _now < xelHotBlast.FinishAt.AddSeconds(1))
+        if (xelHotBlast != null && currentTime < xelHotBlast.FinishAt.AddSeconds(1))
         {
             var circle = new CircleGeometry(xelHotBlast.Location, 4);
             yield return new("xel/hot/display", "进入首领脚下", new CircleTemplate(4), xelHotBlast.Location, Navigate: false, Safe: true);

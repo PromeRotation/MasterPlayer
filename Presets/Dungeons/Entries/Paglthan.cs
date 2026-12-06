@@ -3,5 +3,5 @@ using MasterPlayer.Scripting;
 
 namespace MasterPlayer.Scripts;
 
-[MechanicScript("黄金平原帕戈尔赞草原", [938], "masterplayer.dungeon.paglthan", "1.0.0", "PromeRadar")]
+[MechanicScript("黄金平原帕戈尔赞草原", [938], "masterplayer.dungeon.paglthan", "1.0.0", "PromeRadar", DefaultEnabled = true)]
 public sealed class Paglthan() : DungeonScript(938);

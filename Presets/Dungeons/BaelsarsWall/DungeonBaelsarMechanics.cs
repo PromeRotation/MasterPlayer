@@ -16,9 +16,9 @@ internal sealed partial class DungeonEncounter
 
     public DateTime? AllStopActivation => Active?.BossOid == 0x193A
         && _actors.TryGetValue(PlayerId, out var actor) && !actor.Dead && HasStatus(actor, 1132)
-        ? baelCaution.GetValueOrDefault(PlayerId, _now) : null;
+        ? baelCaution.GetValueOrDefault(PlayerId, currentTime) : null;
     // 对齐上游 PyreticThreshold=1 秒；状态实际移除前持续续期，含取消当前读条和自动攻击。
-    public bool RequireAllStop => AllStopActivation is { } activation && activation <= _now.AddSeconds(1)
+    public bool RequireAllStop => AllStopActivation is { } activation && activation <= currentTime.AddSeconds(1)
         || VanguardRequireAllStop || RequireClyteumStop || RequireWolStop || QueenRequireStop || IoRequireAllStop;
 
     private void BaelStatus(ulong target, uint status, bool present, DateTime timestamp, DateTime? expiresAt)
@@ -45,7 +45,7 @@ internal sealed partial class DungeonEncounter
         if (Active?.BossOid == 0x1938)
         {
             foreach (var actor in _actors.Values.Where(a => !a.Dead && HasStatus(a, 562)))
-                if (baelSeenPrey.Add(actor.Id)) baelPrey[actor.Id] = _now.AddSeconds(5);
+                if (baelSeenPrey.Add(actor.Id)) baelPrey[actor.Id] = currentTime.AddSeconds(5);
             baelSeenPrey.RemoveWhere(id => !_actors.TryGetValue(id, out var a) || !HasStatus(a, 562));
             foreach (var id in baelPrey.Keys.Where(id => !_actors.TryGetValue(id, out var a) || a.Dead).ToArray()) baelPrey.Remove(id);
         }
@@ -124,7 +124,7 @@ internal sealed partial class DungeonEncounter
         if (Active?.BossOid == 0x193D && baelBootTarget == PlayerId && _actors.TryGetValue(PlayerId, out var player)
             && !player.Dead && _actors.TryGetValue(PrimaryId, out var boss))
         {
-            var activation = _casts.GetValueOrDefault(PrimaryId)?.Rule.Action == 7367 ? _casts[PrimaryId].FinishAt : _now;
+            var activation = _casts.GetValueOrDefault(PrimaryId)?.Rule.Action == 7367 ? _casts[PrimaryId].FinishAt : currentTime;
             var dangers = OutputCasts.Where(c => c.Value.Rule.Shape != null && c.Value.FinishAt <= activation)
                 .Select(c => c.Value.Rule.Shape!.Resolve(c.Value.Location, c.Value.Rotation, null)).ToArray();
             var template = new CastrumKnockbackTemplate(Arena, boss.Position, 15, dangers);
@@ -137,7 +137,7 @@ internal sealed partial class DungeonEncounter
     private IEnumerable<string> BaelHints()
     {
         if (baelPrey.Count > 0) yield return "导弹点名：目标将受到50%血量伤害";
-        if (AllStopActivation is { } activation && activation <= _now.AddSeconds(3))
+        if (AllStopActivation is { } activation && activation <= currentTime.AddSeconds(3))
             yield return RequireAllStop ? "极度警戒：停手、停读条、停止自动攻击并保持不动" : "极度警戒即将判定：准备停止一切动作";
         if (_actors.TryGetValue(baelChainTarget, out var target))
             yield return baelChainsActive ? $"打破 {target.Name} 的拘束项圈" : $"{target.Name} 即将被拘束";

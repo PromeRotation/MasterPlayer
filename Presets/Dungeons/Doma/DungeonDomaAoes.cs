@@ -37,7 +37,7 @@ internal sealed partial class DungeonEncounter
                 yield return new($"doma/mine/{mine.Id}/obstacle", "地雷实体", new CircleTemplate(.9f), mine.Position, Display: false, Obstacle: true);
                 foreach (var (length, seconds) in new (float, double)[] { (5, 1.1), (10, 3), (20, 10), (30, double.PositiveInfinity) })
                     yield return new($"doma/mine/{mine.Id}/future/{length}", "移动地雷前方", new DungeonCapsuleTemplate(.9f, length), mine.Position, mine.Rotation,
-                        Display: false, Activation: double.IsPositiveInfinity(seconds) ? DateTime.MaxValue : _now.AddSeconds(seconds));
+                        Display: false, Activation: double.IsPositiveInfinity(seconds) ? DateTime.MaxValue : currentTime.AddSeconds(seconds));
             }
         }
         var suppressChainNavigation = Active?.BossOid == 0x1BD4 && _casts.Values.Count(c => c.Rule.Action == 8367) > 1;

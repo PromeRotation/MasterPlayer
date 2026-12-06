@@ -87,7 +87,7 @@ internal sealed partial class DungeonEncounter
             shape = action is 40694 or 40760 ? new DonutTemplate(10, 20) : new CircleTemplate(10);
             var delay = action switch { 40694 => 7, 40760 => 13.5, 40693 => 11, _ => 10 };
             var old = correction ? list.FirstOrDefault(a => ReferenceEquals(a.Cast, previous)) : null;
-            activation = (old?.PreparedAt ?? _now).AddSeconds(delay);
+            activation = (old?.PreparedAt ?? currentTime).AddSeconds(delay);
         }
         if (action is 40732 or 40733) { list = tacticalSurges; shape = new FanTemplate(20, MathF.PI); }
         if (action is 40752 or 40753) { list = tacticalFans; shape = new FanTemplate(60, 46 * MathF.PI / 180); }
@@ -99,7 +99,7 @@ internal sealed partial class DungeonEncounter
             {
                 var old = index >= 0 ? list[index] : null;
                 var next = new TacticalAoe(old?.Id ?? ++tacticalId, cast, shape!, cast.Location, cast.Rotation,
-                    activation, old?.PreparedAt ?? _now);
+                    activation, old?.PreparedAt ?? currentTime);
                 if (index >= 0) list[index] = next;
                 else list.Add(next);
                 if (!correction && (list == tacticalRings || list == tacticalFans && list.Count >= 4))
@@ -207,7 +207,7 @@ internal sealed partial class DungeonEncounter
         var indexChaser = tacticalChasers.IndexOf(chaser);
         if (chaser.Remaining == 1) tacticalChasers.RemoveAt(indexChaser);
         else tacticalChasers[indexChaser] = chaser with { Previous = position.Value, MoveDistance = 5,
-            Remaining = chaser.Remaining - 1, Activation = _now.AddSeconds(2.5) };
+            Remaining = chaser.Remaining - 1, Activation = currentTime.AddSeconds(2.5) };
     }
 
     private void TacticalObserve()
@@ -263,10 +263,10 @@ internal sealed partial class DungeonEncounter
             .ToDictionary(t => t.Key, t => t.Value);
         foreach (var old in tacticalObservedTethers.ToArray())
             if (observed.GetValueOrDefault(old.Key) != old.Value)
-                TacticalTetherChanged(old.Key.Source, old.Value, old.Key.Type, false, _now, observed: true);
+                TacticalTetherChanged(old.Key.Source, old.Value, old.Key.Type, false, currentTime, observed: true);
         foreach (var pair in observed)
             if (tacticalObservedTethers.GetValueOrDefault(pair.Key) != pair.Value)
-                TacticalTetherChanged(pair.Key.Source, pair.Value, pair.Key.Type, true, _now, observed: true);
+                TacticalTetherChanged(pair.Key.Source, pair.Value, pair.Key.Type, true, currentTime, observed: true);
         tacticalObservedTethers.Clear();
         foreach (var pair in observed) tacticalObservedTethers[pair.Key] = pair.Value;
     }
@@ -325,7 +325,7 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsTactical) return;
         foreach (var pair in tacticalLiveTethers.Where(p => p.Key.Source == id).ToArray())
-            TacticalTetherChanged(id, pair.Value, pair.Key.Type, false, _now);
+            TacticalTetherChanged(id, pair.Value, pair.Key.Type, false, currentTime);
         tacticalObservedTethers.Remove((id, 57));
         tacticalObservedTethers.Remove((id, 84));
         tacticalBaitSourceRemoved |= tacticalBaitSource?.Id == id;

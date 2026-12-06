@@ -5,7 +5,7 @@ using MasterPlayer.Scripting;
 namespace MasterPlayer.Scripts.Fates;
 
 [MechanicScript("FATE：高傲的雷兽——新月女王", [1346],
-    "masterplayer.fate.thunderregnum", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。")]
+    "masterplayer.fate.thunderregnum", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。", DefaultEnabled = true)]
 public sealed class Thunderregnum : CrescentFateScript
 {
     public Thunderregnum() : base(0x4D63) { }

@@ -29,7 +29,7 @@ internal sealed partial class DungeonEncounter
         if (!IsMesoHeadsmen || a.Oid != 0x4894 || !mesoSwordsSeen.Add(a.Id)) return;
         var direction = new Vector3(MathF.Sin(a.Rotation), 0, MathF.Cos(a.Rotation));
         mesoSwords.Add(new(a.Id, ++mesoSerial, a.Position, direction * .24118f, a.Rotation,
-            mesoBirths.GetValueOrDefault(a.Id, _now).AddSeconds(5.5)));
+            mesoBirths.GetValueOrDefault(a.Id, currentTime).AddSeconds(5.5)));
         mesoSwordDirty = true;
     }
 
@@ -84,7 +84,7 @@ internal sealed partial class DungeonEncounter
         foreach (var l in mesoSwords)
         {
             var pos = l.Next;
-            var time = l.At > _now ? l.At : _now;
+            var time = l.At > currentTime ? l.At : currentTime;
             for (var i = 1; i < Math.Min(12, l.Left); ++i)
             {
                 pos += l.Advance; time = time.AddSeconds(.2);

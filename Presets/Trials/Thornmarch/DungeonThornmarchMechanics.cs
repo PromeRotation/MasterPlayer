@@ -1,6 +1,7 @@
 using System.Numerics;
 using MasterPlayer.Spatial.Geometry;
 using MasterPlayer.Spatial.SafeZone;
+using MasterPlayer.Mechanics.Shared;
 
 namespace MasterPlayer.Mechanics.Dungeons;
 
@@ -27,7 +28,7 @@ internal sealed partial class DungeonEncounter
     };
 
     private static bool ThornTank(DungeonActor actor)
-        => actor.PartyRole == "Tank" || actor.ClassJob is 1 or 3 or 19 or 21 or 32 or 37;
+        => actor.PartyRole == "Tank" || JobRoleHelper.IsTank(actor.ClassJob);
 
     private void ThornCast(DungeonPendingCast cast)
     {

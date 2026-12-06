@@ -5,7 +5,7 @@ using MasterPlayer.Scripting;
 namespace MasterPlayer.Scripts.Fates;
 
 [MechanicScript("FATE：魔界的叹息——妖艳魔花珊迪", [1346],
-    "masterplayer.fate.allureoftheoccult", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。")]
+    "masterplayer.fate.allureoftheoccult", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。", DefaultEnabled = true)]
 public sealed class AllureOfTheOccult : CrescentFateScript
 {
     public AllureOfTheOccult() : base(0x4D56) { }

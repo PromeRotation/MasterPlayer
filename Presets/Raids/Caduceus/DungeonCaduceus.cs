@@ -30,7 +30,7 @@ internal sealed partial class DungeonEncounter
     private DungeonActor? CaduceusClone => _actors.GetValueOrDefault(caduceusClone) is { Dead: false, Targetable: true } clone ? clone : null;
     private bool CaduceusAlive => _actors.GetValueOrDefault(PrimaryId) is { Dead: false } || CaduceusClone != null;
     private bool CaduceusSplitSoon => caduceusClone == 0 && caduceusBoss is { Hp: { } hp, MaxHp: > 0 } boss && hp < .73f * boss.MaxHp;
-    private float CaduceusNextCleave => Math.Max(0, 18 - (float)(_now - caduceusLastCleave).TotalSeconds);
+    private float CaduceusNextCleave => Math.Max(0, 18 - (float)(currentTime - caduceusLastCleave).TotalSeconds);
 
     private void CaduceusObserve()
     {
@@ -40,14 +40,14 @@ internal sealed partial class DungeonEncounter
         if (caduceusClone == 0 && caduceusBoss is { Hp: { } hp, MaxHp: > 0 } primary && hp <= primary.MaxHp / 2)
         {
             var clone = _actors.Values.FirstOrDefault(a => a.Oid == 0x7D7 && a.Id != PrimaryId);
-            if (clone != null) { caduceusClone = clone.Id; caduceusSplit = _now; }
+            if (clone != null) { caduceusClone = clone.Id; caduceusSplit = currentTime; }
         }
         foreach (var actor in _actors.Values.Where(a => a.Oid == 0x1E8729))
         {
             var state = actor.EventState;
             if (caduceusPendingPlatforms.TryGetValue(actor.Id, out var pending))
             {
-                if (pending.State != state && _now < pending.At.AddSeconds(.5)) continue;
+                if (pending.State != state && currentTime < pending.At.AddSeconds(.5)) continue;
                 caduceusPendingPlatforms.Remove(actor.Id);
             }
             if (!caduceusPlatformStates.TryGetValue(actor.Id, out var previous) || previous != state)
@@ -73,7 +73,7 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsCaduceus || _actors.GetValueOrDefault(source) is not { Oid: 0x1E8729 } actor) return;
         CaduceusPlatformState(actor, state);
-        caduceusPendingPlatforms[source] = (state, _now);
+        caduceusPendingPlatforms[source] = (state, currentTime);
     }
 
     private void CaduceusPlatformState(DungeonActor actor, byte state)
@@ -81,16 +81,16 @@ internal sealed partial class DungeonEncounter
         var point = new Vector2(actor.Position.X, actor.Position.Z);
         var index = Enumerable.Range(0, 12).FirstOrDefault(i => Vector2.DistanceSquared(point, CaduceusPlatforms.Center(i)) <= 4, 12);
         caduceusPlatformStates[actor.Id] = state;
-        if (state == 2) { caduceusPlatforms |= 1 << index; caduceusExplosion = _now.AddSeconds(6); }
+        if (state == 2) { caduceusPlatforms |= 1 << index; caduceusExplosion = currentTime.AddSeconds(6); }
         else caduceusPlatforms &= ~(1 << index);
     }
 
     private void CaduceusEffect(ulong source, uint action, ulong target, Vector3? location)
     {
         if (!IsCaduceus) return;
-        if (action == 1208 && source == PrimaryId) caduceusLastCleave = _now;
+        if (action == 1208 && source == PrimaryId) caduceusLastCleave = currentTime;
         if (action is 1210 or 1214 && (_actors.GetValueOrDefault(target)?.Position ?? location) is { } position)
-            caduceusPuddles.Add((action, position, _now.AddSeconds(action == 1210 ? 2.1 : .3), ++caduceusPuddleKey));
+            caduceusPuddles.Add((action, position, currentTime.AddSeconds(action == 1210 ? 2.1 : .3), ++caduceusPuddleKey));
     }
 
     private IEnumerable<DungeonAmbientAoe> CaduceusAoes()
@@ -111,7 +111,7 @@ internal sealed partial class DungeonEncounter
             yield return new($"caduceus/puddle/event/{p.Key}", "粘液生成", new CircleTemplate(4), p.Position, Activation: p.At);
         foreach (var actor in _actors.Values.Where(a => a.Oid is 0x1E8B20 or 0x1E88F1 && a.EventState != 7))
             yield return new($"caduceus/puddle/live/{actor.Id}", "粘液", new CircleTemplate(4), QuantizedDungeonPosition(actor.Position));
-        if (_now < caduceusStarted.AddSeconds(10) || _actors.GetValueOrDefault(PlayerId) is not { } player) yield break;
+        if (currentTime < caduceusStarted.AddSeconds(10) || _actors.GetValueOrDefault(PlayerId) is not { } player) yield break;
         var role = CoilRole(player);
         if (caduceusPlatforms != 0)
         {
@@ -164,7 +164,7 @@ internal sealed partial class DungeonEncounter
         if (role == "MT") return 0;
         if (role == "OT") return 2;
         var difference = CaduceusHpDifference;
-        if ((_now - caduceusSplit).TotalSeconds < 3 || difference < -5) return 0;
+        if ((currentTime - caduceusSplit).TotalSeconds < 3 || difference < -5) return 0;
         if (difference > 5) return 2;
         if (Math.Min(actor.Hp ?? 0, caduceusBoss?.Hp ?? 0) <= .3f * actor.MaxHp) return 1;
         return role is "H2" or "M2" or "R2" ? 2 : 0;
@@ -180,7 +180,7 @@ internal sealed partial class DungeonEncounter
         if (CaduceusClone is { } clone && _actors.GetValueOrDefault(PrimaryId) is { Dead: false, Targetable: true } boss)
         {
             var distance = Vector2.Distance(new(clone.Position.X, clone.Position.Z), new(boss.Position.X, boss.Position.Z));
-            yield return $"分身血量差 {CaduceusHpDifference:+0.0;-0.0;0.0}%，距离 {distance:F2}，合体检查 {Math.Max(0, 20 - (_now - caduceusSplit).TotalSeconds):F1} 秒";
+            yield return $"分身血量差 {CaduceusHpDifference:+0.0;-0.0;0.0}%，距离 {distance:F2}，合体检查 {Math.Max(0, 20 - (currentTime - caduceusSplit).TotalSeconds):F1} 秒";
         }
         if (_actors.GetValueOrDefault(PlayerId) is { } player && CoilCleaves(0x7D7, 11, true)
             .Any(a => a.Navigate && a.Id.Contains("/outline/") && a.Shape.Resolve(a.Position, a.Rotation, null).Contains(player.Position)))

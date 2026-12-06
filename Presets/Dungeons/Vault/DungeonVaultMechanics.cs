@@ -124,8 +124,8 @@ internal sealed partial class DungeonEncounter
     private void VaultTether(ulong source, ulong target, uint tether, bool present)
     {
         if (Active?.BossOid is not (0x1056 or 0x3DA7) || tether != 9) return;
-        holyChainEvents[source] = _now;
-        holyChainEvents[target] = _now;
+        holyChainEvents[source] = currentTime;
+        holyChainEvents[target] = currentTime;
         if (holyChains.Remove(source, out var previous)) holyChains.Remove(previous);
         if (holyChains.Remove(target, out previous)) holyChains.Remove(previous);
         if (present && source != 0 && target != 0 && source != target)
@@ -142,7 +142,7 @@ internal sealed partial class DungeonEncounter
             foreach (var sphere in _actors.Values.Where(a => a.Oid == 0x1052 && !a.Dead))
             {
                 if (!seenBrightSpheres.Add(sphere.Id)) continue;
-                var birth = brightSphereBirths.GetValueOrDefault(sphere.Id, _now);
+                var birth = brightSphereBirths.GetValueOrDefault(sphere.Id, currentTime);
                 // The client serializes positions on this grid; match the resolved sphere center.
                 const float grid = 2000f / 65535f;
                 var pos = new Vector3((MathF.Round(sphere.Position.X / grid) - .5f) * grid, sphere.Position.Y,
@@ -162,14 +162,14 @@ internal sealed partial class DungeonEncounter
         if (Active?.BossOid is not (0x1056 or 0x3DA7)) return;
         foreach (var (source, target) in holyChains.ToArray())
         {
-            if (!holyChains.ContainsKey(source) || _now < holyChainEvents.GetValueOrDefault(source).AddSeconds(.5)) continue;
+            if (!holyChains.ContainsKey(source) || currentTime < holyChainEvents.GetValueOrDefault(source).AddSeconds(.5)) continue;
             var forward = _actors.GetValueOrDefault(source)?.Tethers?.GetValueOrDefault(9u) == target;
             var reverse = _actors.GetValueOrDefault(target)?.Tethers?.GetValueOrDefault(9u) == source;
             if (!forward && !reverse) VaultTether(source, target, 9, false);
         }
         foreach (var actor in _actors.Values.Where(a => a.PartySlot >= 0 && !a.Dead))
         {
-            if (holyChainEvents.TryGetValue(actor.Id, out var changed) && _now < changed.AddSeconds(.5)) continue;
+            if (holyChainEvents.TryGetValue(actor.Id, out var changed) && currentTime < changed.AddSeconds(.5)) continue;
             var target = actor.Tethers?.GetValueOrDefault(9u) ?? 0;
             if (target != 0 && holyChains.GetValueOrDefault(actor.Id) != target) VaultTether(actor.Id, target, 9, true);
         }
@@ -235,7 +235,7 @@ internal sealed partial class DungeonEncounter
                 var delta = partner.Position - player.Position;
                 var length = new Vector2(delta.X, delta.Z).Length();
                 yield return new("vault/chain/avoid", "持续远离连线队友断链", new CircleTemplate(length + 1), partner.Position,
-                    Display: false, Activation: _now.AddSeconds(10));
+                    Display: false, Activation: currentTime.AddSeconds(10));
                 if (length > .001f)
                     yield return new("vault/chain/display", "神圣锁链", new RectangleTemplate(.12f, length),
                         (player.Position + partner.Position) * .5f, MathF.Atan2(delta.X, delta.Z), Navigate: false);
@@ -254,7 +254,7 @@ internal sealed partial class DungeonEncounter
                 foreach (var (scale, delay) in new[] { (.5f, 1.1), (1f, 3d), (2f, 10d), (3f, double.PositiveInfinity) })
                     yield return new($"vault/knight/{knight.Id}/{scale}", "骑士移动预测", new DungeonCapsuleTemplate(2, length * scale),
                         knight.Position, knight.Rotation, Display: false,
-                        Activation: double.IsPositiveInfinity(delay) ? DateTime.MaxValue.AddDays(-1) : _now.AddSeconds(delay));
+                        Activation: double.IsPositiveInfinity(delay) ? DateTime.MaxValue.AddDays(-1) : currentTime.AddSeconds(delay));
             }
             foreach (var flame in _actors.Values.Where(a => a.Oid == 0x1059 && !a.Dead))
                 yield return new($"vault/flame/{flame.Id}", "神圣火焰", new CircleTemplate(flame.HitboxRadius), flame.Position,

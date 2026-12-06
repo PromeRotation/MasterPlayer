@@ -13,8 +13,8 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsCarnivale || icon != 23 || !_actors.ContainsKey(source)) return;
         foreach (var module in carnivaleLoaded.Where(m => m.Started && m.Primary.Actor.Oid == 0x2C58))
-            module.DadJoke = new(++carnivaleDadJokeGeneration, source, target, icon, occurredAt, _now,
-                _now.AddSeconds(5d), module.Primary, 15);
+            module.DadJoke = new(++carnivaleDadJokeGeneration, source, target, icon, occurredAt, currentTime,
+                currentTime.AddSeconds(5d), module.Primary, 15);
     }
 
     private void CarnivalePapaEffect(ulong source, uint action)

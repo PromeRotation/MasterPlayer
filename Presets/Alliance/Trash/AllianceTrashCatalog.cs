@@ -8,10 +8,68 @@ namespace MasterPlayer.Mechanics.Bozja;
 internal static class AllianceTrashCatalog
 {
     internal static bool IsScript(string id) => id is
+        "masterplayer.raid.vampnormal" or
+        "masterplayer.raid.sugarnormal" or
+        "masterplayer.raid.daringnormal" or
+        "masterplayer.raid.blackcatnormal" or
+        "masterplayer.raid.tyrantnormal" or
+        "masterplayer.raid.lindwurmnormal" or
+        "masterplayer.raid.brutenormal" or
+        "masterplayer.trial.lakshmiextreme" or
+        "masterplayer.trial.ex6-byakko" or
+        "masterplayer.trial.ex7-suzaku" or
+        "masterplayer.trial.ex8-seiryu" or
+        "masterplayer.raid.howlingnormal" or
+        "masterplayer.raid.bombernormal" or
+        "masterplayer.quest.infernalshadow" or
+        "masterplayer.raid.honeynormal" or "masterplayer.raid.dancingnormal" or
+        "masterplayer.merchant.stonepuppet" or "masterplayer.merchant.yawningmaw" or
+        "masterplayer.alliance.alzahbi" or
+        "masterplayer.alliance.shantoto" or
+        "masterplayer.alliance.alexander" or
+        "masterplayer.alliance.promathia" or
+        "masterplayer.alliance.shinryu-paradox" or
+        "masterplayer.alliance.ultima-omega" or
+        "masterplayer.alliance.kamlanaut" or
+        "masterplayer.alliance.faithbound-kirin" or
+        "masterplayer.alliance.ealdnarche" or
+        "masterplayer.alliance.prishe" or
+        "masterplayer.alliance.fafnir" or
+        "masterplayer.alliance.ark-angels" or
+        "masterplayer.alliance.shadow-lord" or
+        "masterplayer.variant.ad01-pari" or
+        "masterplayer.variant.ad01-darya" or
+        "masterplayer.variant.ad01-sword" or
+        "masterplayer.alliance.awaern" or
+        "masterplayer.alliance.byregot" or
+        "masterplayer.alliance.azeyma" or
+        "masterplayer.alliance.naldthal" or
+        "masterplayer.alliance.menphina" or
+        "masterplayer.alliance.halone" or
+        "masterplayer.alliance.thaliak" or
+        "masterplayer.alliance.nophica" or
+        "masterplayer.alliance.althyknymeia" or
+        "masterplayer.alliance.falseidol" or
+        "masterplayer.alliance.compound2p" or
+        "masterplayer.alliance.knaveofhearts" or
+        "masterplayer.alliance.xunzimengzi" or
+        "masterplayer.alliance.mustadio" or
+        "masterplayer.alliance.agrias" or
+        "masterplayer.alliance.thundergod" or
+        "masterplayer.alliance.construct7" or
+        "masterplayer.alliance.mateus" or
+        "masterplayer.alliance.ultimap1" or "masterplayer.alliance.ultimap2" or
+        "masterplayer.alliance.famfrit" or "masterplayer.alliance.belias" or "masterplayer.alliance.yiazmat" or
+        "masterplayer.alliance.aegisunit" or
+        "masterplayer.alliance.superiorflightunits" or
+        "masterplayer.alliance.heavyartillery905p" or
+        "masterplayer.alliance.engels" or
         "masterplayer.alliance.cuchulainn" or
         "masterplayer.alliance.irminsulsawtooth" or
         "masterplayer.alliance.arachneeve" or
         "masterplayer.alliance.deathgazehollow" or
+        "masterplayer.alliance.scathach" or
+        "masterplayer.alliance.diaboloshollow" or
         "masterplayer.alliance.ozma" or
         "masterplayer.alliance.cetus" or
         "masterplayer.alliance.echidna" or
@@ -26,7 +84,16 @@ internal static class AllianceTrashCatalog
         or "masterplayer.alliance.despot" or "masterplayer.alliance.serpent"
         or "masterplayer.alliance.angelosfirst" or "masterplayer.alliance.angelossecond"
         or "masterplayer.alliance.detector" or "masterplayer.alliance.jack" or "masterplayer.alliance.kraken"
-        or "masterplayer.alliance.lions" or "masterplayer.alliance.rhalgr" or "masterplayer.alliance.heavyartillery" or "masterplayer.alliance.lightartillery";
+        or "masterplayer.alliance.lions" or "masterplayer.alliance.rhalgr" or "masterplayer.alliance.heavyartillery" or "masterplayer.alliance.lightartillery"
+        or "masterplayer.alliance.llymlaen" or "masterplayer.alliance.oschon" or "masterplayer.alliance.eulogia" or "masterplayer.alliance.redgirl"
+        or "masterplayer.trial.ex1-zodiark" or "masterplayer.trial.ex2-hydaelyn" or "masterplayer.trial.ex3-endsinger"
+        or "masterplayer.trial.ex4-barbariccia" or "masterplayer.trial.ex5-rubicante"
+        or "masterplayer.trial.ex6-golbez" or "masterplayer.trial.ex7-zeromus"
+        or "masterplayer.trial.ex1-valigarmanda" or "masterplayer.trial.ex2-zoraal-ja"
+        or "masterplayer.trial.ex3-queen-eternal" or "masterplayer.trial.ex4-zelenia"
+        or "masterplayer.trial.ex5-necron" or "masterplayer.trial.ex6-guardian-arkveld" or "masterplayer.trial.ex7-doomtrain"
+        or "masterplayer.trial.ex8-enuo"
+        or "masterplayer.quest.endwalker" or "masterplayer.quest.worthyofhisback";
 
     internal static readonly BozjaDefinition[] Definitions =
     [

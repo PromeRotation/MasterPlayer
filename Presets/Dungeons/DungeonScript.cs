@@ -14,19 +14,22 @@ using NativeBattleChara = FFXIVClientStructs.FFXIV.Client.Game.Character.BattleC
 using NativeGameObject = FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject;
 using NativeActionManager = FFXIVClientStructs.FFXIV.Client.Game.ActionManager;
 using NativeCharacter = FFXIVClientStructs.FFXIV.Client.Game.Character.Character;
+using MasterPlayer.Mechanics.Shared;
+using MasterPlayer.Mechanics.DeepDungeon;
 
 namespace MasterPlayer.Mechanics.Dungeons;
 
-public abstract class DungeonScript(uint territory) : MasterPlayerScript
+public abstract class DungeonScript(uint territory) : MasterPlayerScript, IDeepDungeonBossObserver
 {
+    // _encounter/_output/_suspended keep underscore names: ScriptCompilation tests read them by reflection.
     private DungeonEncounter? _encounter;
     private DungeonOutput? _output;
-    private DungeonEventAdapter? _events;
-    private readonly Dictionary<string, DateTime> _messages = [];
+    private DungeonEventAdapter? events;
+    private readonly Dictionary<string, DateTime> messages = [];
     private string? previousPrecombatHint;
-    private DateTime _nextScan;
+    private DateTime nextScan;
     private bool _suspended;
-    private long _replayVersion = -1;
+    private long replayVersion = -1;
     private readonly DungeonObjectInteraction fruitInteraction = new();
     private DateTime nextSlimeCleanse;
     private DateTime nextSirenImmunity;
@@ -57,6 +60,8 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
     internal bool ObserveHeavenOnHighBoss(DateTime now)
         => ObserveDeepDungeonBoss(now, 2);
 
+    bool IDeepDungeonBossObserver.ObserveDeepDungeonBoss(DateTime now, byte dungeonId) => ObserveDeepDungeonBoss(now, dungeonId);
+
     internal bool ObserveDeepDungeonBoss(DateTime now, byte dungeonId)
     {
         if (!(dungeonId == 2 ? HeavenOnHighCatalog.IsTerritory(territory)
@@ -65,10 +70,11 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
         Render(now);
         return EncounterActive;
     }
+    public override bool SuppressesTerritoryModules => EncounterActive && !PreservesTerritoryMechanics;
     public bool PreservesTerritoryMechanics => HeavenswardIntroCatalog.IsTerritory(territory) || JobQuestCatalog.IsTerritory(territory) || MainScenarioQuestCatalog.IsTerritory(territory)
         || NativeTreasureCatalog.IsTerritory(territory) || NoviceCatalog.IsTerritory(territory) || NativeFateCatalog.IsTerritory(territory) || HeavenOnHighCatalog.IsTerritory(territory) || (EurekaOrthosCatalog.IsTerritory(territory) || territory is QuantumCatalog.TERRITORY or HalicarnassusCatalog.TERRITORY or AlteRoiteCatalog.TERRITORY or WickedThunderCatalog.TERRITORY or KefkaCatalog.TERRITORY or ThordanCatalog.TERRITORY) || territory == CarnivaleCatalog.TERRITORY;
 
-    internal bool HandlesCast(LogSystemCastStartEvent cast)
+    public override bool HandlesCast(LogSystemCastStartEvent cast)
     {
         if (!PreservesTerritoryMechanics || _suspended || _encounter == null) return false;
         var thordanInputScan = _encounter.ThordanInputScan;
@@ -107,7 +113,7 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
                 || _encounter.IsBarPassageP2 && cast.ActionId is 40907 or 40908
                 || _encounter.IsBarPassageP1 && cast.ActionId is 41958 or 42026 or 40902);
     }
-    public string? PredictedDamageText
+    public override string? PredictedDamageText
     {
         get
         {
@@ -129,7 +135,7 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
         _encounter = new(territory, LogError);
         _output = new(SafeZone, Draw, MasterPlayerPlugin.Instance!.SafeZone.Manager,
             teleporters => MasterPlayerPlugin.Instance?.SafeZone.SetTeleporters(this, teleporters));
-        _events = new(_encounter, () => Scan(CurrentTime), e => CastRotation.TryGet(e, out var r) ? r : null, LogError);
+        events = new(_encounter, () => Scan(CurrentTime), e => CastRotation.TryGet(e, out var r) ? r : null, LogError);
         if (!PreservesTerritoryMechanics)
             SuppressGenericDodge(ArrDungeonCatalog.ClaimedActions(_encounter.Definitions).ToArray());
         OnLogEvent(HandleEvent);
@@ -138,7 +144,7 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
             if (_encounter?.PreserveStageAcrossBattleEnd == true)
             {
                 _output?.Clear();
-                _nextScan = default;
+                nextScan = default;
                 Render(CurrentTime);
             }
             else Suspend();
@@ -147,7 +153,7 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
         {
             if (_encounter?.PreserveFightAcrossPlayerDeath == true)
             {
-                _nextScan = default;
+                nextScan = default;
                 Hints.ClearActionRestrictions();
                 Hints.ClearFacing();
                 Hints.SetTarget(0);
@@ -155,8 +161,8 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
             }
             else Suspend();
         });
-        OnBattleStarted(() => { _suspended = false; _nextScan = default; });
-        OnPlayerRevived(() => { _suspended = false; _nextScan = default; });
+        OnBattleStarted(() => { _suspended = false; nextScan = default; });
+        OnPlayerRevived(() => { _suspended = false; nextScan = default; });
         Scan(CurrentTime);
         Render(CurrentTime);
     }
@@ -165,7 +171,7 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
     {
         var now = CurrentTime;
         UpdateVanaspatiMisdirection();
-        if (now < _nextScan && (ReplayWorld == null || ReplayWorld.Version == _replayVersion))
+        if (now < nextScan && (ReplayWorld == null || ReplayWorld.Version == replayVersion))
         {
             if (_encounter?.IsEurekaOrthos == true)
             {
@@ -191,21 +197,16 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
         if (previousPrecombatHint != null && MasterPlayerPlugin.Instance?.Scripts?.StatusMessage == previousPrecombatHint)
             MasterPlayerPlugin.Instance.Scripts.SetStatus("");
         previousPrecombatHint = null;
-        caduceusJump.Clear();
-        twintaniaActions.Clear();
+        ClearControllers();
         vanaspatiMisdirection?.Dispose();
         vanaspatiMisdirection = null;
-        cosmosSeedDrop.Clear();
-        fruitInteraction.Clear();
-        skallaDuty.Clear();
-        lakshmiVril.Clear();
-        MasterPlayerPlugin.Instance?.SafeZone.RequestAutomaticMovement(this, false);
+        ResetActionCooldowns();
         _output?.Clear();
         _encounter?.ResetFight();
         _output = null;
         _encounter = null;
-        _events = null;
-        _messages.Clear();
+        events = null;
+        messages.Clear();
         Hints.ClearActionRestrictions();
         Hints.ClearFacing();
         Hints.SetMovementHold(false);
@@ -214,17 +215,15 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
 
     protected override void OnCurrentPlayerChanged(ulong previous, ulong current)
     {
-        caduceusJump.Clear();
+        ClearControllers();
         _encounter?.ClearCaduceusMovementHistory();
-        twintaniaActions.Clear();
-        vanaspatiMisdirection?.Clear();
-        cosmosSeedDrop.Clear();
-        _nextScan = default; _messages.Clear(); fruitInteraction.Clear(); skallaDuty.Clear();
-        lakshmiVril.Clear();
-        MasterPlayerPlugin.Instance?.SafeZone.RequestAutomaticMovement(this, false);
+        ResetActionCooldowns();
+        nextScan = default; messages.Clear();
     }
 
-    protected override void OnMovementDisabled()
+    protected override void OnMovementDisabled() => ClearControllers();
+
+    private void ClearControllers()
     {
         twintaniaActions.Clear();
         caduceusJump.Clear();
@@ -234,19 +233,19 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
         fruitInteraction.Clear();
         skallaDuty.Clear();
         MasterPlayerPlugin.Instance?.SafeZone.RequestAutomaticMovement(this, false);
+    }
+
+    // Cooldown deadlines are replay-clock timestamps; a stop, perspective switch or Seek must not carry them over.
+    private void ResetActionCooldowns()
+    {
+        nextSlimeCleanse = nextSirenImmunity = nextDohnSprint = nextGulgSprint = nextKtisisInterrupt = nextLapisStun = default;
     }
 
     private void Suspend()
     {
-        twintaniaActions.Clear();
-        caduceusJump.Clear();
-        lakshmiVril.Clear();
-        vanaspatiMisdirection?.Clear();
-        cosmosSeedDrop.Clear();
+        ClearControllers();
+        ResetActionCooldowns();
         _suspended = true;
-        fruitInteraction.Clear();
-        skallaDuty.Clear();
-        MasterPlayerPlugin.Instance?.SafeZone.RequestAutomaticMovement(this, false);
         _encounter?.ResetFight();
         _output?.Clear();
         Hints.ClearActionRestrictions();
@@ -258,7 +257,7 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
     private unsafe void Scan(DateTime now)
     {
         // These models consume per-frame actor lifetimes or ordered NPC/bait positions.
-        _nextScan = (EurekaOrthosCatalog.IsTerritory(territory) || territory is QuantumCatalog.TERRITORY or HalicarnassusCatalog.TERRITORY or AlteRoiteCatalog.TERRITORY or WickedThunderCatalog.TERRITORY or KefkaCatalog.TERRITORY or ThordanCatalog.TERRITORY) || territory == CarnivaleCatalog.TERRITORY || territory is MainScenarioQuestCatalog.SLEEP_DISTURBED or MainScenarioQuestCatalog.HOPE_ON_THE_WAVES
+        nextScan = (EurekaOrthosCatalog.IsTerritory(territory) || territory is QuantumCatalog.TERRITORY or HalicarnassusCatalog.TERRITORY or AlteRoiteCatalog.TERRITORY or WickedThunderCatalog.TERRITORY or KefkaCatalog.TERRITORY or ThordanCatalog.TERRITORY) || territory == CarnivaleCatalog.TERRITORY || territory is MainScenarioQuestCatalog.SLEEP_DISTURBED or MainScenarioQuestCatalog.HOPE_ON_THE_WAVES
             or MainScenarioQuestCatalog.TIME_BETWEEN or MainScenarioQuestCatalog.ISEULTALON or MainScenarioQuestCatalog.WARMTH_OF_THE_FAMILY or JobQuestCatalog.BAR_THE_PASSAGE
             or JobQuestCatalog.TO_HAVE_LOVED_AND_LOST or JobQuestCatalog.HEROES_AND_PRETENDERS && ReplayWorld == null
             ? now : now.AddSeconds(0.1);
@@ -270,12 +269,12 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
         if (ReplayWorld is { } world)
         {
             // A repeated recorded frame is not a new status or cast observation.
-            if (territory == HeavenswardIntroCatalog.GRAOULLY && _replayVersion == world.Version)
+            if (territory == HeavenswardIntroCatalog.GRAOULLY && replayVersion == world.Version)
             {
                 _encounter.Tick(now);
                 return;
             }
-            _replayVersion = world.Version;
+            replayVersion = world.Version;
             _encounter.LegacyMovement = world.LegacyMovement;
             _encounter.CameraAzimuth = world.CameraAzimuth;
             _encounter.DutyActionPlayerId = world.DutyActionPlayerId;
@@ -447,7 +446,7 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
         }
         if (_suspended) return;
         var now = CurrentTime;
-        _events?.Handle(ev, now);
+        events?.Handle(ev, now);
         Render(now);
     }
 
@@ -456,7 +455,7 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
         if (_encounter == null) return;
         var precombatHint = IsMechanismEnabled("文字提示") ? _encounter.TisiphonePrecombatHint ?? _encounter.CarnivalePrecombatHint ?? _encounter.PalaceGuidePrecombatHint : null;
         if (precombatHint != null && precombatHint != previousPrecombatHint)
-            _messages.Remove(precombatHint);
+            messages.Remove(precombatHint);
         if (previousPrecombatHint != null && precombatHint != previousPrecombatHint
             && MasterPlayerPlugin.Instance?.Scripts?.StatusMessage == previousPrecombatHint)
             MasterPlayerPlugin.Instance.Scripts.SetStatus("");
@@ -511,8 +510,8 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
         {
             // 倒数每帧更新状态，日志按机制键节流，避免每个小数值都创建一条日志。
             var messageKey = hint == countdown ? "arr-trial/countdown" : hint;
-            if (_messages.TryGetValue(messageKey, out var last) && now - last < TimeSpan.FromSeconds(10)) continue;
-            _messages[messageKey] = now;
+            if (messages.TryGetValue(messageKey, out var last) && now >= last && now - last < TimeSpan.FromSeconds(10)) continue;
+            messages[messageKey] = now;
             Log(hint);
         }
     }
@@ -582,7 +581,7 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
         var livePlayer = Svc.Objects.FirstOrDefault(a => a.EntityId == CurrentPlayerId) as IBattleChara;
         if (livePlayer == null) return;
         // 宿主 CanCast 只检查等级、任务及冷却，职业需要先单独筛选。
-        var action = SirensongCatalog.KnockbackAction(player.ClassJob);
+        var action = JobUtilityActions.KnockbackAction(player.ClassJob);
         if (action == 0 || !ActionHelper.CanCast(action, livePlayer)) return;
         nextSirenImmunity = now.AddSeconds(.5);
         ActionUpdaterRouter.UseAction(new PAction(action, PromeRotation.Data.ActionType.OffGcd, ActionTargetType.Self)
@@ -595,7 +594,7 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
             || player is not { Dead: false, Cast: null } || now < nextKtisisInterrupt
             || (_encounter?.KtisisInterruptTarget(player.ClassJob) ?? _encounter?.MesoInterruptTarget(player.ClassJob)
                 ?? _encounter?.CoilInterruptTarget(player.ClassJob)) is not { } target) return;
-        var action = KtisisCatalog.InterruptAction(player.ClassJob);
+        var action = JobUtilityActions.InterruptAction(player.ClassJob);
         var liveTarget = Svc.Objects.FirstOrDefault(a => a.EntityId == target.Id) as IBattleChara;
         if (liveTarget is not { IsCasting: true, IsCastInterruptible: true } || liveTarget.CastActionId is not (25907 or 44856 or 1447 or 1216)
             || !ActionHelper.CanCast(action, liveTarget)) return;
@@ -609,7 +608,7 @@ public abstract class DungeonScript(uint territory) : MasterPlayerScript
         if (IsReplay || !MasterPlayerSettings.Instance.EnableSmartMovement || MasterPlayerPlugin.Instance?.SafeZone.Setting.MovementAllowed != true
             || player is not { Dead: false, Cast: null } || now < nextLapisStun
             || _encounter?.LapisStunTarget(player.ClassJob) is not { } target) return;
-        var action = LapisCatalog.StunAction(player.ClassJob);
+        var action = JobUtilityActions.StunAction(player.ClassJob);
         var liveTarget = Svc.Objects.FirstOrDefault(a => a.EntityId == target.Id) as IBattleChara;
         if (liveTarget is not { IsCasting: true } || liveTarget.CastActionId != 32785 || !ActionHelper.CanCast(action, liveTarget)) return;
         nextLapisStun = now.AddSeconds(.5);

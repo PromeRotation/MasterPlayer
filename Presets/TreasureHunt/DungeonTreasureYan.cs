@@ -45,7 +45,7 @@ internal sealed partial class DungeonEncounter
         if (!IsTreasureYan || treasureSackDestroyed.Contains(actor.Id) || !treasureSacks.TryAdd(actor.Id, actor)) return;
         treasureSackCreatedOrder.Add(actor.Id);
         // GenericTowers stores creation position without quantization or ActorID.
-        treasureSackTowers.Add((++treasureSackOrder, actor.Position, _now.AddSeconds(10)));
+        treasureSackTowers.Add((++treasureSackOrder, actor.Position, currentTime.AddSeconds(10)));
     }
 
     private void TreasureYanCreateEvent(ulong id, uint oid, Vector3? position, float rotation)

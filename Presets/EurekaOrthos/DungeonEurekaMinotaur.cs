@@ -18,7 +18,7 @@ internal sealed partial class DungeonEncounter
         if (territory != EurekaOrthosCatalog.MINOTAUR || actor.Oid != 0x3DA2
             || !eurekaActors.TryGetValue(actor.Id, out var state) || !eurekaShockCreated.Add(state)) return;
         eurekaShocks.Add(new(++eurekaGeneration, state, QuantizedDungeonPosition(actor.Position),
-            _now, _now.AddSeconds(13d)));
+            currentTime, currentTime.AddSeconds(13d)));
     }
 
     private void EurekaMinotaurCast(DungeonPendingCast cast)

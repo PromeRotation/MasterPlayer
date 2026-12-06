@@ -57,8 +57,8 @@ internal sealed partial class DungeonEncounter
             return;
         // Icon belongs to its source Actor; the packet target is a different field.
         DateTime? activation = null;
-        if (IsTreasurePithekos) activation = _now.AddSeconds(6);
-        else if (IsTreasureWorm) activation = _now.AddSeconds(5);
+        if (IsTreasurePithekos) activation = currentTime.AddSeconds(6);
+        else if (IsTreasureWorm) activation = currentTime.AddSeconds(5);
         treasureBaits.Add((target, false, !treasureBaitPrimaryRemoved && target.Id == treasureBaitPrimary.Id,
             activation));
     }

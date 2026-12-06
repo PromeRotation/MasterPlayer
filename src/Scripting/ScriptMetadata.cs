@@ -8,4 +8,5 @@ public sealed record ScriptMetadata(
     string Author,
     string Note,
     string Region,
-    string SourcePath);
+    string SourcePath,
+    bool DefaultEnabled = false);

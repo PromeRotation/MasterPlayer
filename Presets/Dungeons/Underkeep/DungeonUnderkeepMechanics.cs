@@ -34,7 +34,7 @@ internal sealed partial class DungeonEncounter
     {
         if (Active?.BossOid != 0x4791 || a.Oid != 0x4792 || !underSpheresSeen.Add(a.Id)) return;
         underSpheres.Add(new($"under/sphere/{a.Id}", "SphereShatter", new CircleTemplate(6),
-            QuantizedDungeonPosition(a.Position), Activation: underBirths.GetValueOrDefault(a.Id, _now).AddSeconds(7.9)));
+            QuantizedDungeonPosition(a.Position), Activation: underBirths.GetValueOrDefault(a.Id, currentTime).AddSeconds(7.9)));
     }
 
     private void UnderObserveActors()

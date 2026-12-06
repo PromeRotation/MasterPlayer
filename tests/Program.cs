@@ -38,6 +38,7 @@ HalicarnassusRegression.Run(Run);
 AlteRoiteRegression.Run(Run);
 CrescentFateRegression.Run(Run);
 CrescentFateVariantRegression.Run(Run);
+CrescentFateFatalAllureRegression.Run(Run);
 HydatosRegression.Run(Run);
 BozjaRegression.Run(Run);
 ThordanRegression.Run(Run);

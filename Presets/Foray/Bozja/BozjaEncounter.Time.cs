@@ -38,11 +38,35 @@ internal sealed partial class BozjaEncounter
 
     internal void EAnim(ulong source, uint state)
     {
+        if (Actors.GetValueOrDefault(source) is { } zelessActor) ZelessAnimation(zelessActor, state);
+        if (Actors.GetValueOrDefault(source) is { } c01AssActor) C01AssAnimation(c01AssActor, state);
+        ForkedSwordAnimation(source, state);
+        SliceAnimation(source, state);
+        EnenraAnimation(source, state);
+        YozakuraAnimation(source, state);
+        MerchantsAnimation(source, state);
+        C01AmtEAnim(source, state);
+        Ad01DaryaAnimation(source, state);
+        Ad01SwordAnimation(source, state);
+        PrisheAnimation(source, state);
+        FafnirAnimation(source, state);
+        ArkAngelsAnimation(source, state);
+        CrescentCEAnimation(source, state);
+        FalseIdolAnimation(source, state);
+        HeavyFlightAnimation(source, state);
+        MateusAnimation(source, state);
+        KnaveAnimation(source, state);
         ArtAnimation(source, state);
         RaidenAnimation(source, state);
         VirtueAnimation(source, state);
         PhantomAnimation(source, state);
         SaunionAnimation(source, state);
+        LindwurmAnimation(source, state);
+        StormbloodExtremeAnimation(source, state);
+        EndwalkerExtremeAnimation(source, state);
+        ObserveEndwalkerSavageEAnim(source, state);
+        ObserveDawntrailSavageEAnim(source, state);
+        ObserveStormbloodUltimateEAnim(source, state);
         if (!Active || !Definition.Rules.Any(r => r.Kind == BozjaRuleKind.Time)
             || Actors.GetValueOrDefault(source) is not { Actor.Oid: 0x1EB17A } actor) return;
         var delay = state switch { 0x00010002 => 9.7d, 0x00010020 => 11.7d, _ => 0 };

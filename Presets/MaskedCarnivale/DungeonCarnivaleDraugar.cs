@@ -12,7 +12,7 @@ internal sealed partial class DungeonEncounter
     internal CarnivaleDraugarState? CarnivaleDraugar => IsCarnivale && Active?.BossOid == 0x2CD2 ? carnivaleSelected?.Draugar : null;
     internal IEnumerable<(Vector3 From, Vector3 To, float Rotation)> CarnivaleDraugarMovements =>
         CarnivaleDraugar is { } state && _actors.GetValueOrDefault(PlayerId) is { } player
-            ? state.March.Movements(new ReplayActorState { Id = player.Id, Position = player.Position, Rotation = player.Rotation }, _now) : [];
+            ? state.March.Movements(new ReplayActorState { Id = player.Id, Position = player.Position, Rotation = player.Rotation }, currentTime) : [];
 
     private void CarnivaleDraugarStarted(DungeonPendingCast cast, bool correction)
     {
@@ -94,7 +94,7 @@ internal sealed partial class DungeonEncounter
         {
             var current = _actors.GetValueOrDefault(cast.Source)?.Cast;
             var activation = current?.Action == cast.Rule.Action ? current.FinishAt : cast.FinishAt;
-            if (activation < _now.AddSeconds((double).3f)) activation = _now.AddSeconds((double).3f);
+            if (activation < currentTime.AddSeconds((double).3f)) activation = currentTime.AddSeconds((double).3f);
             foreach (var actor in _actors.Values.Where(a => !a.Dead && a.PartySlot is >= 0 and < 64))
                 yield return new(actor.Id, actor.PartySlot, actor.PartyRole, actor.Name, activation, "Raidwide");
         }

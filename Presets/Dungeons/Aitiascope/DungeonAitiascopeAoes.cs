@@ -11,7 +11,7 @@ internal sealed partial class DungeonEncounter
         if (territory != AitiascopeCatalog.TERRITORY || Arena == null) yield break;
         foreach (var cast in aitiascopeShots)
             yield return new($"aitiascope/shot/{cast.Source}", "往返光线", cast.Rule.Shape!, cast.Location, cast.Rotation, Activation: cast.FinishAt);
-        if (aitiascopeShots.Count == 0 && (aitiascopeReturnAt - _now).TotalSeconds < 5)
+        if (aitiascopeShots.Count == 0 && (aitiascopeReturnAt - currentTime).TotalSeconds < 5)
             foreach (var id in aitiascopeReturnSources)
                 if (_actors.TryGetValue(id, out var caster))
                     yield return new($"aitiascope/return/{id}", "回返光线预告", RayRectangleTemplate.Symmetric(6, 20), caster.Position,

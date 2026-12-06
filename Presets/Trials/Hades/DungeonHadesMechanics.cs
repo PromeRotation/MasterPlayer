@@ -63,7 +63,7 @@ internal sealed partial class DungeonEncounter
         hadesAnimations[source] = state;
         if (state == 0x00010002)
             hadesBrokenFaith.Add(new($"hades/faith/{++hadesKey}", "破碎信仰落圈", new CircleTemplate(10),
-                actor.Position, actor.Rotation, Activation: _now.AddSeconds(8.5)));
+                actor.Position, actor.Rotation, Activation: currentTime.AddSeconds(8.5)));
     }
 
     private void HadesCast(DungeonPendingCast cast)

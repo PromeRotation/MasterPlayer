@@ -11,7 +11,7 @@ internal sealed partial class DungeonEncounter
     private readonly Dictionary<ulong, DungeonAmbientAoe> stigmaCharges = [];
 
     public bool RequireStigmaMovementHold => territory == StigmaCatalog.TERRITORY && Active?.BossOid == 0x3428
-        && _actors.TryGetValue(PlayerId, out var player) && !player.Dead && StigmaForcedEnd(PlayerId) > _now;
+        && _actors.TryGetValue(PlayerId, out var player) && !player.Dead && StigmaForcedEnd(PlayerId) > currentTime;
 
     private DateTime StigmaForcedEnd(ulong id) => stigmaMarches.Where(s => s.Key.Actor == id && s.Key.Status is 1257 or 3629)
         .Select(s => s.Value).DefaultIfEmpty().Max();
@@ -67,16 +67,16 @@ internal sealed partial class DungeonEncounter
         var delta = Vector3.Zero;
         var forcedEnd = StigmaForcedEnd(player.Id);
         var direction = heading;
-        if (forcedEnd > _now)
+        if (forcedEnd > currentTime)
         {
             direction = player.Rotation;
-            delta += new Vector3(MathF.Sin(direction), 0, MathF.Cos(direction)) * (6.6f * (float)(forcedEnd - _now).TotalSeconds);
+            delta += new Vector3(MathF.Sin(direction), 0, MathF.Cos(direction)) * (6.6f * (float)(forcedEnd - currentTime).TotalSeconds);
             offsets.Add(delta);
         }
         foreach (var move in stigmaMarches.Where(s => s.Key.Actor == player.Id && s.Key.Status is >= 1958 and <= 1961)
             .OrderBy(s => s.Value))
         {
-            if (move.Value > _now.AddSeconds(8)) break;
+            if (move.Value > currentTime.AddSeconds(8)) break;
             direction += move.Key.Status switch { 1959 => MathF.PI, 1960 => MathF.PI / 2, 1961 => -MathF.PI / 2, _ => 0 };
             delta += new Vector3(MathF.Sin(direction), 0, MathF.Cos(direction)) * 13.2f;
             offsets.Add(delta);
@@ -98,7 +98,7 @@ internal sealed partial class DungeonEncounter
     private float? StigmaFacing(Vector3 position, float rotation)
     {
         if (!_actors.TryGetValue(PlayerId, out var player) || RequireStigmaMovementHold
-            || !stigmaMarches.Any(s => s.Key.Actor == PlayerId && s.Key.Status is >= 1958 and <= 1961 && s.Value <= _now.AddSeconds(.75)))
+            || !stigmaMarches.Any(s => s.Key.Actor == PlayerId && s.Key.Status is >= 1958 and <= 1961 && s.Value <= currentTime.AddSeconds(.75)))
             return null;
         for (var step = 0; step <= 180; ++step)
             foreach (var sign in step == 0 ? new[] { 1 } : new[] { 1, -1 })

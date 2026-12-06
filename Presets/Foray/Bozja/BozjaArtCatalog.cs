@@ -17,7 +17,8 @@ internal static class BozjaArtCatalog
             new("Pitfall", [14639], BozjaRuleKind.Aoe, new CircleTemplate(20)),
             new("LegendaryGeasAOE", [14642], BozjaRuleKind.Aoe, new CircleTemplate(8)),
             new("LegendaryGeasStay", [], BozjaRuleKind.ArtStay),
-            new("GloryUnearthed", [14636, 14637], BozjaRuleKind.ArtChase, new CircleTemplate(10)),
+            new("GloryUnearthed", [14636, 14637], BozjaRuleKind.ArtChase, new CircleTemplate(10),
+                Chase: new(92, 6.5f, 1.5d)),
             new("PiercingDark", [14641], BozjaRuleKind.Spread, new CircleTemplate(6)),
         ], PullRadius: 100, SampleRadius: BaldesionArenas.ArtRadius, Territory: TERRITORY);
 }

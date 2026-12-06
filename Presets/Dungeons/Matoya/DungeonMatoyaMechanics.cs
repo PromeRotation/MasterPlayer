@@ -33,12 +33,12 @@ internal sealed partial class DungeonEncounter
             var tether = Active.BossOid == 0x300C ? 7u : 8u;
             foreach (var source in _actors.Values.Where(a => !a.Dead))
             {
-                if (matoyaTetherEvents.TryGetValue(source.Id, out var changed) && _now < changed.AddSeconds(.5)) continue;
+                if (matoyaTetherEvents.TryGetValue(source.Id, out var changed) && currentTime < changed.AddSeconds(.5)) continue;
                 var target = source.Tethers?.GetValueOrDefault(tether) ?? 0;
                 if (target != 0)
                 {
                     if (matoyaSeenTethers.GetValueOrDefault(source.Id) != target)
-                        MatoyaTether(source.Id, target, tether, true, _now);
+                        MatoyaTether(source.Id, target, tether, true, currentTime);
                 }
                 else
                 {
@@ -52,7 +52,7 @@ internal sealed partial class DungeonEncounter
                 if (_actors.TryGetValue(bait.Target, out var target)) matoyaBaitTargets[target.Id] = target;
                 if (tether == 7 && (source.HitboxRadius is > 2 and <= 3 && bait.HalfWidth == 2
                     || source.HitboxRadius > 3 && bait.HalfWidth == 3))
-                    matoyaBaits[id] = (bait.Target, bait.HalfWidth + 1, _now.AddSeconds(9.7));
+                    matoyaBaits[id] = (bait.Target, bait.HalfWidth + 1, currentTime.AddSeconds(9.7));
             }
         }
         if (Active?.BossOid == 0x307F)
@@ -69,7 +69,7 @@ internal sealed partial class DungeonEncounter
             foreach (var geyser in _actors.Values.Where(a => a.Oid == 0x1EB0C7 && !a.Dead))
                 if (matoyaSeenGeysers.Add(geyser.Id))
                     matoyaGeysers[geyser.Id] = (QuantizedDungeonPosition(geyser.Position),
-                        matoyaBirths.GetValueOrDefault(geyser.Id, _now).AddSeconds(3.9));
+                        matoyaBirths.GetValueOrDefault(geyser.Id, currentTime).AddSeconds(3.9));
         }
         foreach (var id in matoyaSpreads.Keys.Where(id => !_actors.TryGetValue(id, out var a) || a.Dead).ToArray()) matoyaSpreads.Remove(id);
     }

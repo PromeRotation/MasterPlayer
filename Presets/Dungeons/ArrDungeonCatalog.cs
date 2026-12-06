@@ -5,9 +5,6 @@ using MasterPlayer.Spatial.SafeZone;
 
 namespace MasterPlayer.Mechanics.Dungeons;
 
-internal sealed record DungeonCastRule(uint Action, uint CasterOid, string Name, GeometryTemplate? Shape, string? Hint = null, string? PartyAoe = null);
-internal sealed record DungeonDefinition(uint BossOid, string Name, Func<Vector3, IGeometryShape> Arena, DungeonCastRule[] Casts, uint[] VisualActions, uint[]? PrimaryAliases = null);
-
 internal static class ArrDungeonCatalog
 {
     public static DungeonDefinition[] Create(uint territory) => territory switch

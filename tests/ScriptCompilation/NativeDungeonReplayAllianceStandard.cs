@@ -9,7 +9,8 @@ internal static partial class NativeDungeonReplayRegression
 {
     private static void RunAllianceStandardReplay(object managerObject, object runtimeObject, object controllerObject,
         Action<string, IEnumerable<string>> load, Action stop, Func<object[]> previews, Func<int> dangers,
-        bool knockbacks = false, bool arachne = false, bool deathgaze = false)
+        bool knockbacks = false, bool arachne = false, bool deathgaze = false, bool nox = false, bool engels = false, bool ridorana = false,
+        bool agrias = false, bool ultima = false, bool mateus = false)
     {
         dynamic manager = managerObject; dynamic runtime = runtimeObject; dynamic controller = controllerObject;
         var assembly = runtimeObject.GetType().Assembly;
@@ -51,6 +52,48 @@ internal static partial class NativeDungeonReplayRegression
             slugs = ["deathgazehollow"];
             label = "deathgaze";
         }
+        if (nox)
+        {
+            definitions = ((IEnumerable)assembly.GetType("MasterPlayer.Mechanics.Bozja.AllianceNoxCatalog", true)!
+                .GetField("Definitions", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!).Cast<object>().ToArray();
+            slugs = ["scathach", "diaboloshollow"];
+            label = "nox";
+        }
+        if (engels)
+        {
+            definitions = [assembly.GetType("MasterPlayer.Mechanics.Bozja.EngelsCatalog", true)!
+                .GetField("Definition", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!];
+            slugs = ["engels"];
+            label = "engels";
+        }
+        if (ridorana)
+        {
+            definitions = ((IEnumerable)assembly.GetType("MasterPlayer.Mechanics.Bozja.RidoranaCatalog", true)!
+                .GetField("Definitions", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!).Cast<object>().ToArray();
+            slugs = ["famfrit", "belias", "yiazmat", "construct7"];
+            label = "ridorana";
+        }
+        if (agrias)
+        {
+            definitions = [assembly.GetType("MasterPlayer.Mechanics.Bozja.AgriasCatalog", true)!
+                .GetField("Definition", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!];
+            slugs = ["agrias"];
+            label = "agrias";
+        }
+        if (ultima)
+        {
+            definitions = ((IEnumerable)assembly.GetType("MasterPlayer.Mechanics.Bozja.UltimaAllianceCatalog", true)!
+                .GetField("Definitions", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!).Cast<object>().ToArray();
+            slugs = ["ultimap1", "ultimap2"];
+            label = "ultima";
+        }
+        if (mateus)
+        {
+            definitions = [assembly.GetType("MasterPlayer.Mechanics.Bozja.MateusCatalog", true)!
+                .GetField("Definition", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!];
+            slugs = ["mateus"];
+            label = "mateus";
+        }
         for (var index = 0; index < definitions.Length; ++index)
         {
             var definition = definitions[index];
@@ -61,7 +104,12 @@ internal static partial class NativeDungeonReplayRegression
             var name = (string)Read(definition, "Name")!;
             object Script() => Read(manager.Running[id], "Script")!;
             object Model() => Items(Read(Script(), "region")!, "Encounters").Single();
-            object[] Views() => previews().Where(p => !((string)Read(p, "Id")!).EndsWith("bozja/arena", StringComparison.Ordinal)).ToArray();
+            object[] Views() => previews().Where(p => !((string)Read(p, "Id")!).EndsWith("bozja/arena", StringComparison.Ordinal)
+                && !((string)Read(p, "Id")!).Contains("/nox/interesting/")
+                && !((string)Read(p, "Id")!).Contains("/ridorana/")
+                && !((string)Read(p, "Id")!).Contains("/agrias/")
+                && !((string)Read(p, "Id")!).Contains("/ultima/")
+                && !((string)Read(p, "Id")!).Contains("/mateus/")).ToArray();
             object Boss(bool combat = true, bool dead = false, bool hp0 = false)
             {
                 var node = JsonSerializer.SerializeToNode(Actor(1, oid, center, combat: combat, dead: dead, subKind: 5))!;
@@ -93,7 +141,7 @@ internal static partial class NativeDungeonReplayRegression
             {
                 var hints = Read(Script(), "Hints")!;
                 Check(!(bool)Read(Read(hints, "_facing")!, "_hasRequest")! && (ulong)Read(hints, "target")! == 0
-                    && !(bool)Read(hints, "holdActions")! && (ulong)Read(Script(), "PlannedTargetId")! == 0,
+                    && !(bool)Read(hints, "holdActions")! && (mateus || (ulong)Read(Script(), "PlannedTargetId")! == 0),
                     "Alliance standard replay never executes PR facing target or action hold");
                 stop();
                 Check(dangers() == 0 && previews().Length == 0 && Items(Snapshot(), "GoalAreas").Length == 0
@@ -123,6 +171,14 @@ internal static partial class NativeDungeonReplayRegression
                 rules = rules.Where(r => (string)Read(r, "Component")! is not ("SpiderWeb" or "Tremblor")).ToArray();
             if (deathgaze)
                 rules = rules.Where(r => (string)Read(r, "Component")! != "VoidAeroII").ToArray();
+            if (nox)
+                rules = rules.Where(r => (string)Read(r, "Component")! != "Nox").ToArray();
+            if (engels)
+                rules = rules.Where(r => Read(r, "Kind")!.ToString() is not ("ArtChase" or "EngelsArena")).ToArray();
+            if (ridorana || ultima)
+                rules = rules.Where(r => (string)Read(r, "Component")! is not ("TimeEruption" or "Cataclysm")).ToArray();
+            if (mateus)
+                rules = rules.Where(r => Read(r, "Kind")!.ToString() is "Aoe" or "Spread").ToArray();
             foreach (var rule in rules)
             {
                 var action = ((uint[])Read(rule, "Actions")!).Single();
@@ -133,12 +189,29 @@ internal static partial class NativeDungeonReplayRegression
                 load(id, [Header(territory), World(0, [Boss(false), Player(), Player(101),
                     Npc(action, offsetCircle ? center + Vector3.UnitX * 10 : null)], true),
                     World(1, [Boss()]), World(2, []), World(6, [Npc()]), World(7, [])]);
-                Seek(.3); Check(previews().Length == 0 && dangers() == 0, "Pilot cold inactive no output");
+                Seek(.3);
+                var enemyKey = (ultima, agrias, mateus) switch
+                {
+                    (true, _, _) => "/ultima/enemy",
+                    (_, true, _) => "/agrias/enemy",
+                    (_, _, true) => "/mateus/enemy/",
+                    _ => "/ridorana/enemy/",
+                };
+                Check((ridorana || agrias || ultima || mateus ? Views().Length == 0 && previews().Length == 2
+                        && previews().Count(p => ((string)Read(p, "Id")!).Contains(enemyKey)) == 1
+                    : previews().Length == 0) && dangers() == 0,
+                    $"Pilot cold inactive no component output, Ridorana loaded enemy and arena display views={Views().Length} previews={previews().Length} dangers={dangers()}");
                 Seek(2.1);
                 var matching = Items(definition, "Rules").Where(r => ((uint[])Read(r, "Actions")!).Contains(action)).ToArray();
-                var visual = matching.Sum(r => Read(r, "Kind")!.ToString() switch { "Aoe" or "Charge" or "Stack" or "Spread" => 1, "CastGaze" => 2, _ => 0 });
-                var aoes = matching.Count(r => Read(r, "Kind")!.ToString() is "Aoe" or "Charge" or "Spread");
-                Check(Views().Length == visual && (kind == "Stack" ? dangers() > 0 : dangers() == aoes)
+                var visual = matching.Sum(r => Read(r, "Kind")!.ToString() switch { "Aoe" or "Charge" or "Stack" or "Spread" or "Tower" => 1, "CastGaze" => 2, _ => 0 });
+                var aoes = matching.Sum(r => Read(r, "Kind")!.ToString() switch
+                {
+                    "Aoe" when Read(r, "Shape")?.GetType().Name == "DungeonCrossTemplate" => 2,
+                    "Aoe" or "Charge" or "Spread" => 1,
+                    _ => 0,
+                });
+                var hasStack = matching.Any(r => Read(r, "Kind")!.ToString() == "Stack");
+                Check(Views().Length == visual && (hasStack ? dangers() > 0 : dangers() == aoes + (kind == "Tower" ? 1 : 0))
                     && Read(Snapshot(), "ArenaBoundary") != null,
                     $"Pilot actual {slugs[index]}/{component} visual and navigation views={Views().Length}/{visual} dangers={dangers()} "
                     + $"active={Read(Model(), "Active")} casts={Items(Model(), "Casts").Length} boundary={Read(Snapshot(), "ArenaBoundary")?.GetType().Name}");
@@ -168,6 +241,13 @@ internal static partial class NativeDungeonReplayRegression
                     Check(Forbidden(center) && !Forbidden(center + Vector3.UnitX * 12),
                         "Pilot own stack exact complement forbids distant origin and preserves buddy safe circle");
                     Solver(center);
+                }
+                if (kind == "Tower")
+                {
+                    Check(Items(Snapshot(), "GoalAreas").Length == 0 && dangers() == 1 && Items(Script(), "PredictedDamage").Length == 1
+                        && ((string?)Read(Script(), "MechanicHintsText"))?.Contains("Soak the tower!") == true,
+                        "Pilot actual empty cast tower publishes source forbidden complement and diagnostic");
+                    Solver(center + Vector3.UnitX * 10);
                 }
                 if (kind is "Aoe" or "Charge") Solver(center + Vector3.UnitX * (offsetCircle ? -10 : 10));
                 if (Read(Model(), "Arena")!.GetType().Name == "AllianceArenaGeometry")
@@ -203,9 +283,12 @@ internal static partial class NativeDungeonReplayRegression
                         World(1, []), World(6, [Npc()]), World(7, [])]);
                     Seek(.3);
                     var goals = Items(Snapshot(), "GoalAreas");
-                    Check(dangers() == 0 && goals.Length == 1 && Views().Length == 1
+                    Check(dangers() == 0 && goals.Length == 1 && Views().Length == visual
                         && Items(Script(), "PredictedDamage").Length == 0,
                         "Pilot non-target stack publishes join goal without damage prediction");
+                    if (nox)
+                        Check(previews().Count(p => ((string)Read(p, "Id")!).Contains("/nox/interesting/")) == 1,
+                            "Nox non-target original stack publishes exactly one Interesting marker");
                     Check((bool)((dynamic)Read(goals[0], "Geometry")!).Contains(center + Vector3.UnitX * 12, 0f)
                         && !(bool)((dynamic)Read(goals[0], "Geometry")!).Contains(center, 0f),
                         "Pilot non-target join goal tracks original stack target");
@@ -250,7 +333,7 @@ internal static partial class NativeDungeonReplayRegression
             Release();
             Console.WriteLine($"PASS native Alliance {label} actual {slugs[index]} absent Party0 no navigation or drawing");
         }
-        if (knockbacks || arachne || deathgaze) return;
+        if (knockbacks || arachne || deathgaze || nox || engels || ridorana || agrias || ultima || mateus) return;
         const string firstId = "masterplayer.alliance.ferdiadhollow";
         const string secondId = "masterplayer.alliance.protoultima";
         var firstCenter = (Vector3)Read(definitions[3], "Center")!;

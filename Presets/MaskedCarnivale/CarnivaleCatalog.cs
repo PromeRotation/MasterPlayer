@@ -13,13 +13,14 @@ internal static class CarnivaleCatalog
         || primary == 0x2739 && action == 15328
         || primary == 0x2680 && action == 14780
         || primary == 0x2C58 && action == 18606;
-    internal static Vector2[] Vertices => Enumerable.Range(0, 64)
+    internal static readonly Vector2[] Vertices = Enumerable.Range(0, 64)
         .Select(i => new Vector2(24.5f * MathF.Sin(i * MathF.Tau / 64), 24.5f * MathF.Cos(i * MathF.Tau / 64))).ToArray();
+    private static readonly Vector2[] SmallVertices = Enumerable.Range(0, 32)
+        .Select(i => new Vector2(16.01379f * MathF.Sin(i * MathF.Tau / 32), 16.01379f * MathF.Cos(i * MathF.Tau / 32))).ToArray();
     internal static Vector2[] VerticesFor(uint oid)
     {
         if (oid is not (0x242D or 0x25CC or 0x26F8 or 0x26F9 or 0x26F4 or 0x2720 or 0x2721 or 0x2727 or 0x2728 or 0x272B or 0x272C or 0x2730 or 0x26FE or 0x2732 or 0x2739 or 0x2680 or 0x2C58 or 0x2CD2 or 0x2C5B or 0x2C5D or 0x2C67 or 0x2C6A or 0x2C6C or 0x30F5 or 0x30F7 or 0x3FA5 or 0x3FA7)) return Vertices;
-        return Enumerable.Range(0, 32).Select(i =>
-            new Vector2(16.01379f * MathF.Sin(i * MathF.Tau / 32), 16.01379f * MathF.Cos(i * MathF.Tau / 32))).ToArray();
+        return SmallVertices;
     }
     internal static IGeometryShape Arena(float y, uint oid = 0x25BE) => oid is 0x2705 or 0x2719 ? CarnivaleArenas.Layout4Quads(y)
         : oid is 0x2706 or 0x270B or 0x271D ? CarnivaleArenas.Layout2Corners(y)

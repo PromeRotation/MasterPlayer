@@ -21,18 +21,18 @@ internal sealed partial class DungeonEncounter
             else if (anyderCrossActivation is { } start)
             {
                 var next = start.AddSeconds((5 - anyderCrossRemaining) * 6.1);
-                if (anyderCrossRemaining > 0 && (next - _now).TotalSeconds <= 2.5)
+                if (anyderCrossRemaining > 0 && (next - currentTime).TotalSeconds <= 2.5)
                     yield return new("anyder/cross", "五连十字后续", new DungeonCrossTemplate(25, 3),
                         QuantizedDungeonPosition(boss.Position), boss.Rotation + MathF.PI / 4, Activation: next);
                 var breath = start.AddSeconds(27.1);
-                if ((breath - _now).TotalSeconds <= 4.9)
+                if ((breath - currentTime).TotalSeconds <= 4.9)
                     yield return new("anyder/breath", "五连后吐息", new FanTemplate(25, MathF.PI / 2),
                         QuantizedDungeonPosition(boss.Position), boss.Rotation, Activation: breath);
             }
         }
         foreach (var aoe in anyderGrowth.Values) yield return aoe;
         if (Active?.BossOid != 0x28DA || anyderCollectOrbs.Count == 0) yield break;
-        var activation = _casts.Values.FirstOrDefault(c => c.Rule.Action == 15906)?.FinishAt.AddSeconds(1.1) ?? _now.AddSeconds(2);
+        var activation = _casts.Values.FirstOrDefault(c => c.Rule.Action == 15906)?.FinishAt.AddSeconds(1.1) ?? currentTime.AddSeconds(2);
         var squares = new List<IGeometryShape>();
         foreach (var id in anyderCollectOrbs)
             if (_actors.TryGetValue(id, out var orb))

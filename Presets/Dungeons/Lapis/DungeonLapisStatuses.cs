@@ -1,5 +1,6 @@
 using System.Numerics;
 using MasterPlayer.Spatial.SafeZone;
+using MasterPlayer.Mechanics.Shared;
 
 namespace MasterPlayer.Mechanics.Dungeons;
 
@@ -80,10 +81,10 @@ internal sealed partial class DungeonEncounter
 
     private IEnumerable<DungeonPendingCast> LapisGazes()
     {
-        if (territory != LapisCatalog.TERRITORY || lapisEyes.Count == 0 || _now < lapisGazeAt.AddSeconds(-10)) yield break;
+        if (territory != LapisCatalog.TERRITORY || lapisEyes.Count == 0 || currentTime < lapisGazeAt.AddSeconds(-10)) yield break;
         foreach (var id in lapisEyes.Keys)
             if (_actors.TryGetValue(id, out var eye))
-                yield return new(id, new(31385, 0, "GlassyEyed", null, "背对视线"), eye.Position, 0, _now, lapisGazeAt);
+                yield return new(id, new(31385, 0, "GlassyEyed", null, "背对视线"), eye.Position, 0, currentTime, lapisGazeAt);
     }
 
     internal DungeonActor? LapisCleanseTarget(uint job)
@@ -97,7 +98,7 @@ internal sealed partial class DungeonEncounter
 
     internal DungeonActor? LapisStunTarget(uint job)
     {
-        if (!IsLapisCarriage || !lapisGriffinStage || LapisCatalog.StunAction(job) == 0
+        if (!IsLapisCarriage || !lapisGriffinStage || JobUtilityActions.StunAction(job) == 0
             || !_actors.TryGetValue(PlayerId, out var player)) return null;
         return _casts.Values.Where(c => c.Rule.Action == 32785).Select(c => _actors.GetValueOrDefault(c.Source))
             .OfType<DungeonActor>().FirstOrDefault(a => !a.Dead && a.Targetable

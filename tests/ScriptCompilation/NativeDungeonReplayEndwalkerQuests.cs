@@ -11,14 +11,20 @@ internal static partial class NativeDungeonReplayRegression
         dynamic controller = controllerObject;
         object Value(object value, string name) => value.GetType().GetProperty(name,
             BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(value)!;
-        object Script() => Value(((IEnumerable)manager.Running.Values).Cast<object>().Single(), "Script");
+        var selectedScript = "";
+        void Load(string id, IEnumerable<string> records)
+        {
+            selectedScript = id;
+            load(id, records);
+        }
+        object Script() => Value(manager.Running[selectedScript], "Script");
         object Encounter() => Script().GetType().BaseType!.GetField("_encounter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(Script())!;
         object[] Aoes(string prefix) => ((IEnumerable)Encounter().GetType().GetMethod("AmbientAoes")!.Invoke(Encounter(), null)!)
             .Cast<object>().Where(a => ((string)Value(a, "Id")).StartsWith(prefix)).ToArray();
         object[] Damage() => ((IEnumerable)Value(Encounter(), "PredictedDamage")).Cast<object>().ToArray();
         object[] party = [new { Slot = 0, EntityId = 100ul }];
         var center = new Vector3(0, 0, -148);
-        load("masterplayer.quest.where-everything-begins",
+        Load("masterplayer.quest.where-everything-begins",
         [
             Header(1091), Frame(1091, 0, [Actor(1, 0x39B3, center, combat: true, targetable: false), Actor(100, 0, center)], full: true, party: party),
             Frame(1091, 1, [Actor(1, 0x39B3, center, targetable: false),
@@ -60,7 +66,7 @@ internal static partial class NativeDungeonReplayRegression
                 Frame(territory, 3, [Actor(10, 0x233C, arenaCenter)], party: party),
                 Frame(territory, 4, [Actor(30, 0x233C, arenaCenter, cast: Cast(action, 3, arenaCenter, startedAt: 4))], party: party),
                 Frame(territory, 60, [], party: party) };
-            load("masterplayer.quest." + script, records);
+            Load("masterplayer.quest." + script, records);
             controller.Seek(4.5);
             var sources = ((IEnumerable)Value(Encounter(), "OutputCasts")).Cast<object>()
                 .Select(x => (ulong)Value(Value(x, "Value"), "Source")).ToArray();
@@ -75,7 +81,7 @@ internal static partial class NativeDungeonReplayRegression
         }
 
         center = new(-.07f, 0, -79);
-        load("masterplayer.quest.a-frosty-reception",
+        Load("masterplayer.quest.a-frosty-reception",
         [
             Header(1010), Frame(1010, 0, [Actor(1, 0x3646, center, combat: true, isEnemy: true), Actor(100, 0, center),
                 Actor(6, 0x777, center, isEnemy: false), Actor(7, 0x778, center, isEnemy: true),
@@ -103,7 +109,7 @@ internal static partial class NativeDungeonReplayRegression
         Check(dangers() == 2, "Frosty reverse Seek creation clock.");
         stop();
         Console.WriteLine("PASS production Vergilia: dead untargetable dynamic lock predictions, consumption clock, actual fixed-circle handoff, global FIFO ending and reverse Seek");
-        load("masterplayer.quest.a-frosty-reception",
+        Load("masterplayer.quest.a-frosty-reception",
         [
             Header(1010), Frame(1010, 0, [Actor(1, 0x3646, center, combat: true), Actor(100, 0, center),
                 Actor(101, 0x900, center + Vector3.UnitX * 10, subKind: 5, isEnemy: false)], full: true, party: party),
@@ -127,7 +133,7 @@ internal static partial class NativeDungeonReplayRegression
 
         center = new(425, 0, -440);
         object[] colibriParty = [new { Slot = 0, EntityId = 100ul }, new { Slot = 8, EntityId = 102ul }];
-        load("masterplayer.quest.the-game-is-afoot",
+        Load("masterplayer.quest.the-game-is-afoot",
         [
             Header(1177), Frame(1177, 0, [Actor(1, 0x4037, center, combat: true), Actor(100, 0, center),
                 Actor(101, 0x4039, center, subKind: 5, isEnemy: false), Actor(102, 0, center, dead: true, targetable: false)],
@@ -164,7 +170,7 @@ internal static partial class NativeDungeonReplayRegression
             (1177, 0x4037, "the-game-is-afoot", 34890, 34893, 8, new(425, 0, -440)),
         })
         {
-            load("masterplayer.quest." + script,
+            Load("masterplayer.quest." + script,
             [
                 Header(territory), Frame(territory, 0, [Actor(1, oid, arenaCenter, combat: true), Actor(100, 0, arenaCenter),
                     Actor(3, 0x39B5, arenaCenter, combat: true),
@@ -207,7 +213,7 @@ internal static partial class NativeDungeonReplayRegression
         })
         foreach (var action in actions)
         {
-            load("masterplayer.quest." + script,
+            Load("masterplayer.quest." + script,
             [
                 Header(territory), Frame(territory, 0, [Actor(1, oid, arenaCenter, combat: true), Actor(100, 0, arenaCenter)], full: true, party: party),
                 Frame(territory, 1, [Actor(1, oid, arenaCenter, combat: true, cast: Cast(action, 5, arenaCenter, target: 100, startedAt: 1))], party: party),

@@ -159,4 +159,12 @@ internal enum BozjaRuleKind
     AlliancePull,
     CastCounter,
     Artillery,
+    EngelsArena,
+    AegisCannon,
+    CompoundTransfer,
+    CompoundKnockback,
+    KnaveArena,
+    KnaveLunge,
+    SuperiorFlight,
+    Adds,
 }

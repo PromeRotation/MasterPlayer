@@ -26,8 +26,7 @@ public abstract class HydatosScript : MasterPlayerScript
     private DateTime nextScan;
     private long observedVersion = -1;
     public bool EncounterActive => region.Selected?.Active == true;
-    public string? MechanicHintsText { get; private set; }
-    public string? PredictedDamageText { get; private set; }
+    public override bool SuppressesTerritoryModules => false;
     internal DungeonDamagePrediction[] PredictedDamage { get; private set; } = [];
     internal float? PlannedFacing { get; private set; }
     internal ulong PlannedTargetId { get; private set; }
@@ -35,7 +34,7 @@ public abstract class HydatosScript : MasterPlayerScript
     public override IEnumerable<string> GetMechanisms()
         => HydatosCatalog.Definitions.Select(d => d.Name).Append("面向控制");
 
-    internal bool HandlesCast(LogSystemCastStartEvent cast)
+    public override bool HandlesCast(LogSystemCastStartEvent cast)
     {
         Scan();
         return region.Selected is { Active: true } model && IsMechanismEnabled(model.Definition.Name)

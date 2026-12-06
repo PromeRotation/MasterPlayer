@@ -30,8 +30,8 @@ internal sealed partial class DungeonEncounter
             return;
         }
         treasureCreatedCircleActors[id] = (oid, observed);
-        treasureCreatedCircles.Add(new(id, oid, QuantizedDungeonPosition(position), _now,
-            IsTreasureMolter ? default : _now.AddSeconds(parameters.Delay), parameters.Radius));
+        treasureCreatedCircles.Add(new(id, oid, QuantizedDungeonPosition(position), currentTime,
+            IsTreasureMolter ? default : currentTime.AddSeconds(parameters.Delay), parameters.Radius));
     }
 
     private void TreasureCreatedCircleObserveMissing()

@@ -53,7 +53,7 @@ internal sealed partial class DungeonEncounter
     private void AeryTether(ulong target, uint tether, bool present, DateTime timestamp, ulong source)
     {
         if (Active?.BossOid != 0xEA6 || tether != 6 || source != 0 && source != PrimaryId) return;
-        chargeEventTime = _now;
+        chargeEventTime = currentTime;
         if (present)
         {
             chargeTarget = target;
@@ -66,13 +66,13 @@ internal sealed partial class DungeonEncounter
     {
         foreach (var id in electrocutionBaits.Keys.Where(id => !_actors.TryGetValue(id, out var a) || a.Dead).ToArray())
             electrocutionBaits.Remove(id);
-        if (Active?.BossOid == 0xEA6 && _now >= chargeEventTime.AddSeconds(.5))
+        if (Active?.BossOid == 0xEA6 && currentTime >= chargeEventTime.AddSeconds(.5))
         {
             var target = _actors.GetValueOrDefault(PrimaryId)?.Tethers?.GetValueOrDefault(6u) ?? 0;
             if (target != chargeTarget)
             {
                 chargeTarget = target;
-                chargeActivation = _now.AddSeconds(10.1);
+                chargeActivation = currentTime.AddSeconds(10.1);
             }
         }
         if (Active?.BossOid != 0x39CA) return;

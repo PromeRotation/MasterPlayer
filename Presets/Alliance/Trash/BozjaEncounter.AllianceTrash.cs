@@ -6,37 +6,59 @@ namespace MasterPlayer.Mechanics.Bozja;
 
 internal sealed partial class BozjaEncounter
 {
-    internal bool IsAllianceStandard => AllianceStandardCatalog.Definitions.Concat(AllianceKnockbackCatalog.Definitions)
+    internal bool IsAllianceStandard => IsVampNormal || IsSugarNormal || IsDaringNormal || IsBlackCatNormal || IsTyrantNormal || IsLindwurmNormal || IsBruteNormal || IsLakshmiExtreme || IsHowlingNormal || IsBomberNormal || IsInfernalShadow || IsDancingNormal || IsHoneyNormal || IsZeless || IsGladiator || IsSilkie || IsGeryon || IsRokkonMoko || IsRokkonShishio || IsRokkonGorai || IsRokkonYozakura || IsMerchantsTale || IsAd01MerchantsTale || IsForkedNormalSword || IsForkedNormalAevis || IsForkedNormalNecrophobia || IsForkedMagicExtreme || IsSlice || IsEnenra || IsThorneKnight || IsAlZahbi || IsAwaern || IsShantoto || IsAlexanderA32 || IsPromathia || IsShinryuParadox || IsUltimaOmega || IsKamlanaut || IsFaithboundKirin || IsEaldnarche || IsPrishe || IsFafnir || IsArkAngels || IsShadowLord || CriterionTrashCatalog.Definitions.Concat(AllianceStandardCatalog.Definitions).Concat(AllianceKnockbackCatalog.Definitions).Concat(RidoranaCatalog.Definitions)
         .Any(d => d.Key == Definition.Key);
     internal bool IsLions => Definition.Key == "A10Lions";
+    internal bool IsAllianceNox => Definition.Key is "A34Scathach" or "A36DiabolosHollow";
     internal bool IsIrminsul => Definition.PrimaryOid == 0x13F1 && Definition.Territory == 508;
-    internal bool IsAllianceTrash => IsDeathgaze || IsArachne || IsIrminsul || IsOzma || IsAllianceStandard || IsLightArtillery || IsHeavyArtillery || IsRhalgr || IsLions || Definition.Territory is 1248 or 1178 or 1304
+    internal bool IsAllianceTrash => IsAllianceFinish || IsDrsPart1 || IsDrsPart2 || IsStormbloodExtreme || IsEndwalkerExtreme || IsAlthyk || IsNophica || IsThaliak || IsHalone || IsMenphina || IsNaldthal || IsRhalgrDestroyer || IsAzeyma || IsByregot || IsFalseIdol || IsMateus || IsUltimaAlliance || IsMustadio || IsAgrias || IsThunderGod || IsXun || IsKnave || IsCompound || IsHeavyFlight || IsSuperiorFlight || IsAegis || IsEngels || IsAllianceNox || IsDeathgaze || IsArachne || IsIrminsul || IsOzma || IsAllianceStandard || IsLightArtillery || IsHeavyArtillery || IsRhalgr || IsLions || Definition.Territory is 1248 or 1178 or 1304
         && AllianceTrashCatalog.Definitions.Any(d => d.Key == Definition.Key);
-    internal bool UsesRawNpcClock => IsBaldesion || IsAllianceTrash;
+    internal bool UsesRawNpcClock => IsForkedBlood || IsDawntrailSavage || IsDawntrailChaotic || IsStormbloodUltimate || IsC01Ass || IsC02Amr || IsC03Aai || IsC01Amt || IsCriterionAloaloFront || IsCriterionAloalo || IsBaldesion || IsAllianceTrash || IsDawntrailQuest || IsCrescentCE || IsEndwalkerMsqSolo || IsQuestBossWave1;
     internal BozjaActor? AllianceLioness { get; private set; }
     internal BozjaDelubrumTimeline? LionsTimeline { get; private set; }
-    private DateTime AllianceRaidwideActivation(BozjaActor actor)
+    private DateTime AllianceRaidwideActivation(BozjaActor actor, double extra = 0)
     {
         if (actor.RawCast is not { } raw) return default;
-        return Now.AddSeconds(BurnRawTotal(raw) + .3f - actor.RawElapsed);
+        return Now.AddSeconds(BurnRawTotal(raw) + .3f - actor.RawElapsed + extra);
     }
     internal int AlliancePhase { get; private set; }
     private IEnumerable<BozjaActor> AllianceEnemies(IEnumerable<uint> oids)
         => Actors.Values.Where(a => oids.Contains(a.Actor.Oid));
     private bool AllianceAllDead(IEnumerable<uint> oids)
         => AllianceEnemies(oids).All(a => a.Destroyed || a.Actor.Dead);
-    private bool AlliancePullReady => IsHeavyArtillery
+    private bool AlliancePullReady => IsForkedNormalAevis ? ForkedNormalAevisPull : IsForkedAevis ? ForkedAevisPull : IsSlice ? true : IsCriterionTrash
+        ? AllianceEnemies(CriterionTrashCatalog.Trash(Definition.Key)).Any(a => a.Actor.InCombat)
+        : IsHeavyArtillery
         ? Actors.Values.Any(a => a.Actor.Oid == 0x2E85 && a.Actor.Targetable || a.Actor.Oid == 0x2E83 && a.Actor.InCombat)
         : Definition.Key == "A10Despot"
         ? AllianceEnemies(AllianceTrashCatalog.Trash(Definition.Key)).Any(a => a.Actor.InCombat)
+        : IsAlZahbi ? Primary is { Actor.InCombat: true }
         : Primary is { Actor.Targetable: true, Actor.InCombat: true };
-    private IEnumerable<BozjaRule> AllianceRules => Definition.Key == "A30Trash1"
+    private IEnumerable<BozjaRule> AllianceRules => IsFalseIdol ? FalseIdolRules : IsCompound ? CompoundRules : Definition.Key == "A30Trash1"
         ? Definition.Rules.Where(r => (r.Component == "WaterIII") == (AlliancePhase == 0)) : Definition.Rules;
 
     private void UpdateAllianceTrash()
     {
         if (!IsAllianceTrash || !Active) return;
+        if (IsAllianceFinish) { UpdateAllianceFinish(); return; }
+        if (IsDrsPart1) { UpdateDrsPart1(); return; }
+        if (IsDrsPart2) { UpdateDrsPart2(); return; }
+        if (IsStormbloodExtreme) { UpdateStormbloodExtreme(); return; }
+        if (IsEndwalkerExtreme) { UpdateEndwalkerExtreme(); return; }
+        if (IsForkedNormalSword) { UpdateForkedSword(); return; }
+        if (IsFalseIdol) { UpdateFalseIdol(); return; }
+        if (IsCompound) { UpdateCompoundPhase(); return; }
         if (IsRhalgr) { UpdateRhalgr(); return; }
+        if (IsByregot) { UpdateByregot(); return; }
+        if (IsNaldthal) { UpdateNaldthal(); return; }
+        if (IsMenphina) { UpdateMenphina(); return; }
+        if (IsHalone) { UpdateHalone(); return; }
+        if (IsThaliak) { UpdateThaliak(); return; }
+        if (IsAlthyk) { UpdateAlthyk(); return; }
+        if (IsNophica) { UpdateNophica(); return; }
+        if (IsAzeyma) { UpdateAzeyma(); return; }
+        if (IsRhalgrDestroyer) { UpdateDestroyer(); return; }
+        UpdateCriterionRokkon();
         if (Definition.Key == "A30Trash1" && AlliancePhase == 0 && AllianceAllDead([0x4010]))
         {
             AlliancePhase = 1;
@@ -49,9 +71,20 @@ internal sealed partial class BozjaEncounter
         }
         var complete = Definition.Key switch
         {
+            _ when IsSlice => Primary is { } slice && (slice.Destroyed || slice.Actor.Dead)
+                || Actors.GetValueOrDefault(Party.FirstOrDefault(p => p.Slot == 0)?.EntityId ?? 0) is { } participant
+                && !Arena.Contains(participant.Actor.Position, 0),
+            _ when IsCriterionTrash => AllianceAllDead(CriterionTrashCatalog.Trash(Definition.Key)),
             "A24Ozma" => OzmaComplete(),
-            _ when IsIrminsul || IsArachne || IsDeathgaze => Primary is { } tree && PrimaryPhaseComplete(tree),
+            "A34XunZiMengZi" => Primary is { } xun && (xun.Destroyed || xun.Actor.Dead)
+                && (XunMengZi == null || XunMengZi.Destroyed || XunMengZi.Actor.Dead),
+            "A22SuperiorFlightUnits" => SuperiorComplete(),
+            _ when IsMateus || IsUltimaAlliance || IsMustadio || IsAgrias || IsThunderGod || IsKnave || IsHeavyFlight || IsAegis || IsIrminsul || IsArachne || IsDeathgaze || IsAllianceNox || IsEngels => Primary is { } tree && PrimaryPhaseComplete(tree),
             "A30Trash" when IsAllianceStandard => AllianceEnemies([0x3193, 0x3194]).All(a => a.Destroyed),
+            "A31AlZahbi" => AllianceAllDead(AlZahbiCatalog.EnemyOids),
+            _ when IsDaringNormal => Primary is { } red && (red.Actor.Dead || red.Destroyed) && (daringDeepBlue == null || daringDeepBlue.Actor.Dead || daringDeepBlue.Destroyed),
+            _ when IsShinryuParadox => ShinryuCombatCompleted(),
+            _ when IsArkAngels => ArkAngelsCompleted(),
             _ when IsAllianceStandard => Primary is { } standard && PrimaryPhaseComplete(standard),
             "A20LightArtilleryUnit" => LightSelfDestructCount == 3 || AllianceEnemies([0x2EE4]).All(a => a.Destroyed),
             "A20HeavyArtilleryUnit" => HeavyComplete(),
@@ -70,18 +103,84 @@ internal sealed partial class BozjaEncounter
             // UpdateModule runs only after the state machine's completion check.
             // Keep the first original Actor even if it is later destroyed.
             if (IsLions) AllianceLioness ??= Actors.Values.FirstOrDefault(a => !a.Destroyed && a.Actor.Oid == 0x38DB);
+            if (IsSuperiorFlight) UpdateSuperiorFlight();
+            UpdateCriterionRokkonActors();
+            UpdateAlZahbi();
+            UpdateEnenra();
+            UpdateYozakura();
+            UpdateGorai();
+            UpdateShishio();
+            UpdateMoko();
+            UpdateGeryon();
+            UpdateSilkie();
+            UpdateGladiator();
+            UpdateZeless();
+            UpdateMerchants();
+            UpdateAd01Pari();
+            UpdateAd01Darya();
+            UpdateAd01Sword();
+            UpdatePrishe();
+            UpdateFafnir();
+            UpdateArkAngels();
+            UpdateShadowLord();
+            UpdateHoneyNormal();
+            UpdateVampNormal();
+            UpdateSugarNormal();
+            UpdateDaringNormal();
+            UpdateBlackCatNormal();
+            UpdateTyrantNormal();
+            UpdateLindwurmNormal();
+            UpdateAlexanderA32();
+            UpdatePromathia();
+            UpdateShinryu();
+            UpdateUltimaOmega();
+            UpdateKamlanaut();
+            UpdateFaithboundKirin();
+            UpdateEaldnarche();
+            UpdateDancingNormal();
+            UpdateInfernalShadow();
+            UpdateBruteNormal();
+            UpdateBomberNormal();
+            UpdateForkedMagicExtreme();
+            UpdateForkedNormal();
+            UpdateForkedNormalAevis();
             return;
         }
         Active = false;
         Completed = true;
         LionsTimeline?.Stop();
+        CriterionRokkonTimeline?.Stop();
         HeavyEnergy.Clear();
+        if (IsXun) ClearXunLasers();
         Casts.Clear();
         Eyes.Clear();
     }
 
     private bool StartAllianceTrash(BozjaActor actor, BozjaRule rule)
     {
+        if (IsForkedNormalSword) return true;
+        if (StartForkedNormalAevis(actor, rule)) return true;
+        if (StartForkedNormal(actor, rule)) return true;
+        if (StartForkedMagicExtreme(actor, rule)) return true;
+        if (StartSlice(actor, rule)) return true;
+        if (IsThorneKnight && rule.Component == "SpringToLife") return true;
+        if (StartMerchants(actor, rule)) return true;
+        if (StartZeless(actor, rule)) return true;
+        if (StartGladiator(actor, rule)) return true;
+        if (StartSilkie(actor, rule)) return true;
+        if (StartGeryon(actor, rule)) return true;
+        if (StartMoko(actor, rule)) return true;
+        if (StartShishio(actor, rule)) return true;
+        if (StartGorai(actor, rule)) return true;
+        if (StartYozakura(actor, rule)) return true;
+        if (StartEnenra(actor, rule)) return true;
+        if (StartAlZahbi(actor, rule)) return true;
+        if (IsEngels && rule.Kind == BozjaRuleKind.EngelsArena)
+        {
+            Casts.RemoveAll(c => c.Rule == rule);
+            Casts.Add(new(++serial, rule, actor, EngelsCatalog.TransitionSpot, 0, default));
+            return true;
+        }
         if (IsLightArtillery && rule.Kind is BozjaRuleKind.Artillery or BozjaRuleKind.CastCounter) return true;
         if (IsHeavyArtillery && rule.Kind == BozjaRuleKind.Artillery) return true;
         if (IsLions && rule.Component is "SlashAndBurn" or "RoaringBlaze")
@@ -121,6 +220,27 @@ internal sealed partial class BozjaEncounter
 
     private bool FinishAllianceTrash(BozjaActor actor, BozjaRule rule, ReplayCast spell)
     {
+        if (FinishForkedNormalAevis(actor, rule, spell.ActionId)) return true;
+        if (FinishForkedNormal(actor, rule, spell.ActionId)) return true;
+        if (FinishForkedMagicExtreme(actor, rule, spell.ActionId)) return true;
+        if (IsSlice && rule.Component == "BambooSplits") return true;
+        if (IsThorneKnight && rule.Component == "SpringToLife") return true;
+        if (FinishMerchants(actor, rule, spell)) return true;
+        if (FinishZeless(actor, rule, spell)) return true;
+        if (FinishGladiator(actor, rule, spell)) return true;
+        if (FinishSilkie(actor, rule, spell)) return true;
+        if (FinishGeryon(actor, rule, spell)) return true;
+        if (FinishMoko(actor, rule, spell)) return true;
+        if (FinishShishio(rule, spell)) return true;
+        if (FinishGorai(actor, rule, spell)) return true;
+        if (FinishYozakura(actor, rule, spell)) return true;
+        if (FinishEnenra(actor, rule, spell)) return true;
+        if (IsAlZahbi && rule.Component == "DanceToDust") return true;
+        if (IsCriterionTrash && rule.Component == "BladeOfTheTengu") return true;
+        if (FinishSuperiorFlight(actor, rule, spell)) return true;
+        if (IsAegis && (rule.Kind == BozjaRuleKind.AegisCannon
+            || rule.Component is "SurfaceLaserSpread" or "AntiPersonnelLaser" or "HighPoweredLaser")) return true;
+        if (IsEngels && rule.Kind == BozjaRuleKind.EngelsArena) return true;
         if (IsLightArtillery && rule.Kind is BozjaRuleKind.Artillery or BozjaRuleKind.CastCounter) return true;
         if (IsHeavyArtillery && rule.Kind == BozjaRuleKind.Artillery) return true;
         if (IsLions && rule.Component is "SlashAndBurn" or "RoaringBlaze")

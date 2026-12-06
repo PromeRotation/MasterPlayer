@@ -47,7 +47,7 @@ internal sealed partial class DungeonEncounter
             vanguardBatteryCache.Clear();
             foreach (var s in vanguardBattery)
             {
-                var start = s.At > _now ? s.At : _now;
+                var start = s.At > currentTime ? s.At : currentTime;
                 for (var i = 1; i < Math.Min(9, s.Remaining); ++i)
                     vanguardBatteryCache.Add(new($"vanguard/battery/{s.Serial}/{i}", "连续旋转炮击",
                         new FanTemplate(30, MathF.PI / 6), s.Origin, s.Rotation - i * 11 * MathF.PI / 180,
@@ -121,7 +121,7 @@ internal sealed partial class DungeonEncounter
     private IEnumerable<string> VanguardHints()
     {
         if (territory != VanguardCatalog.TERRITORY) yield break;
-        if (vanguardBombs.TryGetValue(PlayerId, out var at) && at <= _now.AddSeconds(3))
+        if (vanguardBombs.TryGetValue(PlayerId, out var at) && at <= currentTime.AddSeconds(3))
             yield return VanguardRequireAllStop ? "加速度炸弹：停手、停读条、停止自动攻击并保持不动" : "加速度炸弹即将判定：准备停止一切动作";
         if (vanguardLines.Any(l => !l.Source.Dead)) yield return "直线分摊";
     }

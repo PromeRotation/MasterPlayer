@@ -148,7 +148,7 @@ internal sealed partial class DungeonEncounter
     {
         if (Active?.BossOid != 0x1018) return;
         foreach (var member in _actors.Values.Where(a => a.PartySlot >= 0 && !a.Dead && HasStatus(a, 723)))
-            if (fractalSeenBombs.Add(member.Id)) fractalBombs.TryAdd(member.Id, _now.AddSeconds(6));
+            if (fractalSeenBombs.Add(member.Id)) fractalBombs.TryAdd(member.Id, currentTime.AddSeconds(6));
         // A late pre-cleanse snapshot must not recreate spreads cleared by StatusLose.
         fractalSeenBombs.RemoveWhere(id => !_actors.TryGetValue(id, out var a) || a.Statuses?.Contains(723u) != true);
         foreach (var id in fractalBombs.Keys.Where(id => !_actors.TryGetValue(id, out var a) || a.Dead || !HasStatus(a, 723)).ToArray())

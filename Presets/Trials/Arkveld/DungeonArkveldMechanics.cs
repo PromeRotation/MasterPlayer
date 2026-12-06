@@ -103,8 +103,8 @@ internal sealed partial class DungeonEncounter
 
     private void ArkTick()
     {
-        arkPulses.RemoveAll(a => a.Activation <= _now);
-        if (arkLane?.Activation <= _now) arkLane = null;
+        arkPulses.RemoveAll(a => a.Activation <= currentTime);
+        if (arkLane?.Activation <= currentTime) arkLane = null;
     }
 
     private void ArkRemoved(ulong source)

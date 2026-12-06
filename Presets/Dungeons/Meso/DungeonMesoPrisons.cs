@@ -1,5 +1,6 @@
 using System.Numerics;
 using MasterPlayer.Spatial.Geometry;
+using MasterPlayer.Mechanics.Shared;
 
 namespace MasterPlayer.Mechanics.Dungeons;
 
@@ -151,9 +152,9 @@ internal sealed partial class DungeonEncounter
 
     public DungeonActor? MesoInterruptTarget(uint job)
     {
-        if (!IsMesoHeadsmen || KtisisCatalog.InterruptAction(job) is not (7538 or 7551)
+        if (!IsMesoHeadsmen || JobUtilityActions.InterruptAction(job) is not (7538 or 7551)
             || !_actors.TryGetValue(PlayerId, out var p)) return null;
-        var range = KtisisCatalog.InterruptAction(job) == 7538 ? 3 : 25;
+        var range = JobUtilityActions.InterruptAction(job) == 7538 ? 3 : 25;
         return _casts.Values.Where(c => c.Rule.Action == 44856).Select(c => _actors.GetValueOrDefault(c.Source))
             .OfType<DungeonActor>().FirstOrDefault(a => !a.Dead && a.Targetable
                 && Vector3.Distance(a.Position, p.Position) <= range + a.HitboxRadius + p.HitboxRadius);

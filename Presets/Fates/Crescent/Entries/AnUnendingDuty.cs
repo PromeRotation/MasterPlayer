@@ -5,7 +5,7 @@ using MasterPlayer.Scripting;
 namespace MasterPlayer.Scripts.Fates;
 
 [MechanicScript("FATE：神罚石兽——西西弗斯", [1252],
-    "masterplayer.fate.anunendingduty", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。")]
+    "masterplayer.fate.anunendingduty", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。", DefaultEnabled = true)]
 public sealed class AnUnendingDuty : CrescentFateScript
 {
     public AnUnendingDuty() : base(0x4735) { }

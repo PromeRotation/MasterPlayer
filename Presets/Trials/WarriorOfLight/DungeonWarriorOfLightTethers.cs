@@ -28,7 +28,7 @@ internal sealed partial class DungeonEncounter
         if (!(player.Oid == 0 || player.Buddy) || enemy.Oid == 0 || enemy.Buddy) return;
         if (present)
         {
-            if (wolTetherAt == default) wolTetherAt = at ?? _now;
+            if (wolTetherAt == default) wolTetherAt = at ?? currentTime;
             wolBaits.Add(new(enemy, player, 20260, wolTetherAt, ++wolKey));
         }
         else
@@ -48,7 +48,7 @@ internal sealed partial class DungeonEncounter
                 if (raw != pending) continue;
                 wolTetherPending.Remove(actor.Id);
             }
-            if (raw != wolTethers.GetValueOrDefault(actor.Id)) WolTether(actor.Id, raw, 17, raw != 0, _now, snapshot: true);
+            if (raw != wolTethers.GetValueOrDefault(actor.Id)) WolTether(actor.Id, raw, 17, raw != 0, currentTime, snapshot: true);
         }
     }
 }

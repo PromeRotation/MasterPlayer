@@ -120,7 +120,7 @@ internal sealed partial class DungeonEncounter
         heroesFlurryAoes.Clear();
         foreach (var line in heroesFlurries)
         {
-            var start = line.Activation > _now ? line.Activation : _now;
+            var start = line.Activation > currentTime ? line.Activation : currentTime;
             for (var i = 1; i < Math.Min(line.Remaining, 3); ++i)
                 heroesFlurryAoes.Add(new($"heroes-pretenders/flurry/{line.Id}/{i}", "Foreseen Flurry", new CircleTemplate(4),
                     QuantizedDungeonPosition(line.Next + line.Advance * i), Activation: start.AddSeconds(i * 1.1d)));

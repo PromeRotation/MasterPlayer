@@ -97,6 +97,7 @@ internal sealed partial class BozjaEncounter
 
     private void DahuEffect(BozjaActor caster, uint action)
     {
+        if (IsByregot) return;
         if (ActiveRules.Any(r => r.Kind == BozjaRuleKind.Charge && r.Component == "HotCharge" && r.Actions.Contains(action)))
             ++NumDahuCharges;
         if (Definition.Rules.FirstOrDefault(r => r.Kind == BozjaRuleKind.DahuBait && r.Actions.Contains(action)) is not { } rule) return;
@@ -106,7 +107,7 @@ internal sealed partial class BozjaEncounter
 
     private void UpdateDahu()
     {
-        DahuBaits.RemoveAll(b => b.Source.Destroyed || b.Source.Actor.Dead || b.Target.Actor.Dead);
+        if (!IsByregot) DahuBaits.RemoveAll(b => b.Source.Destroyed || b.Source.Actor.Dead || b.Target.Actor.Dead);
         if (dahuRotationVersion == NumDahuRotations && dahuRotationCount == dahuSequences.Count) return;
         dahuRotationVersion = NumDahuRotations;
         dahuRotationCount = dahuSequences.Count;
@@ -212,6 +213,6 @@ internal sealed partial class BozjaEncounter
             var slot = Party.Where(p => p.Slot is >= 0 and < 64).OrderBy(p => p.Slot).FirstOrDefault(p => p.EntityId == bait.Target.Actor.Id)?.Slot;
             if (slot is { } i) mask |= 1UL << i;
         }
-        if (mask != 0) yield return new(mask, DahuBaits[0].Activation, "Tankbuster");
+        if (mask != 0) yield return new(mask, DahuBaits[0].Activation, IsByregot ? "Raidwide" : "Tankbuster");
     }
 }

@@ -14,9 +14,14 @@ internal sealed partial class BozjaEncounter
 
     internal void BeginCll3Frame()
     {
+        SuperiorInputError = null;
         BeginArtFrame();
         BeginOzmaFrame();
-        if (!IsCll3) return;
+        BeginDtEx1Frame();
+        if (IsFalseIdol) falseMotion.BeginFrame(Actors.Values);
+        if (IsMerchantPari) pariMotion.BeginFrame(Actors.Values);
+        if (IsFamiliarTactics) CrescentBlades.BeginFrame(Actors.Values);
+        if (!IsCll3 && !IsCE115 && !IsBa4ProtoOzma) return;
         cll3PreviousPositions.Clear();
         foreach (var actor in Actors.Values) cll3PreviousPositions.Add(actor, actor.Actor.Position);
     }

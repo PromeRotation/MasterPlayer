@@ -86,7 +86,7 @@ internal sealed partial class DungeonEncounter
         foreach (var (actor, _, key) in rhalgrTermini)
             yield return new($"rhalgr/terminus/{actor.Id}/{key}",
                 "Terminus Est", RayRectangleTemplate.Symmetric(4, 41), actor.Position, actor.Rotation,
-                Activation: rhalgrTerminusActivation ?? _now.AddSeconds(10));
+                Activation: rhalgrTerminusActivation ?? currentTime.AddSeconds(10));
         var marker = new LocalPolygonTemplate([new(0, -.7f), new(.433f, .35f), new(-.433f, .35f)]);
         foreach (var actor in _actors.Values.Where(a => a.Oid == 0x1BCA && !a.Dead))
         {

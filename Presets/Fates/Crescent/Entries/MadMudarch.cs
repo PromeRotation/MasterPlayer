@@ -5,7 +5,7 @@ using MasterPlayer.Scripting;
 namespace MasterPlayer.Scripts.Fates;
 
 [MechanicScript("FATE：土壤守护者——癫泥怪", [1252],
-    "masterplayer.fate.madmudarch", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。")]
+    "masterplayer.fate.madmudarch", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。", DefaultEnabled = true)]
 public sealed class MadMudarch : CrescentFateScript
 {
     public MadMudarch() : base(0x46BD) { }

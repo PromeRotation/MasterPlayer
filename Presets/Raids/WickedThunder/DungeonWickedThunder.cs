@@ -15,7 +15,7 @@ internal sealed partial class DungeonEncounter
     private void WickedThunderSynchronize(IEnumerable<DungeonActor> actors, DateTime now, Func<string, bool>? enabled, ulong playerId)
     {
         var values = actors.ToArray();
-        _now = now;
+        currentTime = now;
         PlayerId = playerId;
         _actors.Clear();
         foreach (var actor in values) _actors[actor.Id] = actor;

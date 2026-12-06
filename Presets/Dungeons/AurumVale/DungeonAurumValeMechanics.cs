@@ -9,7 +9,7 @@ internal sealed partial class DungeonEncounter
 
     private ushort StatusParam(DungeonActor actor, uint status)
     {
-        if (statusChanges.TryGetValue((actor.Id, status), out var change) && _now < change.ChangedAt.AddSeconds(.5))
+        if (statusChanges.TryGetValue((actor.Id, status), out var change) && currentTime < change.ChangedAt.AddSeconds(.5))
             return change.Present ? change.Param : (ushort)0;
         return actor.StatusParams?.GetValueOrDefault(status) ?? 0;
     }

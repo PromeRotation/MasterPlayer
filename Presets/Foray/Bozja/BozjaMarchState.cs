@@ -7,7 +7,7 @@ internal sealed class BozjaMarchState
     internal readonly List<(float Direction, float Duration, DateTime Activation)> Pending = [];
     internal DateTime ForcedEnd;
 
-    internal void Apply(int kind, bool gain, DateTime expires)
+    internal void Apply(int kind, bool gain, DateTime expires, float duration = 3f)
     {
         if (kind == 4)
         {
@@ -17,7 +17,7 @@ internal sealed class BozjaMarchState
         var direction = kind * (90f * (MathF.PI / 180f));
         if (gain)
         {
-            Pending.Add((direction, 3f, expires));
+            Pending.Add((direction, duration, expires));
             Pending.Sort(static (a, b) => a.Activation.CompareTo(b.Activation));
         }
         else
@@ -28,7 +28,7 @@ internal sealed class BozjaMarchState
     }
 
     internal IEnumerable<(Vector3 From, Vector3 To, float Direction)> Movements(Vector3 position, float rotation,
-        DateTime now, Func<Vector3, Vector3, float>? wallDistance = null)
+        DateTime now, Func<Vector3, Vector3, float>? wallDistance = null, DateTime? activationLimit = null)
     {
         var from = position;
         var direction = rotation;
@@ -40,6 +40,7 @@ internal sealed class BozjaMarchState
         }
         foreach (var move in Pending)
         {
+            if (activationLimit.HasValue && move.Activation > activationLimit.Value) break;
             direction += move.Direction;
             var to = Destination(6.6f * move.Duration);
             yield return (from, to, direction);

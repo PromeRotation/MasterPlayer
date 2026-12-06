@@ -21,6 +21,7 @@ public abstract class CastrumAbaniaScript : MasterPlayerScript
     private readonly CastrumCannonControl cannonControl = new();
 
     public bool EncounterActive => encounter.Active;
+    public override bool SuppressesTerritoryModules => EncounterActive;
 
     public override IEnumerable<string> GetMechanisms()
         => ["Magna Roader", "Subject Number XXIV", "Inferno", "连线与点名"];

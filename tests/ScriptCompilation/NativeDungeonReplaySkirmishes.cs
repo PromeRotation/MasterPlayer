@@ -28,7 +28,7 @@ internal static partial class NativeDungeonReplayRegression
         object Model(uint fate) => Items(Read(Script(), "region")!, "Encounters")
             .Single(e => (uint)Read(Read(e, "Definition")!, "FateId")! == fate);
         object Snapshot() => runtime.Manager.BuildSnapshot(runtime.CurrentTime);
-        object Spell(uint action)
+        object Spell(uint action) 
         {
             var node = JsonSerializer.SerializeToNode(Cast(action, 5, center, .4f, 101, 0))!;
             node["TotalTime"] = 5; node["IsSpell"] = true; return node;

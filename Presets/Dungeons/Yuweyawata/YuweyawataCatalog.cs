@@ -8,7 +8,9 @@ internal static class YuweyawataCatalog
     internal const uint TERRITORY = 1242;
     internal static bool IsTrash(uint oid) => oid is 0x4612 or 0x46A4 or 0x4652 or 0x4616 or 0x4619 or 0x461B;
     internal static bool BoundedPull(uint oid) => oid is 0x46A4 or 0x4616 or 0x461B;
-    internal static bool Owns(uint oid) => Create().Any(d => d.BossOid == oid || d.PrimaryAliases?.Contains(oid) == true);
+    private static readonly HashSet<uint> OwnedOids = Create()
+        .SelectMany(d => (d.PrimaryAliases ?? []).Append(d.BossOid)).ToHashSet();
+    internal static bool Owns(uint oid) => OwnedOids.Contains(oid);
     internal static DungeonDefinition[] Create() =>
     [
         new(0x4612, "Forest Bat", p => YuweyawataArenas.Bat(p.Y),

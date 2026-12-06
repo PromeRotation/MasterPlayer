@@ -22,7 +22,7 @@ internal sealed partial class DungeonEncounter
     internal bool WantsPortaKnockbackImmunity => IsPorta && _casts.Values.Any(c => c.Rule.Action == 29015);
     internal bool WantsPortaSprint => IsPorta && Active?.BossOid == 0x3900 && PortaOrbs().Any();
     internal string? PortaCountdown => IsPorta && _casts.Values.FirstOrDefault(c => c.Rule.Action == 29024) is { } cast
-        ? $"究极狂暴：{Math.Max(0, (cast.FinishAt - _now).TotalSeconds):F1} 秒" : null;
+        ? $"究极狂暴：{Math.Max(0, (cast.FinishAt - currentTime).TotalSeconds):F1} 秒" : null;
 
     private IEnumerable<DungeonActor> PortaOrbs() => _actors.Values.Where(a => a.Oid == 0x3902 && !a.Dead
         && MathF.Abs(a.Rotation) > MathF.PI / 180);

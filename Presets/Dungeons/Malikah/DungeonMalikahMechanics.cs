@@ -97,7 +97,7 @@ internal sealed partial class DungeonEncounter
             for (var i = Math.Min(2, malikahSwiftRemaining) - 1; i >= 0; --i)
                 yield return new($"malikah/swift/{i}", i == 0 ? "旋转喷吐当前段" : "旋转喷吐下一段",
                     new FanTemplate(50, MathF.PI / 3), malikahSwiftOrigin, malikahSwiftRotation + malikahSwiftIncrement!.Value * i,
-                    Activation: i == 0 ? malikahSwiftActivation : (malikahSwiftActivation > _now ? malikahSwiftActivation : _now).AddSeconds(1.1));
+                    Activation: i == 0 ? malikahSwiftActivation : (malikahSwiftActivation > currentTime ? malikahSwiftActivation : currentTime).AddSeconds(1.1));
         if (malikahStreaks.Values.OrderBy(c => c.FinishAt).ThenBy(c => c.Source).FirstOrDefault() is { } streak)
             yield return new("malikah/streak", streak.Rule.Name, streak.Rule.Shape!, streak.Location, streak.Rotation, Activation: streak.FinishAt);
         foreach (var cast in _casts.Values.Where(c => c.Rule.Action == 15590))

@@ -35,7 +35,7 @@ internal sealed partial class DungeonEncounter
             if (_actors.TryGetValue(id, out var missile))
             {
                 yield return new($"paglthan/missile/{id}/future", "导弹前方轨迹", new DungeonCapsuleTemplate(1, 10), missile.Position,
-                    missile.Rotation, Activation: _now.AddSeconds(1.1));
+                    missile.Rotation, Activation: currentTime.AddSeconds(1.1));
                 yield return new($"paglthan/missile/{id}/now", "导弹当前危险", new CircleTemplate(1), missile.Position, Display: false);
             }
         if (IsPaglthanFortress && paglthanPlatform && !paglthanCore)

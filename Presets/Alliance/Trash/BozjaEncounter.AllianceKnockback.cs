@@ -18,7 +18,9 @@ internal sealed partial class BozjaEncounter
             var delta = rule.KnockbackPull ? cast.Origin - from : from - cast.Origin;
             var length = MathF.Sqrt(delta.X * delta.X + delta.Z * delta.Z);
             Vector3 direction;
-            if (rule.KnockbackSide != 0)
+            if (IsArdbert && rule.Component == "EtesianAxe")
+                direction = new(MathF.Sin(cast.Rotation), 0, MathF.Cos(cast.Rotation));
+            else if (rule.KnockbackSide != 0)
             {
                 var sin = (float)Math.Sin(cast.Rotation);
                 var cos = (float)Math.Cos(cast.Rotation);
@@ -46,12 +48,16 @@ internal sealed partial class BozjaEncounter
                     hit = determinant < 0 ? float.MaxValue : -halfB + MathF.Sqrt(determinant);
                     if (hit < 0) hit = float.MaxValue;
                 }
-                distance = Math.Min(distance, hit - Math.Clamp(viewer.Actor.HitboxRadius - .499f,
-                    .5f - .499f, viewer.Actor.HitboxRadius - .499f));
+                if (IsEnenra && rule.Component == "ClearingSmoke")
+                    distance = Math.Min(distance, hit + (.5f - .499f));
+                else
+                    distance = Math.Min(distance, hit - Math.Clamp(viewer.Actor.HitboxRadius - .499f,
+                        .5f - .499f, viewer.Actor.HitboxRadius - .499f));
             }
             var to = from + distance * direction;
             yield return (cast, from, to);
             from = to;
+            if (IsAzeyma) yield break; // WildfireWard MaxCasts=1 after a successful movement.
         }
     }
 

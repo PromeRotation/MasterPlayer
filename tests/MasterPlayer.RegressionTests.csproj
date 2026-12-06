@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Presets\Quantum\*.cs" Link="Quantum\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\EurekaOrthos\*.cs" Link="EurekaOrthos\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\EurekaOrthos\Floor\*.cs" Exclude="..\Presets\EurekaOrthos\Floor\EurekaFloorScript.cs" Link="EurekaOrthos\Floor\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\DeepDungeon\DeepDungeonFloorEncounter.cs" Link="DeepDungeon\DeepDungeonFloorEncounter.cs" />
@@ -21,8 +22,26 @@
     <Compile Include="..\Presets\Fates\*.cs" Link="Fates\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\Fates\Crescent\*.cs" Exclude="..\Presets\Fates\Crescent\CrescentFateScript.cs" Link="Fates\Crescent\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\Foray\Hydatos\*.cs" Exclude="..\Presets\Foray\Hydatos\HydatosScript.cs" Link="Foray\Hydatos\%(Filename)%(Extension)" />
-    <Compile Include="..\Presets\Foray\Bozja\*.cs" Exclude="..\Presets\Foray\Bozja\BozjaScript.cs" Link="Foray\Bozja\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Foray\Bozja\*.cs" Exclude="..\Presets\Foray\Bozja\BozjaScript*.cs" Link="Foray\Bozja\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Foray\DelubrumSavage\*.cs" Link="Foray\DelubrumSavage\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Foray\ForkedTowerBlood\*.cs" Link="Foray\ForkedTowerBlood\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Foray\Baldesion\*.cs" Link="Foray\Baldesion\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Foray\Crescent\*.cs" Link="Foray\Crescent\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Criterion\Trash\*.cs" Link="Criterion\Trash\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Criterion\C01ASS\*.cs" Link="Criterion\C01ASS\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Criterion\C02AMR\*.cs" Link="Criterion\C02AMR\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Criterion\C03AAI\*.cs" Link="Criterion\C03AAI\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Criterion\C01AMT\*.cs" Link="Criterion\C01AMT\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Variant\Sildihn\*.cs" Link="Variant\Sildihn\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Variant\Rokkon\*.cs" Link="Variant\Rokkon\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Variant\MerchantsTale\*.cs" Link="Variant\MerchantsTale\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\GoldSaucer\*.cs" Link="GoldSaucer\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\Alliance\Trash\*.cs" Link="Alliance\Trash\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Alliance\Windurst\*.cs" Link="Alliance\Windurst\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Alliance\SanDoria\*.cs" Link="Alliance\SanDoria\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Alliance\Jeuno\*.cs" Link="Alliance\Jeuno\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Alliance\Thaleia\*.cs" Link="Alliance\Thaleia\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Alliance\RedGirl\*.cs" Link="Alliance\RedGirl\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\HallOfTheNovice\*.cs" Link="HallOfTheNovice\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\TreasureHunt\*.cs" Link="TreasureHunt\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\Hunts\*.cs" Exclude="..\Presets\Hunts\SimpleHuntScript.cs" Link="Hunts\%(Filename)%(Extension)" />
@@ -111,6 +130,11 @@
     <Compile Include="..\Presets\Trials\Thornmarch\*.cs" Link="Trials\Thornmarch\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\Trials\Whorleater\*.cs" Link="Trials\Whorleater\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\Trials\Susano\*.cs" Link="Trials\Susano\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Trials\LakshmiExtreme\*.cs" Link="Trials\LakshmiExtreme\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Trials\StormbloodExtreme\*.cs" Link="Trials\StormbloodExtreme\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Trials\EndwalkerExtreme\*.cs" Link="Trials\EndwalkerExtreme\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Trials\EndwalkerUnreal\*.cs" Link="Trials\EndwalkerUnreal\%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Trials\DawntrailExtreme\*.cs" Link="Trials\DawntrailExtreme\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\Trials\Lakshmi\*.cs" Link="Trials\Lakshmi\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\Trials\Shinryu\*.cs" Link="Trials\Shinryu\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\Trials\Tsukuyomi\*.cs" Link="Trials\Tsukuyomi\%(Filename)%(Extension)" />

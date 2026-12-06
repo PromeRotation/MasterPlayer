@@ -55,7 +55,7 @@ internal sealed partial class DungeonEncounter
             yojimboActors[actor.Id] = actor;
             if (!yojimboSeen.Add(actor.Id)) continue;
             yojimboDestroyed.Remove(actor.Id);
-            var born = yojimboBirths.GetValueOrDefault(actor.Id, _now);
+            var born = yojimboBirths.GetValueOrDefault(actor.Id, currentTime);
             if (actor.Oid is 0x25FE or 0x2603)
                 yojimboBirthAoes.Add((actor.Id, actor.Oid == 0x25FE ? QuantizedDungeonPosition(actor.Position) : actor.Position,
                     born.AddSeconds(actor.Oid == 0x25FE ? 4.85d : (double)6.7f), actor.Oid, ++yojimboKey));
@@ -98,16 +98,16 @@ internal sealed partial class DungeonEncounter
     private void YojimboTick()
     {
         if (!IsYojimbo || Active == null) return;
-        if (yojimboTinyAt != default && yojimboTinyAt < _now) { yojimboTiny.Clear(); yojimboTinyAt = default; }
+        if (yojimboTinyAt != default && yojimboTinyAt < currentTime) { yojimboTiny.Clear(); yojimboTinyAt = default; }
         for (var i = 0; i < yojimboDragons.Count; ++i)
         {
             var line = yojimboDragons[i];
-            if (line.Left > 0 && _now >= line.At)
-                yojimboDragons[i] = line with { Next = line.Next + line.Step, At = _now.AddSeconds(.6), Left = line.Left - 1 };
+            if (line.Left > 0 && currentTime >= line.At)
+                yojimboDragons[i] = line with { Next = line.Next + line.Step, At = currentTime.AddSeconds(.6), Left = line.Left - 1 };
         }
-        if (yojimboStormCaster != 0 && _now >= yojimboStormAt)
+        if (yojimboStormCaster != 0 && currentTime >= yojimboStormAt)
             yojimboStorms.RemoveAll(a => a.Center);
-        if (yojimboStormCaster != 0 && yojimboSides && _now >= yojimboSeaAt)
+        if (yojimboStormCaster != 0 && yojimboSides && currentTime >= yojimboSeaAt)
         {
             yojimboStorms.RemoveAll(a => !a.Center);
             yojimboSides = false;
@@ -125,8 +125,8 @@ internal sealed partial class DungeonEncounter
                 Rule = cast.Rule with { Shape = RayRectangleTemplate.Symmetric(8, length) } };
         }
         if (!yojimboStarted.Add((cast.Source, cast.StartedAt))) return;
-        if (cast.Rule.Action == 14388) yojimboDonuts.Add((cast, _now.AddSeconds((double)4.164f)));
-        if (cast.Rule.Action == 14386 && _now >= yojimboYukikazeEnd)
+        if (cast.Rule.Action == 14388) yojimboDonuts.Add((cast, currentTime.AddSeconds((double)4.164f)));
+        if (cast.Rule.Action == 14386 && currentTime >= yojimboYukikazeEnd)
             yojimboYukikazeEnd = cast.FinishAt.AddSeconds(3.5);
         YojimboStormCast(cast);
     }

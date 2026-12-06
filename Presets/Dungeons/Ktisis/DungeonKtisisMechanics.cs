@@ -1,6 +1,7 @@
 using System.Numerics;
 using MasterPlayer.Spatial.Geometry;
 using MasterPlayer.Spatial.SafeZone;
+using MasterPlayer.Mechanics.Shared;
 
 namespace MasterPlayer.Mechanics.Dungeons;
 
@@ -23,10 +24,10 @@ internal sealed partial class DungeonEncounter
 
     public DungeonActor? KtisisInterruptTarget(uint job)
     {
-        if (territory != KtisisCatalog.TERRITORY || Active?.BossOid != 0x348A || KtisisCatalog.InterruptAction(job) is not (7538 or 7551)
+        if (territory != KtisisCatalog.TERRITORY || Active?.BossOid != 0x348A || JobUtilityActions.InterruptAction(job) is not (7538 or 7551)
             || !_casts.Values.Any(c => c.Rule.Action == 25907) || !_actors.TryGetValue(PrimaryId, out var boss)
             || boss.Dead || !boss.Targetable || !_actors.TryGetValue(PlayerId, out var player)) return null;
-        var range = KtisisCatalog.InterruptAction(job) == 7538 ? 3 : 25;
+        var range = JobUtilityActions.InterruptAction(job) == 7538 ? 3 : 25;
         var delta = player.Position - boss.Position; delta.Y = 0;
         return delta.Length() <= range + player.HitboxRadius + boss.HitboxRadius ? boss : null;
     }

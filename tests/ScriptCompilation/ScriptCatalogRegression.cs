@@ -13,7 +13,7 @@ using PromeRotation.GreenMoveSystem;
 
 internal static class ScriptCatalogRegression
 {
-    internal const int BUILT_IN_COUNT = 328;
+    internal const int BUILT_IN_COUNT = 585;
     public static void Run(string pluginPath, IReadOnlyList<MetadataReference> references, bool scriptsOnly = false, bool dungeonsOnly = false)
     {
         var config = Directory.CreateTempSubdirectory("MasterPlayer-ScriptCatalog-");
@@ -64,10 +64,15 @@ internal static class ScriptCatalogRegression
             }
             foreach (var (id, territory) in new[] { ("sastasha", 1036u), ("tamtara", 1037u), ("copperbell", 1038u) })
                 Check(((uint[])Find("masterplayer.dungeon." + id).Metadata.Territorys).SequenceEqual([territory]), "Dungeon territory identity must match the remade duty.");
-            foreach (var (suffix, territory) in new[] { ("vanguard", 1248u), ("aquarius", 1248u), ("groundskeeper", 1248u),
+            Check(((uint[])Find("masterplayer.quest.afatherfirst").Metadata.Territorys).SequenceEqual([1210u])
+                && (bool)manager.IsScriptEnabled("masterplayer.quest.afatherfirst"), "Father exact quest territory and default enabled.");
+            foreach (var (suffix, territory) in new[] { ("thefeatofbrotherhood", 1212u), ("gwyddrud", 1213u), ("tturuhhetso", 1244u), ("vengeanceoftheviper", 1236u) })
+                Check(((uint[])Find("masterplayer.quest." + suffix).Metadata.Territorys).SequenceEqual([territory])
+                    && (bool)manager.IsScriptEnabled("masterplayer.quest." + suffix) == (suffix != "tturuhhetso"), "DT quest batch territory/default; pending Orb keeps bridge " + suffix);
+            foreach (var (suffix, territory) in new[] { ("nophica", 1118u), ("thaliak", 1178u), ("halone", 1118u), ("menphina", 1118u), ("naldthal", 1054u), ("azeyma", 1054u), ("byregot", 1054u), ("falseidol", 966u), ("vanguard", 1248u), ("aquarius", 1248u), ("groundskeeper", 1248u),
                 ("despot", 1248u), ("serpent", 1178u), ("angelosfirst", 1178u), ("angelossecond", 1178u),
                 ("detector", 1304u), ("jack", 1304u), ("kraken", 1304u), ("lions", 1054u), ("rhalgr", 1054u), ("heavyartillery", 917u), ("lightartillery", 917u),
-                ("cuchulainn", 508u), ("forgall", 556u), ("headstone", 556u), ("ferdiadhollow", 627u), ("protoultima", 627u), ("diabolos", 627u), ("paradigmtrash", 966u), ("cetus", 508u), ("echidna", 508u), ("calofisteri", 556u), ("ozma", 556u), ("irminsulsawtooth", 508u), ("arachneeve", 556u), ("deathgazehollow", 627u) })
+                ("knaveofhearts", 966u), ("xunzimengzi", 966u), ("mustadio", 826u), ("agrias", 826u), ("thundergod", 826u), ("ultimap1", 826u), ("ultimap2", 826u), ("cuchulainn", 508u), ("forgall", 556u), ("headstone", 556u), ("ferdiadhollow", 627u), ("protoultima", 627u), ("diabolos", 627u), ("paradigmtrash", 966u), ("cetus", 508u), ("echidna", 508u), ("calofisteri", 556u), ("ozma", 556u), ("irminsulsawtooth", 508u), ("arachneeve", 556u), ("deathgazehollow", 627u), ("scathach", 627u), ("diaboloshollow", 627u), ("engels", 882u), ("famfrit", 776u), ("belias", 776u), ("yiazmat", 776u), ("construct7", 776u), ("mateus", 734u), ("compound2p", 917u), ("aegisunit", 917u), ("superiorflightunits", 917u), ("heavyartillery905p", 917u), ("llymlaen", 1178u), ("oschon", 1178u), ("eulogia", 1178u), ("redgirl", 966u) })
             {
                 var id = "masterplayer.alliance." + suffix;
                 Check(((uint[])Find(id).Metadata.Territorys).SequenceEqual([territory]) && (bool)manager.IsScriptEnabled(id),
@@ -94,7 +99,7 @@ internal static class ScriptCatalogRegression
                 ("arottenaffair", 1346u), ("adelicatebalance", 1252u), ("kingofthecrescent", 1252u),
                 ("madmudarch", 1252u), ("allureoftheoccult", 1346u), ("anunendingduty", 1252u),
                 ("galeforceencounter", 1346u), ("relicicewolf", 1346u), ("thunderregnum", 1346u),
-                ("apryingeye", 1252u), ("servingdarkness", 1252u) })
+                ("apryingeye", 1252u), ("servingdarkness", 1252u), ("fatalallure", 1252u), ("inconstantgardener", 1346u) })
             {
                 var id = $"masterplayer.fate.{name}";
                 Check(((uint[])Find(id).Metadata.Territorys).SequenceEqual([territory])
@@ -104,6 +109,136 @@ internal static class ScriptCatalogRegression
                 Check(!(bool)manager.IsScriptEnabled(id), $"Crescent explicit disable survives refresh: {id}.");
                 manager.SetScriptEnabled(id, true);
             }
+            foreach (var (key, territory) in new[] { ("ce101blackregiment", 1252u), ("ce102fromtimesbygone", 1252u), ("ce103withextremeprejudice", 1252u), ("ce106trialbyclaw", 1252u), ("ce108calamitybound", 1252u), ("ce104noisecomplaint", 1252u), ("ce105crawlingdeath", 1252u), ("ce107unbridled", 1252u), ("ce109companyofstone", 1252u), ("ce110flameofdusk", 1252u), ("ce111sharkattack", 1252u), ("ce112eternalwatch", 1252u), ("ce113scourgeofmind", 1252u), ("ce114onthehunt", 1252u), ("ce201familiartactics", 1346u), ("ce204alabasterguardian", 1346u), ("ce209whatgoesaround", 1346u), ("ce205gluttonouscursefiend", 1346u), ("ce206rebelliousfamiliar", 1346u), ("ce207islandkidnapper", 1346u), ("ce208awakenedhydra", 1346u), ("ce210acceptnoimitators", 1346u), ("ce215manymouthstofeed", 1346u), ("ce211doubledtrouble", 1346u), ("ce212cursedresurgence", 1346u), ("ce213webofterror", 1346u), ("ce214forbiddenfolios", 1346u), ("ce203appallingbehavior", 1346u), ("ce202tinyterror", 1346u), ("ce115cursedconcern", 1252u) })
+            {
+                var id = "masterplayer.ce." + key;
+                Check(((uint[])Find(id).Metadata.Territorys).SequenceEqual([territory])
+                    && (bool)manager.IsScriptEnabled(id), "Crescent CE exact territory/default " + key);
+                manager.SetScriptEnabled(id, false); Refresh();
+                Check(!(bool)manager.IsScriptEnabled(id), "Crescent CE explicit disable survives refresh " + key);
+                manager.SetScriptEnabled(id, true);
+            }
+            const string sanguineId = "masterplayer.foray.forked.blood.sanguinerecluse";
+            Check(((uint[])Find(sanguineId).Metadata.Territorys).SequenceEqual([1252u])
+                && (bool)manager.IsScriptEnabled(sanguineId), "FTB0SanguineRecluse exact territory/default");
+            manager.SetScriptEnabled(sanguineId, false); Refresh();
+            Check(!(bool)manager.IsScriptEnabled(sanguineId), "FTB0SanguineRecluse explicit disable survives refresh");
+            manager.SetScriptEnabled(sanguineId, true);
+            foreach (var fbId in new[] { "masterplayer.foray.forked.blood.demontablet", "masterplayer.foray.forked.blood.deadstars", "masterplayer.foray.forked.blood.marbledragon", "masterplayer.foray.forked.blood.magitaur" })
+            {
+                Check(((uint[])Find(fbId).Metadata.Territorys).SequenceEqual([1252u])
+                    && (bool)manager.IsScriptEnabled(fbId), "ForkedBlood exact territory/default " + fbId);
+                manager.SetScriptEnabled(fbId, false); Refresh();
+                Check(!(bool)manager.IsScriptEnabled(fbId), "ForkedBlood explicit disable survives refresh " + fbId);
+                manager.SetScriptEnabled(fbId, true);
+            }
+            const string ba4Id = "masterplayer.foray.baldesion.protoozma";
+            Check(((uint[])Find(ba4Id).Metadata.Territorys).SequenceEqual([827u])
+                && (bool)manager.IsScriptEnabled(ba4Id), "BA4ProtoOzma exact territory/default");
+            manager.SetScriptEnabled(ba4Id, false); Refresh();
+            Check(!(bool)manager.IsScriptEnabled(ba4Id), "BA4ProtoOzma explicit disable survives refresh");
+            manager.SetScriptEnabled(ba4Id, true);
+            foreach (var (savId, savTerritory) in new[]
+            {
+                ("masterplayer.raid.blackcatsavage", 1226u),
+                ("masterplayer.raid.honeysavage", 1228u),
+                ("masterplayer.raid.bombersavage", 1230u),
+                ("masterplayer.raid.wickedthundersavage", 1232u),
+                ("masterplayer.raid.dancingsavage", 1257u),
+                ("masterplayer.raid.sugarriotsavage", 1259u),
+                ("masterplayer.raid.brutesavage", 1261u),
+                ("masterplayer.raid.howlingsavage", 1263u),
+                ("masterplayer.raid.vampfatalesavage", 1321u),
+                ("masterplayer.raid.xtremessavage", 1323u),
+                ("masterplayer.raid.tyrantsavage", 1325u),
+                ("masterplayer.raid.lindwurmsavage", 1327u),
+            })
+            {
+                Check(((uint[])Find(savId).Metadata.Territorys).SequenceEqual([savTerritory])
+                    && (bool)manager.IsScriptEnabled(savId), "DawntrailSavageP1 exact territory/default " + savId);
+                manager.SetScriptEnabled(savId, false); Refresh();
+                Check(!(bool)manager.IsScriptEnabled(savId), "DawntrailSavageP1 explicit disable survives refresh " + savId);
+                manager.SetScriptEnabled(savId, true);
+            }
+            foreach (var (savId, savTerritory) in new[]
+            {
+                ("masterplayer.raid.p1s", 1003u),
+                ("masterplayer.raid.p2s", 1005u),
+                ("masterplayer.raid.p3s", 1007u),
+                ("masterplayer.raid.p4s", 1009u),
+                ("masterplayer.raid.p5s", 1082u),
+            })
+            {
+                Check(((uint[])Find(savId).Metadata.Territorys).SequenceEqual([savTerritory])
+                    && (bool)manager.IsScriptEnabled(savId), "EndwalkerSavageP1 exact territory/default " + savId);
+                manager.SetScriptEnabled(savId, false); Refresh();
+                Check(!(bool)manager.IsScriptEnabled(savId), "EndwalkerSavageP1 explicit disable survives refresh " + savId);
+                manager.SetScriptEnabled(savId, true);
+            }
+            foreach (var unId in new[]
+            {
+                "masterplayer.trial.un1-ultima",
+                "masterplayer.trial.un2-sephirot",
+                "masterplayer.trial.un3-sophia",
+                "masterplayer.trial.un4-zurvan",
+            })
+            {
+                Check(((uint[])Find(unId).Metadata.Territorys).Length == 0
+                    && !(bool)manager.IsScriptEnabled(unId), "Removed EndwalkerUnreal empty territory and default disabled: " + unId);
+                manager.SetScriptEnabled(unId, true); Refresh();
+                Check((bool)manager.IsScriptEnabled(unId), "Removed EndwalkerUnreal explicit enable survives refresh: " + unId);
+                manager.SetScriptEnabled(unId, false); Refresh();
+                Check(!(bool)manager.IsScriptEnabled(unId), "Removed EndwalkerUnreal restore disabled survives refresh: " + unId);
+            }
+            var ex6Id = "masterplayer.trial.ex6-guardian-arkveld";
+            Check(((uint[])Find(ex6Id).Metadata.Territorys).SequenceEqual([1306u])
+                && (bool)manager.IsScriptEnabled(ex6Id), "Ex6GuardianArkveld territory and default enable.");
+            manager.SetScriptEnabled(ex6Id, false); Refresh();
+            Check(!(bool)manager.IsScriptEnabled(ex6Id), "Ex6GuardianArkveld explicit disable survives refresh.");
+            manager.SetScriptEnabled(ex6Id, true);
+            Check(Scripts().All(d => d.Metadata.Id != "masterplayer.trial.arkveld-ex"), "Archived ArkveldExtreme must not be discovered as a built-in script.");
+            var ftmn4Id = "masterplayer.crescent.ftmn4index";
+            Check(((uint[])Find(ftmn4Id).Metadata.Territorys).SequenceEqual([1346u])
+                && (bool)manager.IsScriptEnabled(ftmn4Id), "FTMN4Index territory and default enable.");
+            manager.SetScriptEnabled(ftmn4Id, false); Refresh();
+            Check(!(bool)manager.IsScriptEnabled(ftmn4Id), "FTMN4Index explicit disable survives refresh.");
+            manager.SetScriptEnabled(ftmn4Id, true);
+            foreach (var (ewId, ewTerritory) in new[]
+            {
+                ("masterplayer.quest.endwalker", 1013u),
+                ("masterplayer.quest.worthyofhisback", 1014u),
+            })
+            {
+                Check(((uint[])Find(ewId).Metadata.Territorys).SequenceEqual([ewTerritory])
+                    && (bool)manager.IsScriptEnabled(ewId), "Endwalker MSQ solo territory and default enable: " + ewId);
+                manager.SetScriptEnabled(ewId, false); Refresh();
+                Check(!(bool)manager.IsScriptEnabled(ewId), "Endwalker MSQ solo explicit disable survives refresh: " + ewId);
+                manager.SetScriptEnabled(ewId, true);
+            }
+            const string ch01Id = "masterplayer.raid.ch01-cloud-of-darkness";
+            Check(((uint[])Find(ch01Id).Metadata.Territorys).SequenceEqual([1241u])
+                && (bool)manager.IsScriptEnabled(ch01Id), "Chaotic Ch01CloudOfDarkness territory and default enable.");
+            manager.SetScriptEnabled(ch01Id, false); Refresh();
+            Check(!(bool)manager.IsScriptEnabled(ch01Id), "Chaotic Ch01CloudOfDarkness explicit disable survives refresh.");
+            manager.SetScriptEnabled(ch01Id, true);
+            const string uwuId = "masterplayer.raid.uwu";
+            Check(((uint[])Find(uwuId).Metadata.Territorys).SequenceEqual([777u])
+                && (bool)manager.IsScriptEnabled(uwuId), "Stormblood Ultimate UWU territory and default enable.");
+            manager.SetScriptEnabled(uwuId, false); Refresh();
+            Check(!(bool)manager.IsScriptEnabled(uwuId), "Stormblood Ultimate UWU explicit disable survives refresh.");
+            manager.SetScriptEnabled(uwuId, true);
+            const string ucobId = "masterplayer.raid.ucob";
+            Check(((uint[])Find(ucobId).Metadata.Territorys).SequenceEqual([733u])
+                && (bool)manager.IsScriptEnabled(ucobId), "Stormblood Ultimate UCOB territory and default enable.");
+            manager.SetScriptEnabled(ucobId, false); Refresh();
+            Check(!(bool)manager.IsScriptEnabled(ucobId), "Stormblood Ultimate UCOB explicit disable survives refresh.");
+            manager.SetScriptEnabled(ucobId, true);
+            const string topId = "masterplayer.raid.top";
+            Check(((uint[])Find(topId).Metadata.Territorys).SequenceEqual([1122u])
+                && (bool)manager.IsScriptEnabled(topId), "Endwalker Ultimate TOP territory and default enable.");
+            manager.SetScriptEnabled(topId, false); Refresh();
+            Check(!(bool)manager.IsScriptEnabled(topId), "Endwalker Ultimate TOP explicit disable survives refresh.");
+            manager.SetScriptEnabled(topId, true);
             var race = Find("masterplayer.goldsaucer.blunderville");
             Check(((uint[])Find("masterplayer.foray.hydatos").Metadata.Territorys).SequenceEqual([827u])
                 && (bool)manager.IsScriptEnabled("masterplayer.foray.hydatos"), "Hydatos metadata/default enable.");

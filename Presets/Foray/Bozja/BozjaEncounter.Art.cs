@@ -75,7 +75,7 @@ internal sealed partial class BozjaEncounter
                     Casts.Add(new(++serial, rule, actor, spell.Location, rotation, Activation(actor, 6.9d))
                         { ShapeOverride = new DungeonCrossTemplate(35.5f, 4) });
         }
-        if (rule.Kind == BozjaRuleKind.ArtChase && spell.ActionId == 14636)
+        if (rule.Kind == BozjaRuleKind.ArtChase && spell.ActionId == rule.Actions[0])
         {
             BozjaActor? target = null;
             var minimum = float.MaxValue;
@@ -88,20 +88,21 @@ internal sealed partial class BozjaEncounter
             ArtChaseTargets.Remove(target);
             var slot = ViewerSlot(target);
             if (slot is >= 0 and < 64) ArtChaseTargetsMask &= ~(1UL << slot);
-            ArtChasers.Add(new(++serial, actor, target, spell.Location with { Y = 0 }, Activation(actor)));
+            ArtChasers.Add(new(++serial, actor, target, spell.Location with { Y = 0 }, Activation(actor), rule.Chase!.MaxCasts));
         }
     }
 
     private void UpdateArt()
     {
-        if (!IsArt) return;
+        if (!IsArt && !IsAllianceNox && !IsEngels && !IsRokkonYozakura) return;
         ArtTimeline?.Update();
-        ArtChasers.RemoveAll(c => (c.Target.Destroyed || c.Target.Actor.Dead) && c.Remaining < 5);
+        ArtChasers.RemoveAll(c => (c.Target.Destroyed || c.Target.Actor.Dead) && c.Remaining < c.MaxCasts);
     }
 
     private void ArtIcon(BozjaActor actor, uint icon, ulong target)
     {
-        if (!IsArt || !Active || icon != 92) return;
+        var rule = ActiveRules.SingleOrDefault(r => r.Kind == BozjaRuleKind.ArtChase);
+        if (!Active || rule?.Chase is not { } parameters || icon != parameters.Icon) return;
         ArtChaseActivation = Now.AddSeconds(5.1d);
         ArtChaseTargets.Add(actor);
         var slot = Party.FirstOrDefault(p => p.EntityId == target)?.Slot ?? -1;
@@ -118,9 +119,9 @@ internal sealed partial class BozjaEncounter
 
     private void ArtEffect(BozjaActor actor, uint action, ulong mainTarget, Vector3? position)
     {
-        if (!IsArt) return;
-        if (artLegend.Count > 0 && action is 14632 or 14633 or 14634 or 14635) artLegend.RemoveAt(0);
-        if (action is not (14636 or 14637)) return;
+        if (IsArt && artLegend.Count > 0 && action is 14632 or 14633 or 14634 or 14635) artLegend.RemoveAt(0);
+        var rule = ActiveRules.SingleOrDefault(r => r.Kind == BozjaRuleKind.ArtChase);
+        if (rule?.Chase is not { } parameters || !rule.Actions.Contains(action)) return;
         var point = mainTarget == actor.Actor.Id ? DungeonEncounter.QuantizedDungeonPosition(actor.Actor.Position)
             : Actors.GetValueOrDefault(mainTarget)?.Actor.Position ?? position ?? default;
         BozjaArtChaser? selected = null;
@@ -137,8 +138,8 @@ internal sealed partial class BozjaEncounter
             else
             {
                 selected.Previous = point with { Y = 0 };
-                selected.MoveDistance = 6.5f;
-                selected.Activation = Now.AddSeconds(1.5d);
+                selected.MoveDistance = parameters.MoveDistance;
+                selected.Activation = Now.AddSeconds(parameters.Interval);
             }
         }
         if (ArtChasers.Count == 0)
@@ -191,14 +192,15 @@ internal sealed partial class BozjaEncounter
     {
         if (rule.Kind == BozjaRuleKind.ArtChase)
         {
+            var radius = ((CircleTemplate)rule.Shape!).Radius;
             foreach (var own in new[] { true, false })
                 foreach (var chaser in ArtChasers.Where(c => ReferenceEquals(c.Target, viewer) == own))
                 {
                     var point = chaser.Predicted();
                     var (sin, cos) = Math.SinCos(viewer.Actor.Rotation);
-                    if (own) point -= 10 * new Vector3((float)sin, 0, (float)cos);
+                    if (own) point -= radius * new Vector3((float)sin, 0, (float)cos);
                     yield return new($"art/chase/{chaser.Generation}", rule.Component, chaser.Activation,
-                        new CircleTemplate(own ? 16.5f : 11), point, 0);
+                        new CircleTemplate(own ? rule.Chase!.MoveDistance + radius : radius + 1), point, 0);
                 }
             yield break;
         }

@@ -33,6 +33,7 @@ internal static partial class NativeDungeonArenaExport
         var assembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(runtimePath));
         var (className, folder) = group switch
         {
+            "criterion-trash" => ("CriterionTrashArenas", ""),
             "alliance-standard" => ("AllianceStandardArenas", ""),
             "alliance-artillery" => ("AllianceArtilleryArenas", ""),
             "alliance-next" => ("AllianceNextArenas", ""),
@@ -120,6 +121,10 @@ internal static partial class NativeDungeonArenaExport
         var output = new StringBuilder($"// Generated from resolved runtime polygons using --{group}-arenas.\nusing System.Numerics;\nusing MasterPlayer.Spatial.Geometry;\n\nnamespace MasterPlayer.Mechanics.Dungeons;\n\ninternal static class {className}\n{{\n");
         (string Name, string Type)[] encounters = group switch
         {
+            "criterion-trash" => [
+                ("AMR1", "BossMod.Endwalker.VariantCriterion.C02AMR.C020Trash1.Trash1Arena"),
+                ("ASS1", "BossMod.Endwalker.VariantCriterion.C01ASS.C010Trash1.Trash1Arena"),
+                ("ASS2", "BossMod.Endwalker.VariantCriterion.C01ASS.C010Trash2.Trash2Arena")],
             "alliance-standard" => [
                 ("Forgall", "BossMod.Heavensward.Alliance.A22Forgall.A22Forgall"),
                 ("Headstone", "BossMod.Heavensward.Alliance.A23Headstone.A23Headstone"),
@@ -416,12 +421,13 @@ internal static partial class NativeDungeonArenaExport
             if (group == "endwalker-quest") encounter = assembly.GetType("BossMod.Endwalker.Quest.MSQ." + type)!;
             if (group is "treasure-canals-lucky" or "treasure-cenote-rooms") encounter = assembly.GetType(type)!;
             if (group is "ttokrrone" or "carnivale" or "hoh" or "eureka" or "quantum" or "thordan" or "delubrum" or "dalriada" or "castrum-lacus" or "baldesion") encounter = assembly.GetType(type)!;
-            if (group is "alliance-trash" or "alliance-next" or "alliance-artillery" or "alliance-standard") encounter = assembly.GetType(type, true)!;
+            if (group is "criterion-trash" or "alliance-trash" or "alliance-next" or "alliance-artillery" or "alliance-standard") encounter = assembly.GetType(type, true)!;
             object bounds;
             object? customPolygon = null;
             object? customCenter = null;
             var fieldName = name switch
             {
+                _ when group == "criterion-trash" => "arena",
                 "Stage3a" when group == "alliance-artillery" => "arena3a",
                 "Stage3b" when group == "alliance-artillery" => "Arena3b",
                 "Dahu" when group == "delubrum" => "arena",
@@ -787,7 +793,7 @@ internal static partial class NativeDungeonArenaExport
             dynamic resolvedCenter = customCenter ?? arena.Center;
             if (group == "delubrum" && name is "SeekerStarting" or "SeekerDefault" or "GuardStarting" or "GuardDefault")
                 output.Append(FormattableString.Invariant($"    internal const float {name}Radius = {(float)arena.Radius:R}f;\n"));
-            if (group is "dalriada" or "castrum-lacus" or "baldesion" or "alliance-trash" or "alliance-next" or "alliance-artillery" or "alliance-standard")
+            if (group is "criterion-trash" or "dalriada" or "castrum-lacus" or "baldesion" or "alliance-trash" or "alliance-next" or "alliance-artillery" or "alliance-standard")
                 output.Append(FormattableString.Invariant($"    internal const float {name}Radius = {(float)arena.Radius:R}f;\n"));
             if (group == "queen" && name == "XInsetHalf") resolvedPolygon = resolvedPolygon.Offset(-.5f);
             if (group == "queen" && name == "XInsetOne") resolvedPolygon = resolvedPolygon.Offset(-1f);
@@ -823,7 +829,7 @@ internal static partial class NativeDungeonArenaExport
                     argument += ", Vector3? drawCenter = null";
                     position = "drawCenter ?? " + position;
                 }
-                output.Append($"    internal static IGeometryShape {name}({argument}) => new PolygonRegionGeometry({position},\n");
+                output.Append($"    internal static IGeometryShape {name}({argument}) => new {(group == "criterion-trash" ? "AllianceArenaGeometry" : "PolygonRegionGeometry")}({position},\n");
                 void AppendPolygons(List<List<(float X, float Z)>> polygons, bool last)
                 {
                     output.Append("    [\n");
@@ -835,7 +841,14 @@ internal static partial class NativeDungeonArenaExport
                     }
                     output.Append(last ? "    ]);\n\n" : "    ],\n");
                 }
-                AppendPolygons(exteriors, false); AppendPolygons(holes, false); AppendPolygons(triangles, true);
+                if (group == "criterion-trash")
+                    AppendPolygons(exteriors.Concat(holes).ToList(), false);
+                else
+                {
+                    AppendPolygons(exteriors, false);
+                    AppendPolygons(holes, false);
+                }
+                AppendPolygons(triangles, true);
                 continue;
             }
             Check((int)resolvedPolygon.Parts.Count == 1 && (int)resolvedPolygon.Parts[0].HoleStarts.Count == 0,

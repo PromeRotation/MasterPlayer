@@ -111,8 +111,8 @@ internal sealed partial class DungeonEncounter
         if (alzadaalCones.Count > 0 || Arena == null || alzadaalWaves == 0) return;
         if (model is 4 or 5)
         {
-            AddCones(model, _now.AddSeconds(alzadaalWaves == 2 ? 7.1 : 6.9));
-            if (alzadaalWaves == 2) AddCones(model == 4 ? (byte)5 : (byte)4, _now.AddSeconds(15));
+            AddCones(model, currentTime.AddSeconds(alzadaalWaves == 2 ? 7.1 : 6.9));
+            if (alzadaalWaves == 2) AddCones(model == 4 ? (byte)5 : (byte)4, currentTime.AddSeconds(15));
         }
         if (alzadaalWaves != 1) return;
         foreach (var id in alzadaalDrudges)
@@ -120,7 +120,7 @@ internal sealed partial class DungeonEncounter
             if (!_actors.TryGetValue(id, out var actor)) continue;
             var corner = actor.Position.X is -20.5f or 20.5f && actor.Position.Z is -202.5f or -161.5f;
             alzadaalRects.Add(new($"alzadaal/cannon/{++alzadaalSerial}", "反射炮", RayRectangleTemplate.Symmetric(8, corner ? 28 : 40),
-                QuantizedDungeonPosition(actor.Position), actor.Rotation, Activation: _now.AddSeconds(6.9)));
+                QuantizedDungeonPosition(actor.Position), actor.Rotation, Activation: currentTime.AddSeconds(6.9)));
         }
         void AddCones(byte state, DateTime time)
         {
@@ -143,7 +143,7 @@ internal sealed partial class DungeonEncounter
                 if (!alzadaalStates.TryGetValue(actor.Id, out var state) || state != actor.EventState)
                 { alzadaalStates[actor.Id] = actor.EventState; AlzadaalEventState(actor.Id, actor.EventState); }
                 if (HasStatus(actor, 2552) && actor.StatusParams?.TryGetValue(2552, out var param) == true)
-                    AlzadaalStatus(actor.Id, 2552, true, param, _now);
+                    AlzadaalStatus(actor.Id, 2552, true, param, currentTime);
                 else if (!HasStatus(actor, 2552)) alzadaalOrders.Remove(actor.Id);
             }
         if (Active?.BossOid != 0x36C1) return;

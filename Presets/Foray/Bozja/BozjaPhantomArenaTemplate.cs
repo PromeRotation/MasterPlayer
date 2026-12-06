@@ -5,22 +5,16 @@ using MasterPlayer.Spatial.SafeZone;
 
 namespace MasterPlayer.Mechanics.Bozja;
 
-internal sealed record BozjaPhantomArenaTemplate(Vector3 Origin) : GeometryTemplate
+internal sealed record BozjaPhantomArenaTemplate(Vector3 Origin, BozjaPhantomArenaCache Cache) : GeometryTemplate
 {
-    // The upstream Phantom shape is one static AOEShapeCustom shared by both
-    // difficulties. Polygon and Distance each lock their own first query
-    // origin; a new component or encounter does not reset either cache.
-    private static Vector3? polygonOrigin;
-    private static Vector3? distanceOrigin;
-
     public override GeometryKind Kind => GeometryKind.WorldPolygon;
     public override IGeometryShape Resolve(Vector3 position, float rotation, float? lengthOverride)
-        => Geometry(position, polygonOrigin ??= position with { Y = 0 });
+        => Geometry(position, Cache.PolygonOrigin ??= position with { Y = 0 });
 
     internal IEnumerable<IGeometryShape> Convert(float y)
     {
-        var baseline = polygonOrigin ??= Origin with { Y = 0 };
-        var lockedOrigin = distanceOrigin ??= Origin with { Y = 0 };
+        var baseline = Cache.PolygonOrigin ??= Origin with { Y = 0 };
+        var lockedOrigin = Cache.DistanceOrigin ??= Origin with { Y = 0 };
         return Geometry(lockedOrigin with { Y = y }, baseline).GetContours()
             .Select(c => (IGeometryShape)new WorldPolygonGeometry(c));
     }

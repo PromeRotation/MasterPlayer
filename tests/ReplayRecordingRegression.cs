@@ -43,6 +43,19 @@ internal static class ReplayRecordingRegression
         Check(ReplayRecordFilter.ShouldRecord(new LogSystemNpcYellEvent { SourceId = 300 }, IsPlayerOwned) &&
               ReplayRecordFilter.ShouldRecord(new LogSystemInstanceContentTextEvent(), IsPlayerOwned),
             "NPC speech is not chat and must be kept.");
+        var evidence = new MasterPlayer.Scripting.NativeActionEffectEvent
+        {
+            SourceId = 100, ActionType = 1, Targets = [999, 30], RawEffects = [new ulong[8], new ulong[8]],
+        };
+        bool Barrier(ulong id) => id == 30;
+        Check(!ReplayRecordFilter.ShouldRecord(evidence, IsPlayerOwned)
+            && ReplayRecordFilter.ShouldRecord(evidence, IsPlayerOwned, Barrier),
+            "Only an explicitly resolved directional barrier retains player raw evidence.");
+        Check(!ReplayRecordFilter.ShouldRecord(evidence with { RawEffects = null }, IsPlayerOwned, Barrier)
+            && !ReplayRecordFilter.ShouldRecord(evidence with { ActionType = null }, IsPlayerOwned, Barrier)
+            && !ReplayRecordFilter.ShouldRecord(evidence with { Targets = [31], RawEffects = [new ulong[8]] }, IsPlayerOwned, Barrier)
+            && !ReplayRecordFilter.ShouldRecord(evidence with { RawEffects = [[], []] }, IsPlayerOwned, Barrier),
+            "Legacy or unrelated player effects retain the ordinary recording filter.");
     }
 
     private static void RoundTrip()

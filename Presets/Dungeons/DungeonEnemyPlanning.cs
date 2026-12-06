@@ -75,7 +75,7 @@ internal sealed partial class DungeonEncounter
         if (_actors.GetValueOrDefault(PlayerId) is not { Dead: false } player || !ThornTank(player)) return [];
         return EnemyDirectives().Where(e => e.ShouldBeTanked && e.PreferProvoking && e.Actor.TargetId != PlayerId
             && NativeEnemyDistanceSquared(player.Position, e.Actor.Position) <= MathF.Pow(25 + player.HitboxRadius + e.Actor.HitboxRadius, 2))
-            .Select(e => new DungeonActionRequest(7533, e.Actor.Id, _now.AddSeconds(.5))).ToArray();
+            .Select(e => new DungeonActionRequest(7533, e.Actor.Id, currentTime.AddSeconds(.5))).ToArray();
     }
 
     private IEnumerable<DungeonAmbientAoe> NativeEnemyGoals()

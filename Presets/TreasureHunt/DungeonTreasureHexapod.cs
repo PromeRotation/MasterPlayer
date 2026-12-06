@@ -58,7 +58,7 @@ internal sealed partial class DungeonEncounter
         if (!IsTreasureHexapod) return;
         treasureParty = [.. TreasurePartyInput];
         treasureHexStatuses.Changed = TreasureHexStatusChanged;
-        treasureHexStatuses.ObserveMissing(_actors.ToDictionary(p => p.Key, p => TreasureStatusActor(p.Value)), _now);
+        treasureHexStatuses.ObserveMissing(_actors.ToDictionary(p => p.Key, p => TreasureStatusActor(p.Value)), currentTime);
         foreach (var id in treasureHexMineSeen.Where(id => !_actors.ContainsKey(id)).ToArray()) treasureHexMineSeen.Remove(id);
         treasureHexMineDestroyed.RemoveWhere(id => !_actors.ContainsKey(id));
     }
@@ -66,7 +66,7 @@ internal sealed partial class DungeonEncounter
     private void TreasureHexObserveActor(DungeonActor actor)
     {
         if (!IsTreasureHexapod) return;
-        treasureHexStatuses.ObserveActor(TreasureStatusActor(actor), _now);
+        treasureHexStatuses.ObserveActor(TreasureStatusActor(actor), currentTime);
         // StayMove clears the viewed dead player's requirement even when text output is disabled.
         if (actor.Id == PlayerId && actor.Dead)
             treasureHexBombs.Remove(Array.IndexOf(treasureParty, actor.Id));
@@ -135,7 +135,7 @@ internal sealed partial class DungeonEncounter
         get
         {
             if (!IsTreasureHexapod || _actors.GetValueOrDefault(PlayerId) is not { } player) return [];
-            return treasureHexMarch.Movements(TreasureStatusActor(player), _now, (from, to) =>
+            return treasureHexMarch.Movements(TreasureStatusActor(player), currentTime, (from, to) =>
             {
                 var delta = to - from;
                 var distance = delta.Length();
@@ -185,7 +185,7 @@ internal sealed partial class DungeonEncounter
         var slot = Array.IndexOf(treasureParty, PlayerId);
         if (treasureHexBombs.TryGetValue(slot, out var activation))
         {
-            if (activation <= _now.AddSeconds(2.5)) yield return "Stop everything!";
+            if (activation <= currentTime.AddSeconds(2.5)) yield return "Stop everything!";
             if (player.Dead) treasureHexBombs.Remove(slot);
             else yield return $"SpecialMode: Pyretic activation={activation:O}";
         }

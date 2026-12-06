@@ -33,7 +33,7 @@ internal sealed partial class DungeonEncounter
             var delay = IsZotSisters ? 7.3 : zotSphereWaves == 0 ? 10.8 : 20;
             zotSpheres.Add(new($"zot/sphere/{actor.Id}", "狂战士球爆炸", new CircleTemplate(15),
                 QuantizedDungeonPosition(actor.Position), Navigate: IsZotSisters,
-                Activation: zotBirths.GetValueOrDefault(actor.Id, _now).AddSeconds(delay)));
+                Activation: zotBirths.GetValueOrDefault(actor.Id, currentTime).AddSeconds(delay)));
             if (!IsZotSisters) zotSphereNeedsUpdate = true;
         }
         TickZot();
@@ -41,7 +41,7 @@ internal sealed partial class DungeonEncounter
 
     private void TickZot()
     {
-        if (!zotSphereNeedsUpdate || zotSpheres.Count == 0 || zotSpheres[0].Activation!.Value.AddSeconds(-7) >= _now) return;
+        if (!zotSphereNeedsUpdate || zotSpheres.Count == 0 || zotSpheres[0].Activation!.Value.AddSeconds(-7) >= currentTime) return;
         for (var i = 0; i < zotSpheres.Count; ++i) zotSpheres[i] = zotSpheres[i] with { Navigate = true };
         zotSphereNeedsUpdate = false;
     }

@@ -6,12 +6,6 @@ internal static class SirensongCatalog
 {
     internal const uint TERRITORY = 1142;
     internal static bool Owns(uint oid) => oid is 0x1AFB or 0x1AFC or 0x1AFE;
-    internal static uint KnockbackAction(uint job) => job switch
-    {
-        6 or 7 or 24 or 25 or 26 or 27 or 28 or 33 or 35 or 36 or 40 or 42 => 7559,
-        1 or 2 or 3 or 4 or 5 or 19 or 20 or 21 or 22 or 23 or 29 or 30 or 31 or 32 or 34 or 37 or 38 or 39 or 41 => 7548,
-        _ => 0,
-    };
     internal static DungeonDefinition[] Create() =>
     [
         new(0x1AFB, "Lugat", p => SirensongArenas.Lugat(p.Y),

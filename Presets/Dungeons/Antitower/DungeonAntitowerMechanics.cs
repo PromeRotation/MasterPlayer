@@ -107,7 +107,7 @@ internal sealed partial class DungeonEncounter
         if (Active?.BossOid == 0x14FC)
             foreach (var chirp in _actors.Values.Where(a => a.Oid == 0x14FE && !a.Dead))
                 if (antSeenChirps.Add(chirp.Id))
-                    antChirps[chirp.Id] = (QuantizedDungeonPosition(chirp.Position), antBirths.GetValueOrDefault(chirp.Id, _now).AddSeconds(8.7));
+                    antChirps[chirp.Id] = (QuantizedDungeonPosition(chirp.Position), antBirths.GetValueOrDefault(chirp.Id, currentTime).AddSeconds(8.7));
         if (Active?.BossOid == 0x3D82)
         {
             foreach (var actor in _actors.Values.Where(a => !a.Dead && a.Tethers != null))
@@ -115,19 +115,19 @@ internal sealed partial class DungeonEncounter
                 {
                     var key = (actor.Id, id);
                     if (antSeenTethers.TryGetValue(key, out var old) && old == target) continue;
-                    if (antTetherEvents.TryGetValue(key, out var changed) && _now < changed.AddSeconds(.5)) continue;
-                    AntitowerTether(actor.Id, target, id, true, _now);
+                    if (antTetherEvents.TryGetValue(key, out var changed) && currentTime < changed.AddSeconds(.5)) continue;
+                    AntitowerTether(actor.Id, target, id, true, currentTime);
                 }
             foreach (var key in antTethers.Keys.ToArray())
                 if (!_actors.TryGetValue(key.Source, out var source) || source.Dead
                     || !_actors.TryGetValue(antTethers[key], out var target) || target.Dead
                     || source.Tethers?.GetValueOrDefault(key.Id) != target.Id
-                        && (!antTetherEvents.TryGetValue(key, out var changed) || _now >= changed.AddSeconds(.5)))
+                        && (!antTetherEvents.TryGetValue(key, out var changed) || currentTime >= changed.AddSeconds(.5)))
                     antTethers.Remove(key);
             if (!_actors.TryGetValue(antMeteorTarget, out var victim) || victim.Dead) antMeteorTarget = 0;
             foreach (var key in antSeenTethers.Keys.Where(k => !_actors.TryGetValue(k.Source, out var source)
                 || source.Tethers?.ContainsKey(k.Id) != true).ToArray())
-                if (!antTetherEvents.TryGetValue(key, out var changed) || _now >= changed.AddSeconds(.5))
+                if (!antTetherEvents.TryGetValue(key, out var changed) || currentTime >= changed.AddSeconds(.5))
                     antSeenTethers.Remove(key);
         }
         foreach (var id in antGazeBaits.Keys.Where(id => !_actors.TryGetValue(id, out var target) || target.Dead
@@ -141,7 +141,7 @@ internal sealed partial class DungeonEncounter
         if (HasStatus(actor, 680))
         {
             active = actor.StatusParams?.GetValueOrDefault(680u) & 15 ?? 0;
-            if (statusChanges.TryGetValue((actor.Id, 680), out var change) && _now < change.ChangedAt.AddSeconds(.5))
+            if (statusChanges.TryGetValue((actor.Id, 680), out var change) && currentTime < change.ChangedAt.AddSeconds(.5))
                 active = change.Param & 15;
         }
         return active | antParryPredictions.GetValueOrDefault(actor.Id);

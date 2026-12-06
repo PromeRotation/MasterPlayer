@@ -13,7 +13,8 @@ internal static partial class NativeDungeonReplayRegression
         dynamic controller = controllerObject;
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         object Value(object obj, string name) => obj.GetType().GetProperty(name, flags)!.GetValue(obj)!;
-        object Script() => Value(((IEnumerable)manager.Running.Values).Cast<object>().Single(), "Script");
+        var selectedId = "masterplayer.quest.a-sleep-disturbed";
+        object Script() => Value(manager.Running[selectedId], "Script");
         object Encounter() => Script().GetType().BaseType!.GetField("_encounter", flags)!.GetValue(Script())!;
         object[] Damage() => ((IEnumerable)Value(Encounter(), "PredictedDamage")).Cast<object>().ToArray();
         object[] Aoes(string prefix) => ((IEnumerable)Encounter().GetType().GetMethod("AmbientAoes")!.Invoke(Encounter(), null)!)
@@ -142,6 +143,7 @@ internal static partial class NativeDungeonReplayRegression
         party = [new { Slot = 0, EntityId = 100ul }, new { Slot = 1, EntityId = 101ul }];
         center = new(349, 0, -14);
         const string otis = "masterplayer.quest.otis-oathbroken";
+        selectedId = otis;
         var rows = new List<string>
         {
             Header(1213), At(1213, 0, [Actor(1, 0x4342, center, targetable: false),

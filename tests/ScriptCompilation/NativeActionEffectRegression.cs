@@ -101,6 +101,7 @@ internal static class NativeActionEffectRegression
         var oldClient = Svc.ClientState;
         var oldChat = Svc.Chat;
         var oldInterface = Svc.PluginInterface;
+        var oldObjects = Svc.Objects;
         var prProperty = typeof(PromeRotation.Plugin).GetProperty("Instance")!;
         var oldPr = prProperty.GetValue(null);
         var pluginType = assembly.GetType("MasterPlayer.MasterPlayerPlugin", true)!;
@@ -203,6 +204,38 @@ internal static class NativeActionEffectRegression
             Check(eventType.GetProperty("RotationInt")!.GetValue(entries[0]) == null
                 && (ushort?)eventType.GetProperty("RotationInt")!.GetValue(entries[2]) == 54321,
                 "Optional packet rotation failed old-data compatibility or production recording/readback.");
+            var actorType = assembly.GetType("MasterPlayer.Replay.ReplayActorState", true)!;
+            var barrier = Activator.CreateInstance(actorType)!;
+            actorType.GetProperty("Id")!.SetValue(barrier, 30UL);
+            actorType.GetProperty("Oid")!.SetValue(barrier, 0x4C48u);
+            var actors = Array.CreateInstance(actorType, 1);
+            actors.SetValue(barrier, 0);
+            frameType.GetProperty("Actors")!.SetValue(frame, actors);
+            frameType.GetProperty("Territory")!.SetValue(frame, (ushort)1346);
+            Set(nameof(Svc.Objects), null);
+            Set(nameof(Svc.ClientState), CatalogServiceProxy.Create<IClientState>((name, _) =>
+                name == "get_TerritoryType" ? 1346u : throw new NotSupportedException(name)));
+            Check((bool)recorder.StartRecording(false), (string)recorder.StatusMessage);
+            recorderType.GetField("_playerSourceCacheAt", hidden)!.SetValue(recorder, DateTime.UtcNow.AddHours(1));
+            players.Add(100); players.Add(200);
+            path = (string)recorder.CurrentFilePath;
+            ulong[][] barrierEffects = [new ulong[8], new ulong[8]];
+            barrierEffects[1][3] = 3UL | 100UL << 48;
+            emit(100, 10, 999, 8, [999, 30], DateTime.UtcNow, null, barrierEffects, 1);
+            emit(200, 10, 999, 9, [999, 30], DateTime.UtcNow, null, barrierEffects, 1);
+            emit(100, 10, 30, 10, [999], DateTime.UtcNow, null, [new ulong[8]], 1);
+            emit(100, 10, 30, 11, [30], DateTime.UtcNow);
+            recorder.StopRecording();
+            Check((int)recorder.EventCount == 2 && (int)recorder.FilteredCount == 2,
+                "Only full player/pet effects actually targeting CE212 barrier bypass recorder filter.");
+            recording = reader.GetMethod("Load", [typeof(string)])!.Invoke(null, [path])!;
+            entries = ((IEnumerable)recording.GetType().GetProperty("Events")!.GetValue(recording)!).Cast<object>()
+                .Select(e => e.GetType().GetProperty("Event")!.GetValue(e)!).ToArray();
+            Check(entries.Length == 2 && entries.All(e =>
+                ((ulong[])eventType.GetProperty("Targets")!.GetValue(e)!).SequenceEqual([999UL, 30UL])
+                && ((ulong[][])eventType.GetProperty("RawEffects")!.GetValue(e)!)[1][3] == barrierEffects[1][3]),
+                "Directional evidence must survive actual recorder/reader with ordered target raw slots.");
+            Console.WriteLine("PASS production CE212 player/pet barrier evidence recorder/readback: explicit target, complete slots, unrelated and legacy filtered");
             var noFate = Fate(0, default, 0);
             frameType.GetProperty("ActiveFate")!.SetValue(frame, noFate);
             Check((bool)recorder.StartRecording(false), (string)recorder.StatusMessage);
@@ -225,6 +258,7 @@ internal static class NativeActionEffectRegression
             Set(nameof(Svc.ClientState), oldClient);
             Set(nameof(Svc.Chat), oldChat);
             Set(nameof(Svc.PluginInterface), oldInterface);
+            Set(nameof(Svc.Objects), oldObjects);
         }
     }
 

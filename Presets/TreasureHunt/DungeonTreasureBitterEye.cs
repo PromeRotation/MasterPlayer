@@ -39,9 +39,9 @@ internal sealed partial class DungeonEncounter
             if (cast.Location.X == 99.99231f && cast.Location.Z == 99.99231f) return;
             // Action 43683 has ExtraCastTime100ms=0. BMR caps elapsed at TotalTime,
             // then CastFinishAt adds the old NPCRemainingTime, including float arithmetic.
-            var elapsed = Math.Min((float)(_now - cast.StartedAt).TotalSeconds, total);
+            var elapsed = Math.Min((float)(currentTime - cast.StartedAt).TotalSeconds, total);
             var remaining = total + .3f - elapsed;
-            treasureBitterPrediction = cast with { FinishAt = _now.AddSeconds(remaining + 7.1d) };
+            treasureBitterPrediction = cast with { FinishAt = currentTime.AddSeconds(remaining + 7.1d) };
             treasureBitterDonut = true;
         }
     }

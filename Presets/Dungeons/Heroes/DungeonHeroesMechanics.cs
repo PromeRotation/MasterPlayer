@@ -28,7 +28,7 @@ internal sealed partial class DungeonEncounter
         if (Active?.BossOid == 0x2DEC && _actors.TryGetValue(PrimaryId, out var thief))
         {
             if (HasStatus(thief, 2193))
-                HeroesDash(thief.Id, thief.StatusParams?.GetValueOrDefault(2193u) ?? 0, _now, false);
+                HeroesDash(thief.Id, thief.StatusParams?.GetValueOrDefault(2193u) ?? 0, currentTime, false);
             else heroesDashStates.Remove(thief.Id);
         }
         if (Active?.BossOid == 0x2DF1)
@@ -37,14 +37,14 @@ internal sealed partial class DungeonEncounter
             {
                 if (a.ModelState == 54 && heroesModels.GetValueOrDefault(a.Id) != 54)
                     heroesBursts.Add(new($"heroes/burst/{++heroesSerial}", "僵尸延迟爆炸", new CircleTemplate(8),
-                        QuantizedDungeonPosition(a.Position), Activation: _now.AddSeconds(6)));
+                        QuantizedDungeonPosition(a.Position), Activation: currentTime.AddSeconds(6)));
                 heroesModels[a.Id] = a.ModelState;
             }
             heroesBombBaits.RemoveAll(b => !_actors.TryGetValue(b.Target, out var a) || a.Dead);
         }
         if (Active?.BossOid != 0x2EFD) return;
         foreach (var rubble in _actors.Values.Where(a => a.Oid == 0x2EFE && !a.Dead))
-            if (heroesRubbleSeen.Add(rubble.Id)) heroesRubble[rubble.Id] = (rubble, _now.AddSeconds(6.1));
+            if (heroesRubbleSeen.Add(rubble.Id)) heroesRubble[rubble.Id] = (rubble, currentTime.AddSeconds(6.1));
         foreach (var id in heroesSpreads.Keys.Where(id => !_actors.TryGetValue(id, out var a) || a.Dead).ToArray()) heroesSpreads.Remove(id);
         heroesSpreadOrder.RemoveAll(id => !heroesSpreads.ContainsKey(id));
         if (heroesSpreads.Count == 0) heroesRubble.Clear();

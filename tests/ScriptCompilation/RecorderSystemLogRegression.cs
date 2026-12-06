@@ -68,6 +68,13 @@ internal static class RecorderSystemLogRegression
                 object recorderObject = recorder;
                 using var lifetime = (IDisposable)recorder;
                 if (scenario == 0) Emit(8);
+                var actorType = assembly.GetType("MasterPlayer.Replay.ReplayActorState")!;
+                var actor = Activator.CreateInstance(actorType)!;
+                actorType.GetProperty("Id")!.SetValue(actor, 100UL);
+                actorType.GetProperty("Level")!.SetValue(actor, (byte)100);
+                var actors = Array.CreateInstance(actorType, 1);
+                actors.SetValue(actor, 0);
+                frameType.GetProperty("Actors")!.SetValue(frame, actors);
                 Check((bool)recorder.StartRecording(false), (string)recorder.StatusMessage);
                 var path = (string)recorder.CurrentFilePath;
                 var start = ((DateTime)recorderType.GetField("_startLocal", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(recorder)!).ToUniversalTime();
@@ -78,6 +85,23 @@ internal static class RecorderSystemLogRegression
                     eventType.GetProperty("Timestamp")!.SetValue(ev, time);
                     eventType.GetProperty("Arguments")!.SetValue(ev, new int?[] { 8 });
                     return ev;
+                }
+                if (scenario == 0)
+                {
+                    var captureNow = recorderType.GetMethod("CaptureWorld", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                    var json = JsonSerializer.Serialize(frame);
+                    foreach (var level in new byte?[] { 20, 22, null })
+                    {
+                        var node = System.Text.Json.Nodes.JsonNode.Parse(json)!;
+                        node["Actors"]![0]!["ForayLevel"] = level;
+                        var nextActor = JsonSerializer.Deserialize(node["Actors"]![0]!.ToJsonString(), actorType)!;
+                        var nextActors = Array.CreateInstance(actorType, 1);
+                        nextActors.SetValue(nextActor, 0);
+                        // Capture delegate retains the frame; use fresh actor records so Delta
+                        // compares independent snapshots rather than a mutated previous record.
+                        frameType.GetProperty("Actors")!.SetValue(frame, nextActors);
+                        captureNow.Invoke(recorderObject, [start.AddSeconds(level == 20 ? 1 : level == 22 ? 2 : 3)]);
+                    }
                 }
                 if (scenario == 1) { Emit(8); Emit(16); }
                 if (scenario == 2)
@@ -100,6 +124,21 @@ internal static class RecorderSystemLogRegression
                     var events = lines.Where(d => d.RootElement.TryGetProperty("kind", out var kind) && kind.GetString() == "SystemLog").Select(d => d.RootElement).ToArray();
                     Check(events.Length == (scenario is 1 or 3 ? 2 : scenario == 2 ? 1 : 0), "Recorder lost/duplicated logs at the recording boundary.");
                     Check(lines.Any(d => d.RootElement.TryGetProperty("kind", out var kind) && kind.GetString() == "WorldFrame"), "Recorder omitted the real world-frame writer path.");
+                    if (scenario == 0)
+                    {
+                        var recorded = lines.Where(d => d.RootElement.TryGetProperty("kind", out var k) && k.GetString() == "WorldFrame")
+                            .SelectMany(d => d.RootElement.GetProperty("data").GetProperty("Actors").EnumerateArray()).ToArray();
+                        Check(recorded.Select(a => a.TryGetProperty("ForayLevel", out var v) && v.ValueKind != JsonValueKind.Null
+                            ? (byte?)v.GetByte() : null).SequenceEqual(new byte?[] { null, 20, 22, null }),
+                            "Foray nullable scalar delta lost known changes or transition back to unknown.");
+                        var reader = assembly.GetType("MasterPlayer.Replay.ReplayRecordingReader")!;
+                        var loaded = reader.GetMethod("Load", [typeof(string)])!.Invoke(null, [path])!;
+                        var loadedFrames = ((IEnumerable)loaded.GetType().GetProperty("WorldFrames")!.GetValue(loaded)!).Cast<object>().ToArray();
+                        var levels = loadedFrames.SelectMany(entry =>
+                            ((IEnumerable)frameType.GetProperty("Actors")!.GetValue(entry.GetType().GetProperty("Frame")!.GetValue(entry))!)
+                            .Cast<object>()).Select(a => (byte?)actorType.GetProperty("ForayLevel")!.GetValue(a)).ToArray();
+                        Check(levels.SequenceEqual(new byte?[] { null, 20, 22, null }), "Production reader changed Foray nullable scalar values.");
+                    }
                     if (scenario == 1)
                         Check(events.Select(e => e.GetProperty("data").GetProperty("Arguments")[0].GetInt32()).SequenceEqual([8, 16]), "Consecutive overcaps were deduplicated or parameters changed.");
                     if (scenario == 3)
@@ -123,7 +162,7 @@ internal static class RecorderSystemLogRegression
         }
     }
 
-    private static Func<DateTime, T> Capture<T>(T frame) => _ => frame;
+    private static Func<DateTime, T> Capture<T>(T frame) => _ => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(frame))!;
     private static void Check(bool condition, string reason)
     {
         if (!condition) throw new Exception(reason);

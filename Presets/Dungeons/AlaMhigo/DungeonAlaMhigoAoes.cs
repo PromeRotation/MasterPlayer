@@ -87,7 +87,7 @@ internal sealed partial class DungeonEncounter
                 var outward = new FanTemplate(10, MathF.PI / 2).Resolve(source.Position,
                     MathF.Atan2(source.Position.X - Arena.Position.X, source.Position.Z - Arena.Position.Z), null);
                 yield return new($"ala/spark/{id}/outward", "将无明闪引向场外", new SohrKhaiWallHintTemplate(Arena, [outward]),
-                    Arena.Position, Display: false, Activation: _now.AddSeconds(8));
+                    Arena.Position, Display: false, Activation: currentTime.AddSeconds(8));
             }
         }
     }

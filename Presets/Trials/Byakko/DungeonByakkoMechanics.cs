@@ -59,7 +59,7 @@ internal sealed partial class DungeonEncounter
             foreach (var (length, delay) in new[] { (1f, 1.1), (2f, 3d), (4f, 10d), (6f, double.PositiveInfinity) })
                 yield return new($"byakko/orb/{orb.Id}/{length}", "荒魂移动预测", new DungeonCapsuleTemplate(2, length),
                     orb.Position, orb.Rotation, Display: false,
-                    Activation: double.IsPositiveInfinity(delay) ? DateTime.MaxValue : _now.AddSeconds(delay));
+                    Activation: double.IsPositiveInfinity(delay) ? DateTime.MaxValue : currentTime.AddSeconds(delay));
         }
     }
 

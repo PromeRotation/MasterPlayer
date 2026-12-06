@@ -14,6 +14,7 @@ internal sealed class AoeVisibilityRegistry(Dictionary<string, AoeVisibility> ru
     private readonly HashSet<SafeZoneAreaHandle> _navigationOnly = [];
     private readonly Dictionary<string, AoePreview> _previews = new(StringComparer.Ordinal);
     private readonly Dictionary<string, AoeLinePreview> _lines = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _interleavedOwners = new(StringComparer.Ordinal);
     private DateTime _nextPruneUtc;
 
     public void Track(SafeZoneAreaHandle handle, string key, string name, bool drawAsBoundary = false)
@@ -52,8 +53,10 @@ internal sealed class AoeVisibilityRegistry(Dictionary<string, AoeVisibility> ru
             yield return line.OrderOwner is { } owner ? ordered[owner].Dequeue() : line;
     }
 
-    public void SetPreviewOrder(string owner, IEnumerable<string> ids)
+    public void SetPreviewOrder(string owner, IEnumerable<string> ids, bool interleaveLines = false)
     {
+        if (interleaveLines) _interleavedOwners.Add(owner);
+        else _interleavedOwners.Remove(owner);
         var order = 0;
         foreach (var id in ids)
         {
@@ -63,6 +66,18 @@ internal sealed class AoeVisibilityRegistry(Dictionary<string, AoeVisibility> ru
                 _lines[id] = line with { OrderOwner = owner, Order = order };
             ++order;
         }
+    }
+
+    public IEnumerable<object> GetDrawingItems(DateTime now)
+    {
+        // Only opted-in owners permute their own occupied positions across
+        // shapes and lines. Legacy owners keep shapes-before-lines layering.
+        var items = GetPreviews(now).Select(p => (Item: (object)p, Owner: p.OrderOwner, p.Order))
+            .Concat(GetLines().Select(p => (Item: (object)p, Owner: p.OrderOwner, p.Order))).ToArray();
+        var ordered = items.Where(p => p.Owner != null && _interleavedOwners.Contains(p.Owner))
+            .GroupBy(p => p.Owner!).ToDictionary(g => g.Key, g => new Queue<object>(g.OrderBy(p => p.Order).Select(p => p.Item)));
+        foreach (var item in items)
+            yield return item.Owner != null && ordered.TryGetValue(item.Owner, out var queue) ? queue.Dequeue() : item.Item;
     }
 
     public IEnumerable<AoePreview> GetPreviews(DateTime now)
@@ -84,6 +99,7 @@ internal sealed class AoeVisibilityRegistry(Dictionary<string, AoeVisibility> ru
 
     public void RemovePreviews(string idPrefix)
     {
+        _interleavedOwners.Remove(idPrefix);
         foreach (var id in _previews.Keys.Where(id => id.StartsWith(idPrefix, StringComparison.Ordinal)).ToArray())
             _previews.Remove(id);
         foreach (var id in _lines.Keys.Where(id => id.StartsWith(idPrefix, StringComparison.Ordinal)).ToArray())

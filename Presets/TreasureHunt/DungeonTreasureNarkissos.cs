@@ -14,7 +14,7 @@ internal sealed partial class DungeonEncounter
         && treasurePlayerStatuses.Misdirected(PlayerId);
     internal IEnumerable<(Vector3 From, Vector3 To, float Rotation)> TreasureMarchMovements =>
         IsTreasureNarkissos && _actors.GetValueOrDefault(PlayerId) is { } player
-            ? treasurePlayerStatuses.Movements(TreasureStatusActor(player), _now) : [];
+            ? treasurePlayerStatuses.Movements(TreasureStatusActor(player), currentTime) : [];
 
     private static ReplayActorState TreasureStatusActor(DungeonActor actor) => new()
     {
@@ -33,7 +33,7 @@ internal sealed partial class DungeonEncounter
     private void TreasurePlayerStatusesObserve()
     {
         if (IsTreasureNarkissos)
-            treasurePlayerStatuses.Observe(_actors.ToDictionary(p => p.Key, p => TreasureStatusActor(p.Value)), _now);
+            treasurePlayerStatuses.Observe(_actors.ToDictionary(p => p.Key, p => TreasureStatusActor(p.Value)), currentTime);
     }
 
     private void TreasureNarkissosStart(DungeonPendingCast cast, bool correction)

@@ -37,6 +37,13 @@ internal sealed partial class BozjaEncounter
     private void StartHashmal(BozjaActor actor, BozjaRule rule)
     {
         var spell = actor.Cast!;
+        if (IsZenosP2 && rule.Kind == BozjaRuleKind.Exaflare && spell.ActionId == 14815)
+        {
+            var (sin, cos) = Math.SinCos(actor.Actor.Rotation);
+            Exaflares.Add(new(new(++serial, rule, actor, actor.Actor.Position, 0, Activation(actor)),
+                new(5 * (float)sin, 0, 5 * (float)cos), 4, 2, 1d));
+            return;
+        }
         if (IsRaiden && rule.Kind == BozjaRuleKind.Exaflare && spell.ActionId == 14449)
         {
             var (sin, cos) = Math.SinCos(spell.Rotation ?? 0);
@@ -108,7 +115,7 @@ internal sealed partial class BozjaEncounter
         var index = Exaflares.FindIndex(l => AlmostEqual(l.Cast.Origin, point.Value));
         if (index < 0)
         {
-            if (!IsCll4 && !IsRaiden) ++ExaflareErrors;
+            if (!IsCll4 && !IsRaiden && !IsZenosP2) ++ExaflareErrors;
             return;
         }
         var line = Exaflares[index];
@@ -132,27 +139,7 @@ internal sealed partial class BozjaEncounter
     }
 
     private void PublishExaflares(IReadOnlyList<BozjaExaflare> lines, List<BozjaAoe> output)
-    {
-        foreach (var line in lines)
-        {
-            var point = line.Cast.Origin;
-            var time = line.Cast.Activation > Now ? line.Cast.Activation : Now;
-            for (var j = 1; j < Math.Min(line.Left, line.MaxShown); ++j)
-            {
-                point += line.Advance;
-                time = time.AddSeconds(line.Interval);
-                output.Add(new(line.Cast with
-                {
-                    Generation = ++serial, Origin = DungeonEncounter.QuantizedDungeonPosition(point), Activation = time,
-                }, false, true));
-            }
-        }
-        foreach (var line in lines)
-            output.Add(new(line.Cast with
-            {
-                Origin = DungeonEncounter.QuantizedDungeonPosition(line.Cast.Origin),
-            }, true, true));
-    }
+        => BozjaExaflarePublication.Publish(lines, Now, output, ref serial);
 
     private IEnumerable<BozjaAoe> HashmalAoes(BozjaRule rule)
     {

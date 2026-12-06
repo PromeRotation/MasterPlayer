@@ -68,10 +68,10 @@ internal sealed partial class DungeonEncounter
     {
         if (necronHandFear || necronHandMemento)
             necronHands.Add(new($"necron/hand/{++necronKey}", "扼杀之握连续条带", RayRectangleTemplate.Symmetric(6, 24),
-                QuantizedDungeonPosition(actor.Position), actor.Rotation, Activation: _now.AddSeconds(necronHandFear ? 13.7 : 11.1)));
+                QuantizedDungeonPosition(actor.Position), actor.Rotation, Activation: currentTime.AddSeconds(necronHandFear ? 13.7 : 11.1)));
         if (necronFearActive)
             necronFear.Add(new($"necron/fear/{++necronKey}", "死亡恐惧预告", new CircleTemplate(3),
-                QuantizedDungeonPosition(actor.Position), Activation: _now.AddSeconds(8)));
+                QuantizedDungeonPosition(actor.Position), Activation: currentTime.AddSeconds(8)));
     }
 
     private void NecronCast(DungeonPendingCast cast)
@@ -85,10 +85,10 @@ internal sealed partial class DungeonEncounter
             foreach (var hand in _actors.Values.Where(a => a.Oid == 0x4903))
             {
                 necronHands.Add(new($"necron/hand/{++necronKey}", "扼杀之握连续条带", RayRectangleTemplate.Symmetric(6, 24),
-                    QuantizedDungeonPosition(hand.Position), hand.Rotation, Activation: _now.AddSeconds(action == 44521 ? 13.7 : 11.1)));
+                    QuantizedDungeonPosition(hand.Position), hand.Rotation, Activation: currentTime.AddSeconds(action == 44521 ? 13.7 : 11.1)));
                 if (action == 44521)
                     necronFear.Add(new($"necron/fear/{++necronKey}", "死亡恐惧预告", new CircleTemplate(3),
-                        QuantizedDungeonPosition(hand.Position), Activation: _now.AddSeconds(8)));
+                        QuantizedDungeonPosition(hand.Position), Activation: currentTime.AddSeconds(8)));
             }
             if (action == 44532)
                 necronMemento = new("necron/memento", "记忆死亡分裂场地", cast.Rule.Shape!, cast.Location, cast.Rotation, Activation: cast.FinishAt);
@@ -176,7 +176,7 @@ internal sealed partial class DungeonEncounter
                     QuantizedDungeonPosition(reference.Actor.Position), reference.Actor.Rotation));
         }
         if (icon == 615)
-            necronShockwaves.Add((necronActors.GetValueOrDefault(target) ?? reference, _now.AddSeconds(7.2), ++necronKey));
+            necronShockwaves.Add((necronActors.GetValueOrDefault(target) ?? reference, currentTime.AddSeconds(7.2), ++necronKey));
     }
 
     private void NecronModel(DungeonActor actor)
@@ -189,7 +189,7 @@ internal sealed partial class DungeonEncounter
         for (var i = 0; i < 4; ++i)
             necronBlights.Add(new($"necron/blight/{++necronKey}", rotated[i] == "Circle" ? "以太病圆" : "以太病环",
                 rotated[i] == "Circle" ? new CircleTemplate(20) : new DonutTemplate(16, 60),
-                QuantizedDungeonPosition(actor.Position), actor.Rotation, Activation: _now.AddSeconds(14.4 + i * 2.8)));
+                QuantizedDungeonPosition(actor.Position), actor.Rotation, Activation: currentTime.AddSeconds(14.4 + i * 2.8)));
         necronRotated = true;
     }
 
@@ -198,13 +198,13 @@ internal sealed partial class DungeonEncounter
         if (!IsNecron || Active == null || !present || Arena == null || _actors.GetValueOrDefault(source) is not { } actor) return;
         if (actor.Oid == 0x49DD)
             necronInvitations.Add(new($"necron/invitation/{++necronKey}", "邀请连续条带", RayRectangleTemplate.Symmetric(10, 36),
-                QuantizedDungeonPosition(actor.Position), actor.Rotation, Activation: _now.AddSeconds(12.3)));
+                QuantizedDungeonPosition(actor.Position), actor.Rotation, Activation: currentTime.AddSeconds(12.3)));
         if (actor.Oid is 0x4948 or 0x490A)
         {
             var offset = actor.Oid == 0x4948 ? 41f : -153f;
             var angle = MathF.Atan2(Arena.Position.X - actor.Position.X, Arena.Position.Z - actor.Position.Z) + offset * MathF.PI / 180;
             necronRects.Add(new($"necron/rect/{++necronKey}", "大十字条带预告", new RectangleTemplate(4.5f, 100),
-                Arena.Position, angle, Activation: _now.AddSeconds(actor.Oid == 0x4948 ? 7.6 : 5.6)));
+                Arena.Position, angle, Activation: currentTime.AddSeconds(actor.Oid == 0x4948 ? 7.6 : 5.6)));
             if (necronRects.Count > 1 && necronRects[0].Activation > necronRects[1].Activation)
                 (necronRects[0], necronRects[1]) = (necronRects[1], necronRects[0]);
         }

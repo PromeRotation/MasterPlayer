@@ -38,7 +38,7 @@ internal static partial class BozjaRegression
         using var f = new CastrumFixture(false, alliance: definition);
         f.Frame(0);
         Check(f.Source != null && !f.Native.Active, "Pilot source module loaded before combat");
-        var cfc = definition.Territory switch { 508 => 120u, 556 => 168u, 627 => 220u, 966 => 779u, _ => 0u };
+        var cfc = definition.Territory switch { 1368 => 1117u, 508 => 120u, 556 => 168u, 627 => 220u, 776 => 550u, 882 => 700u, 966 => 779u, _ => 0u };
         Check(Service.LuminaRow<Lumina.Excel.Sheets.ContentFinderCondition>(cfc)?.TerritoryType.RowId == definition.Territory,
             "Pilot actual client CFC territory");
         f.Change(1, a => a with { InCombat = true }); f.Frame(1);

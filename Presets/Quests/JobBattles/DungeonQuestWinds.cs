@@ -31,7 +31,7 @@ internal sealed partial class DungeonEncounter
         questWindObserved[source] = cast;
         if (!changed || !_casts.TryGetValue(source, out var current)) return;
         // Real CastInfo changes emit Finished then Started upstream; a duplicate packet does not.
-        Finish(source, current.Rule.Action, _now);
+        Finish(source, current.Rule.Action, currentTime);
         _finished.Remove(source);
     }
 

@@ -27,7 +27,7 @@ internal sealed partial class DungeonEncounter
         if (twinStage < 0) TwinEnter(0);
         for (var i = 0; i < 20 && twinStage < 19; ++i)
         {
-            var elapsed = (float)(_now - twinEntered).TotalSeconds;
+            var elapsed = (float)(currentTime - twinEntered).TotalSeconds;
             var boss = _actors.GetValueOrDefault(PrimaryId);
             var advance = twinStage switch
             {
@@ -70,20 +70,20 @@ internal sealed partial class DungeonEncounter
             foreach (var key in _casts.Where(p => p.Value.Rule.Action == 1249).Select(p => p.Key).ToArray()) _casts.Remove(key);
         }
         twinStage = stage;
-        twinEntered = _now;
+        twinEntered = currentTime;
         if (stage is 0 or 18)
         {
-            twinNextPlummet = _now.AddSeconds(6.5);
-            twinNextSentence = _now.AddSeconds(18);
+            twinNextPlummet = currentTime.AddSeconds(6.5);
+            twinNextSentence = currentTime.AddSeconds(18);
             twinTankedByOT = false; twinSentenceHits = 0; twinSentenceCasts.Clear();
         }
         if (stage == 1)
         {
-            twinNextFireball = _now.AddSeconds(7.5);
-            twinNextConflag = _now.AddSeconds(29);
+            twinNextFireball = currentTime.AddSeconds(7.5);
+            twinNextConflag = currentTime.AddSeconds(29);
         }
         if (stage == 9) twinAddsActive = true;
-        if (stage == 17) { twinProfusionAt = _now.AddSeconds(6.7); twinProfusionHits = 0; }
+        if (stage == 17) { twinProfusionAt = currentTime.AddSeconds(6.7); twinProfusionHits = 0; }
         if (stage == 19) { twinLiquidTarget = 0; twinHatchTarget = 0; twinLiquidHits = 0; twinPuddles.Clear(); }
     }
 

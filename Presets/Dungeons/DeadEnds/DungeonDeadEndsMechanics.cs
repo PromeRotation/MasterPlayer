@@ -107,7 +107,7 @@ internal sealed partial class DungeonEncounter
             for (var i = 0; i < Math.Min(line.Left, 5); ++i)
             {
                 var at = line.NextAt;
-                if (i > 0) at = (at > _now ? at : _now).AddSeconds(2 * i);
+                if (i > 0) at = (at > currentTime ? at : currentTime).AddSeconds(2 * i);
                 deadEndsExaAoes.Add(new($"deadends/exa/{line.Id}/{i}", "风向连续瘴气", new CircleTemplate(6), line.Next + line.Advance * i, Activation: at));
             }
         }
@@ -144,7 +144,7 @@ internal sealed partial class DungeonEncounter
         if (!members.Any(a => HasStatus(a, 2966))) deadEndsSolitude = 0;
         else if (deadEndsSolitude == 0)
         {
-            var first = members.First(a => HasStatus(a, 2966)); deadEndsSolitude = first.Id; deadEndsSolitudeAt = _now.AddSeconds(5);
+            var first = members.First(a => HasStatus(a, 2966)); deadEndsSolitude = first.Id; deadEndsSolitudeAt = currentTime.AddSeconds(5);
         }
         if (deadEndsElimination is { } bait && (!_actors.TryGetValue(bait.Source, out var source) || source.Dead
             || !_actors.TryGetValue(bait.TargetId, out var target) || target.Dead)) deadEndsElimination = null;

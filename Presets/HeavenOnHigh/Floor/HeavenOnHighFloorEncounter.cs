@@ -6,8 +6,8 @@ namespace MasterPlayer.Mechanics.HeavenOnHigh;
 
 internal sealed class HeavenOnHighFloorEncounter : DeepDungeonFloorEncounter
 {
-    internal static uint[] SpecialActions => [6351, 12174, 12322, 12357, 12261, 12416, 12442, 12415, 12432];
-    internal static uint[] Territories => [770, 771, 772, 782, 773, 783, 774, 784, 775, 785];
+    internal static readonly uint[] SpecialActions = [6351, 12174, 12322, 12357, 12261, 12416, 12442, 12415, 12432];
+    internal static readonly uint[] Territories = [770, 771, 772, 782, 773, 783, 774, 784, 775, 785];
     internal static bool OwnsTerritory(uint territory) => Territories.Contains(territory);
 
     protected override void AddZone(PalaceTrashCaster source, DateTime now)

@@ -98,7 +98,7 @@ internal sealed partial class DungeonEncounter
             if (positions == null) return;
             for (var i = 0; i < positions.Length; ++i)
                 aitiascopeShrapnel.Add(new($"aitiascope/shrapnel/{i}", "连续弹片爆炸", new CircleTemplate(6),
-                    new(positions[i].X, Arena.Position.Y, positions[i].Y), Activation: _now.AddSeconds(8)));
+                    new(positions[i].X, Arena.Position.Y, positions[i].Y), Activation: currentTime.AddSeconds(8)));
         }
     }
 

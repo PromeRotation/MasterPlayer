@@ -34,13 +34,13 @@ internal sealed partial class DungeonEncounter
                 var position = QuantizedDungeonPosition(actor.Position);
                 if (actor.Oid == 0x4181)
                     valigLightning.Add(new($"valig/lightning/{++valigKey}", "秘雷", RayRectangleTemplate.Symmetric(5, 50),
-                        position, actor.Rotation, Activation: _now.AddSeconds(8.6)));
+                        position, actor.Rotation, Activation: currentTime.AddSeconds(8.6)));
                 if (actor.Oid == 0x4493)
                 {
                     valigChilling.Add(new($"valig/chilling/{++valigKey}", "冰灾十字", new DungeonCrossTemplate(40, 2.5f),
-                        position, -.003f * (MathF.PI / 180), Activation: _now.AddSeconds(7.1)));
+                        position, -.003f * (MathF.PI / 180), Activation: currentTime.AddSeconds(7.1)));
                     valigChilling.Add(new($"valig/chilling/{++valigKey}", "冰灾斜十字", new DungeonCrossTemplate(40, 2.5f),
-                        position, 44.998f * (MathF.PI / 180), Activation: _now.AddSeconds(7.1)));
+                        position, 44.998f * (MathF.PI / 180), Activation: currentTime.AddSeconds(7.1)));
                 }
             }
         }

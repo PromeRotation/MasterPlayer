@@ -47,7 +47,7 @@ internal sealed partial class DungeonEncounter
         if (territory != EurekaOrthosCatalog.TWINTANIA || !cast.Observed) return;
         if (cast.Rule.Action is 31468 or 31471)
         {
-            (cast.Rule.Action == 31468 ? eurekaTwister : eurekaDiveTwister).Finish(_now, EurekaAliveParty());
+            (cast.Rule.Action == 31468 ? eurekaTwister : eurekaDiveTwister).Finish(currentTime, EurekaAliveParty());
             eurekaTwisterInputs.Remove(cast.Source);
         }
         if (cast.Rule.Action == 31471)
@@ -66,8 +66,8 @@ internal sealed partial class DungeonEncounter
     {
         if (territory != EurekaOrthosCatalog.TWINTANIA || Active == null || eurekaWiping) return;
         var hasTwisters = _actors.Values.Any(a => a.Oid == 0x1E8910);
-        eurekaTwister.Update(_now, hasTwisters, EurekaAliveParty());
-        eurekaDiveTwister.Update(_now, hasTwisters, EurekaAliveParty());
+        eurekaTwister.Update(currentTime, hasTwisters, EurekaAliveParty());
+        eurekaDiveTwister.Update(currentTime, hasTwisters, EurekaAliveParty());
     }
 
     private void EurekaTimeline(ulong source, uint timeline)
@@ -77,12 +77,12 @@ internal sealed partial class DungeonEncounter
         if (timeline == 0x1E3A) eurekaDivePreparing = true;
         else if (timeline == 0x1E43 && eurekaDivePreparing)
             eurekaDive = new("eureka/dive", "Twisting Dive", RayRectangleTemplate.Symmetric(15, 50),
-                QuantizedDungeonPosition(actor.Position), actor.Rotation, Activation: _now.AddSeconds(6.9d));
+                QuantizedDungeonPosition(actor.Position), actor.Rotation, Activation: currentTime.AddSeconds(6.9d));
     }
 
     internal void UpdateEurekaFrame(DateTime now)
     {
-        _now = now;
+        currentTime = now;
         EurekaUpdate();
         if (territory == EurekaOrthosCatalog.TWINTANIA) TrialVoidzoneObserve();
     }

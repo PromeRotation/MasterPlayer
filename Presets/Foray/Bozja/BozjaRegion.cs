@@ -29,6 +29,10 @@ internal sealed class BozjaRegion(uint territory = BozjaCatalog.TERRITORY, strin
         foreach (var model in models) model.ContentFinderId = cfc;
         foreach (var model in models) model.BeginCll3Frame();
         foreach (var model in models) model.Advance(now);
+        // Aloalo's Feed retains the creation SpawnIndex until an actual removal.
+        if (Encounters.Any(e => e.IsCriterionAloaloFront))
+            input = input.Select(a => actors.TryGetValue(a.Id, out var previous)
+                ? a with { ObjectIndex = previous.Actor.ObjectIndex } : a).ToArray();
         var present = input.ToDictionary(a => a.Id);
         foreach (var old in actors.Where(kv => !present.TryGetValue(kv.Key, out var next)
             || BozjaEncounter.NewActor(kv.Value.Actor, next)).Select(kv => kv.Key).ToArray())
@@ -106,15 +110,20 @@ internal sealed class BozjaRegion(uint territory = BozjaCatalog.TERRITORY, strin
         => model == null ? 0 : model.Active ? 4
             : model.Primary is { Destroyed: false, Actor: { Dead: false, Targetable: true } } ? 3 : 1;
 
-    internal void Director(uint command)
+    internal void Director(uint command, uint param1 = 0, uint param2 = 0)
     {
-        foreach (var model in Encounters) model.Director(command);
+        foreach (var model in Encounters) model.Director(command, param1, param2);
         Reconcile();
     }
 
-    internal void Effect(ulong source, uint action, ulong target = 0, Vector3? position = null)
+    internal void Effect(ulong source, uint action, ulong target = 0, Vector3? position = null, uint globalSequence = 0, ushort? rotationInt = null, int targetCount = 0, ulong[]? targets = null)
     {
-        foreach (var model in Encounters) model.Effect(source, action, target, position);
+        foreach (var model in Encounters) model.Effect(source, action, target, position, globalSequence, rotationInt, targetCount, targets);
+    }
+
+    internal void CrescentCursedPlayerEffect(MasterPlayer.Scripting.NativeActionEffectEvent effect)
+    {
+        foreach (var model in Encounters) model.CrescentCursedPlayerEffect(effect);
     }
 
     internal void Tether(ulong source, uint id, ulong target)
@@ -132,6 +141,23 @@ internal sealed class BozjaRegion(uint territory = BozjaCatalog.TERRITORY, strin
         foreach (var model in Encounters) model.Icon(source, icon, target);
     }
 
+    internal void TargetVfx(ulong source, uint id)
+    {
+        foreach (var model in Encounters.Where(m => m.IsMerchantDarya)) model.TargetVfx(source, id);
+        foreach (var model in Encounters.Where(m => m.IsAd01Darya)) model.Ad01DaryaVfx(source, id);
+        foreach (var model in Encounters.Where(m => m.IsC01AmtDarya)) model.C01AmtTargetVfx(source, id);
+    }
+
+    internal void PlayActionTimeline(ulong source, ushort id)
+    {
+        foreach (var model in Encounters) model.PlayActionTimeline(source, id);
+    }
+
+    internal void PlayActionTimelineSync(ulong source, IReadOnlyList<(ulong InstanceId, ushort Id)> events)
+    {
+        foreach (var model in Encounters) model.PlayActionTimelineSync(source, events);
+    }
+
     internal void Clear()
     {
         foreach (var model in Encounters) model.Clear();
@@ -143,8 +169,26 @@ internal sealed class BozjaRegion(uint territory = BozjaCatalog.TERRITORY, strin
         managerPlayer = 0;
     }
 
+    internal void EState(ulong source, ushort state)
+    {
+        foreach (var model in Encounters)
+        {
+            model.ControlEState(source, state);
+            model.ObserveDawntrailSavageEState(source, state);
+        }
+    }
+
     internal void MapEffect(byte index, uint state)
     {
         foreach (var model in Encounters) model.MapEffect(index, state);
+    }
+
+    internal void NpcYell(ulong source, ushort id)
+    {
+        foreach (var model in Encounters)
+        {
+            model.ForkedBloodNpcYell(source, id);
+            model.ObserveStormbloodUltimateNpcYell(source, id);
+        }
     }
 }

@@ -113,7 +113,7 @@ internal sealed partial class DungeonEncounter
         if (Active.BossOid == 0x1434 && !arbInitialBuster)
         {
             arbInitialBuster = true;
-            ArboretumTankbuster(_now.AddSeconds(3.1));
+            ArboretumTankbuster(currentTime.AddSeconds(3.1));
         }
         foreach (var actor in _actors.Values)
         {
@@ -128,8 +128,8 @@ internal sealed partial class DungeonEncounter
             if (Active.BossOid != 0x1434 || actor.Oid != 0x1435) continue;
             if (actor.AnimationState1 == 1)
             {
-                arbMildew[actor.Id] = (QuantizedDungeonPosition(actor.Position), _now.AddSeconds(10));
-                if (arbBuster == null && _actors.Values.Count(a => a.Oid == 0x1435) == 5) ArboretumTankbuster(_now.AddSeconds(8.1));
+                arbMildew[actor.Id] = (QuantizedDungeonPosition(actor.Position), currentTime.AddSeconds(10));
+                if (arbBuster == null && _actors.Values.Count(a => a.Oid == 0x1435) == 5) ArboretumTankbuster(currentTime.AddSeconds(8.1));
             }
             else arbMildew.Clear();
         }
@@ -139,7 +139,7 @@ internal sealed partial class DungeonEncounter
             var zones = _actors.Values.Where(a => a.Oid == 0x1E8FCA && a.EventState != 7 && !a.Dead).ToArray();
             arbPoison.RemoveAll(p => zones.Any(z => Vector2.DistanceSquared(new(p.Position.X, p.Position.Z), new(z.Position.X, z.Position.Z)) <= 4));
         }
-        foreach (var id in arbPetals.Where(p => p.Value.AddSeconds(2) <= _now || !_actors.TryGetValue(p.Key, out var a) || a.Dead).Select(p => p.Key).ToArray())
+        foreach (var id in arbPetals.Where(p => p.Value.AddSeconds(2) <= currentTime || !_actors.TryGetValue(p.Key, out var a) || a.Dead).Select(p => p.Key).ToArray())
             arbPetals.Remove(id);
         if (arbBuster != null && (!_actors.TryGetValue(arbBuster.TargetId, out var victim) || victim.Dead)) arbBuster = null;
     }

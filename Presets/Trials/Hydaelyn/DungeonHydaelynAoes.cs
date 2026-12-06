@@ -23,7 +23,7 @@ internal sealed partial class DungeonEncounter
             var wave = hydaWaves[i].Actor;
             yield return new($"hyda/wave/{i}", "光波", new RectangleTemplate(16, 28),
                 wave.Position + new Vector3(MathF.Sin(wave.Rotation), 0, MathF.Cos(wave.Rotation)) * 2,
-                wave.Rotation, Activation: _now.AddSeconds(1.1));
+                wave.Rotation, Activation: currentTime.AddSeconds(1.1));
         }
         foreach (var bait in hydaBaits.Where(b => !b.Source.Actor.Dead))
         {

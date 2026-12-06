@@ -28,7 +28,13 @@ internal sealed class BozjaVirtueTowerGeometry(BozjaZone zone, Vector3 center, f
         if (length == 0) return false;
         var cuts = new List<double> { 0, 1 };
         AddIntersections(Position, radius + 1 + epsilon);
-        foreach (var p in zone.Join ?? []) AddIntersections(p, Math.Max(0, zone.JoinRadius - epsilon));
+        foreach (var (p, r) in zone.JoinCircles)
+        {
+            AddIntersections(p, Math.Max(0, r - epsilon));
+            // Exactly-one safety also ends when approaching another circle
+            // from outside. Include both sides of its boundary tolerance.
+            if (zone.ExclusiveJoin) AddIntersections(p, r + epsilon);
+        }
         cuts.Sort();
         for (var i = 1; i < cuts.Count; ++i)
         {
@@ -59,11 +65,32 @@ internal sealed class BozjaVirtueTowerGeometry(BozjaZone zone, Vector3 center, f
 
     private IReadOnlyList<IReadOnlyList<Vector3>> BuildContours(int segments)
     {
-        // Subtract the union, so overlapping safe circles have no internal
-        // boundary vertices for the rasterizer to mistake for dangerous cells.
+        // Subtract the allowed region, preserving overlap danger for exclusive
+        // joins and removing internal boundaries for ordinary tower unions.
         var clipper = new Clipper64();
         clipper.AddSubject([Circle(Position, radius + 1)]);
-        clipper.AddClip(new Paths64((zone.Join ?? []).Distinct().Select(p => Circle(p, zone.JoinRadius))));
+        var candidates = zone.ExclusiveJoin ? zone.JoinCircles : zone.JoinCircles.Distinct();
+        if (zone.JoinRadii != null)
+            candidates = candidates.Where(c => float.IsFinite(c.Center.X) && float.IsFinite(c.Center.Z) && float.IsFinite(c.Radius));
+        var circles = new Paths64(candidates.Select(c => Circle(c.Center, c.Radius)));
+        if (zone.ExclusiveJoin && circles.Count > 1)
+        {
+            // SDOutsideOfUnion accepts exactly one candidate, including repeated
+            // circles. Preserve overlap danger in the rasterized contour too.
+            var safe = new Paths64();
+            for (var i = 0; i < circles.Count; ++i)
+            {
+                var candidate = new Clipper64();
+                candidate.AddSubject([circles[i]]);
+                candidate.AddClip(new Paths64(circles.Where((_, j) => j != i)));
+                var unique = new Paths64();
+                if (!candidate.Execute(ClipType.Difference, FillRule.NonZero, unique))
+                    throw new InvalidOperationException("Exclusive stack candidate contours failed.");
+                safe.AddRange(unique);
+            }
+            clipper.AddClip(safe);
+        }
+        else clipper.AddClip(circles);
         var result = new Paths64();
         if (!clipper.Execute(ClipType.Difference, FillRule.NonZero, result))
             throw new InvalidOperationException("Virtue tower complement contours failed.");

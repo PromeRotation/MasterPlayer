@@ -1,6 +1,56 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
+if (args.Length == 3 && args[0] == "--thundergod-arena")
+{
+    NativeDungeonArenaExport.RunThunderGod(args[1], args[2]);
+    return;
+}
+if (args.Length == 3 && args[0] == "--xun-arena")
+{
+    NativeDungeonArenaExport.RunXun(args[1], args[2]);
+    return;
+}
+if (args.Length == 3 && args[0] == "--heavy-flight-arena")
+{
+    NativeDungeonArenaExport.RunHeavyFlight(args[1], args[2]);
+    return;
+}
+if (args.Length == 3 && args[0] == "--superior-flight-arenas")
+{
+    NativeDungeonArenaExport.RunSuperiorFlight(args[1], args[2]);
+    return;
+}
+if (args.Length == 3 && args[0] == "--aegis-arena")
+{
+    NativeDungeonArenaExport.RunAegis(args[1], args[2]);
+    return;
+}
+if (args.Length == 3 && args[0] == "--rhalgr-destroyer-arena")
+{
+    NativeDungeonArenaExport.RunRhalgrDestroyer(args[1], args[2]);
+    return;
+}
+if (args.Length == 3 && args[0] == "--naldthal-arena")
+{
+    NativeDungeonArenaExport.RunNaldthal(args[1], args[2]);
+    return;
+}
+if (args.Length == 3 && args[0] == "--thaliak-data")
+{
+    NativeDungeonArenaExport.RunThaliak(args[1], args[2]);
+    return;
+}
+if (args.Length == 3 && args[0] == "--halone-arenas")
+{
+    NativeDungeonArenaExport.RunHalone(args[1], args[2]);
+    return;
+}
+if (args.Length == 3 && args[0] == "--azeyma-arenas")
+{
+    NativeDungeonArenaExport.RunAzeyma(args[1], args[2]);
+    return;
+}
 if (args.Length == 3 && args[0] == "--arachne-arenas")
 {
     NativeDungeonArenaExport.RunArachne(args[1], args[2]);
@@ -23,6 +73,11 @@ if (args.Length == 3 && args[0] == "--dalriada-spirals")
     return;
 }
 
+if (args.Length == 3 && args[0] == "--criterion-trash-arenas")
+{
+    NativeDungeonArenaExport.Run(args[1], args[2], "criterion-trash");
+    return;
+}
 if (args.Length == 3 && args[0] == "--alliance-standard-arenas")
 {
     NativeDungeonArenaExport.Run(args[1], args[2], "alliance-standard");

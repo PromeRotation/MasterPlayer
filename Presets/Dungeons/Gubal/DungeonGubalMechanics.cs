@@ -91,7 +91,7 @@ internal sealed partial class DungeonEncounter
         if (present && target != 0)
         {
             whaleOilCancelled.Remove(source);
-            whaleOilTethers[source] = (target, timestamp.AddSeconds(5), _now);
+            whaleOilTethers[source] = (target, timestamp.AddSeconds(5), currentTime);
         }
         else
         {
@@ -106,7 +106,7 @@ internal sealed partial class DungeonEncounter
         {
             foreach (var orb in _actors.Values.Where(a => a.Oid == 0x10C4 && !a.Dead))
             {
-                if (whaleOilTethers.TryGetValue(orb.Id, out var previous) && _now < previous.Changed.AddSeconds(.5)) continue;
+                if (whaleOilTethers.TryGetValue(orb.Id, out var previous) && currentTime < previous.Changed.AddSeconds(.5)) continue;
                 var target = orb.Tethers?.GetValueOrDefault(3u) ?? 0;
                 if (target == 0)
                 {
@@ -114,7 +114,7 @@ internal sealed partial class DungeonEncounter
                     whaleOilCancelled.Remove(orb.Id);
                 }
                 else if (!whaleOilCancelled.Contains(orb.Id) && previous.Target != target)
-                    whaleOilTethers[orb.Id] = (target, _now.AddSeconds(5), _now);
+                    whaleOilTethers[orb.Id] = (target, currentTime.AddSeconds(5), currentTime);
             }
             foreach (var source in whaleOilTethers.Keys.Where(id => !_actors.TryGetValue(id, out var a) || a.Dead).ToArray())
                 whaleOilTethers.Remove(source);
@@ -124,7 +124,7 @@ internal sealed partial class DungeonEncounter
         foreach (var actor in _actors.Values.Where(a => !a.Dead))
         {
             if (!gubalSeen.Add(actor.Id)) continue;
-            var birth = gubalBirths.GetValueOrDefault(actor.Id, _now);
+            var birth = gubalBirths.GetValueOrDefault(actor.Id, currentTime);
             if (actor.Oid == 0xEC5)
                 voidSpheres.Add(new(actor.Id, new(3780, 0xEC5, "VoidSpark", new CircleTemplate(8)),
                     QuantizedDungeonPosition(actor.Position), 0, birth, birth.AddSeconds(9.8)));

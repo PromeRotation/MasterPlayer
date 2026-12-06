@@ -1,5 +1,6 @@
 using System.Numerics;
 using MasterPlayer.Mechanics.Dungeons;
+using MasterPlayer.Mechanics.PilgrimsTraverse;
 using MasterPlayer.Replay;
 using MasterPlayer.Spatial.Geometry;
 using MasterPlayer.Spatial.SafeZone;
@@ -16,10 +17,38 @@ internal sealed partial class BozjaEncounter
     internal int VirtueCount(string name) => virtueCounts.GetValueOrDefault(name);
     internal int VirtueCasters(string name) => Casts.Count(c => c.Rule.Component == name);
     internal IEnumerable<IGeometryShape> ConvertNavigation(BozjaZone zone, Vector3 center, float radius)
-        => IsIrminsul && zone.Shape is BozjaMeteorTemplate sight
+        => IsAlthyk && zone.Shape is AlthykRiftTemplate rift
+            ? [new AlthykRiftNavigationGeometry(rift, center, radius)]
+            : IsBomberNormal && zone.Join != null
+            ? [new BozjaVirtueTowerGeometry(zone, center, MathF.Sqrt(2) * radius)]
+            : IsDancingNormal && zone.Join != null
+            ? [new BozjaVirtueTowerGeometry(zone, center, MathF.Sqrt(2) * radius)]
+            : IsShadowLord && zone.Join != null && !zone.Goal
+            ? [new BozjaVirtueTowerGeometry(zone, center, MathF.Sqrt(2) * radius)]
+            : (IsGladiator || IsDancingNormal || IsHowlingNormal || IsBlackCatNormal || IsTyrantNormal) && zone.Shape is MerchantSwordInvertedTemplate
+            ? [new GladiatorInvertedGeometry(zone, center, radius)]
+            : IsGladiator && zone.Shape is BozjaMeteorTemplate meteor
+            ? [new IrminsulSightDangerGeometry(meteor.Geometry, center, MathF.Sqrt(2) * radius)]
+            : IsGeryon && zone.Shape is GeryonKnockbackTemplate or MerchantSwordInvertedTemplate
+            ? [new GeryonKnockbackGeometry(zone, center, radius)]
+            : IsRokkonShishio && zone.Shape is MerchantSwordInvertedTemplate
+            ? [new RokkonShishioQuicksandGeometry(zone, center, radius)]
+            : (IsCriterionAloaloFront || IsCriterionAloalo) && zone.Join != null && !zone.Goal
+            ? [new BozjaVirtueTowerGeometry(zone, center, MathF.Sqrt(2) * radius)]
+            : zone.Shape is TturuhhetsoOrbTemplate orb
+            ? [new TturuhhetsoOrbGeometry(orb, center)]
+            : (IsThaliak || IsAlexanderA32) && zone.Shape is ThaliakTriConeTemplate triangle
+            ? [new ThaliakTriangleNavigationGeometry(triangle, zone.Origin, zone.Rotation)]
+            : IsMateus && zone.Join != null
+            ? [new BozjaVirtueTowerGeometry(zone, center, radius)]
+            : IsHeavyFlight && zone.Shape is PtDonutSectorTemplate
+            ? [new HeavyFlightSectorGeometry(zone, center.Y)]
+            : IsSuperiorFlight && zone.Shape is BozjaSeekerStackTemplate lines
+            ? [new SuperiorFlightLineGeometry(lines, center, radius)]
+            : IsIrminsul && zone.Shape is BozjaMeteorTemplate sight
             ? [new IrminsulSightDangerGeometry(sight.Geometry, center, radius)]
-            : zone.Join != null && (IsVirtue || (IsAllianceStandard || IsArachne) && !zone.Goal
-                && Definition.Rules.Any(r => r.Kind == BozjaRuleKind.Stack && r.Component == zone.Component))
+            : zone.Join != null && (IsVirtue || IsForkedNormalSword && !zone.Goal || (IsAlthyk || IsCrescentCE || IsDawntrailQuest || IsNophica || IsThaliak || IsHalone || IsMenphina || IsNaldthal || IsCompound || IsSuperiorFlight || IsAegis || IsAllianceNox || IsHeavyFlight) && !zone.Goal || (IsAllianceStandard || IsArachne) && !zone.Goal
+                && (Definition.Rules.Any(r => r.Kind == BozjaRuleKind.Stack && r.Component == zone.Component) || IsBlackCatNormal || IsTyrantNormal || IsLindwurmNormal || IsAlexanderA32 || (IsShinryuParadox && zone.Component == "SuperNova")))
             ? [new BozjaVirtueTowerGeometry(zone, center, radius)]
             : zone.Convert(center, radius);
     internal bool VirtueInvalidTower(BozjaRule rule)

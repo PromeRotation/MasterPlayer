@@ -9,12 +9,6 @@ internal static class LapisCatalog
     internal const uint TERRITORY = 1097;
     internal static bool Owns(uint oid) => oid is 0x3D56 or 0x3CFE or 0x3971 or 0x3AE2;
     internal static bool IsCarriage(uint oid) => oid is 0x3D56 or 0x3CE2 or 0x3E9F;
-    internal static uint StunAction(uint job) => job switch
-    {
-        1 or 3 or 19 or 21 or 32 or 37 => 7540,
-        2 or 4 or 20 or 22 or 29 or 30 or 34 or 39 or 41 => 7863,
-        _ => 0,
-    };
     internal static IGeometryShape ShrinkRing(Vector3 center)
     {
         Vector2[] outer = [new(-30, -30), new(30, -30), new(30, 30), new(-30, 30)];

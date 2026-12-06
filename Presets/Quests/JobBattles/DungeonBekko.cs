@@ -48,7 +48,7 @@ internal sealed partial class DungeonEncounter
         if (index < 0) return;
         var ring = bekkoRings[index];
         if (order == 3) bekkoRings.RemoveAt(index);
-        else bekkoRings[index] = (ring.Id, ring.Start, order + 1, _now.AddSeconds(2.5));
+        else bekkoRings[index] = (ring.Id, ring.Start, order + 1, currentTime.AddSeconds(2.5));
     }
 
     private IEnumerable<DungeonAmbientAoe> BekkoAoes()

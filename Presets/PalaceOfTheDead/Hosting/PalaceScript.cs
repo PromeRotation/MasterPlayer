@@ -4,23 +4,18 @@ using MasterPlayer.Mechanics.Dungeons;
 using MasterPlayer.Scripting;
 using MasterPlayer.Settings;
 using MasterPlayer.Spatial.SafeZone;
-using PromeRotation.Data;
-using PromeRotation.Helpers;
 using PromeRotation.LogSystem;
-using PromeRotation.Updaters;
 
 namespace MasterPlayer.Mechanics.PalaceOfTheDead;
 
-public abstract class PalaceScript : MasterPlayerScript
+public abstract class PalaceScript : MasterPlayerScript, IFloorTrapScript
 {
     private readonly PalaceEncounter encounter = new();
     private readonly PalaceFloorHazards floor = new();
-    private readonly PalaceCombatControl control = new();
     private readonly Dictionary<string, (SafeZoneAreaHandle Handle, PalaceArea Area)> output = [];
     private readonly Dictionary<string, DateTime> messages = [];
     private readonly HashSet<string> knockbackLines = [];
     private DateTime nextScan;
-    private DateTime nextInterrupt;
     private bool ownsBoundary;
     private long replayObservationVersion = -1;
     private bool otherBossActive;
@@ -32,7 +27,7 @@ public abstract class PalaceScript : MasterPlayerScript
     public bool TrapHints { get => Settings.GetBool("TrapHints", true); set => Settings.Set("TrapHints", value); }
 
     public bool EncounterActive => encounter.BossActive;
-    public string? PredictedDamageText
+    public override string? PredictedDamageText
     {
         get
         {
@@ -42,9 +37,8 @@ public abstract class PalaceScript : MasterPlayerScript
                 $"{g.Key}：{g.Select(p => p.TargetId).Distinct().Count()}人/{g.Select(p => p.Activation).Distinct().Count()}次"));
         }
     }
-    public string? MechanicHintsText { get; private set; }
-    internal bool HasFloorMap => floor.HasMap;
-    internal void IgnoreNearestFloorTrap()
+    public bool HasFloorMap => floor.HasMap;
+    public void IgnoreNearestFloorTrap()
     {
         if (CurrentPlayer is { } player && floor.IgnoreNearestTrap(player.Position)) Render(CurrentTime);
     }
@@ -52,7 +46,7 @@ public abstract class PalaceScript : MasterPlayerScript
     public override IEnumerable<string> GetMechanisms() => IncludesBossMechanics
         ? ["道中范围与视线", "Boss机制", "战斗控制"] : ["道中范围与视线", "战斗控制"];
 
-    internal bool HandlesCast(LogSystemCastStartEvent cast)
+    public override bool HandlesCast(LogSystemCastStartEvent cast)
     {
         var source = encounter.Actors.FirstOrDefault(a => a.Id == cast.SourceId);
         if (source != null && IsOtherBossCast(source, cast.ActionId)) return false;
@@ -250,12 +244,11 @@ public abstract class PalaceScript : MasterPlayerScript
                 && live.CastTargetObjectId == observed.TargetId
                 && Math.Abs((now.AddSeconds(-live.CurrentCastTime) - observed.StartedAt).TotalSeconds) < .25
                 && encounter.TakeCastCancellation(player.Id);
-            control.Apply(0, forbidden,
-                facing, false, blockCasts: restrictions.BlockCasts, cancelCast: cancelCast,
-                forbiddenAutoAttackTargets: trashEnabled ? encounter.ForbiddenAutoAttackTargets(now) : []);
-            if (trashEnabled && encounter.ZoneMechanicsEnabled && !encounter.BossActive) TryInterrupt(now, player);
+            Hints.SetFacing(facing);
+            Hints.SetAutoAttackRestrictions(trashEnabled ? encounter.ForbiddenAutoAttackTargets(now).ToArray() : []);
+            Hints.SetActionRestrictions(false, restrictions.BlockCasts, cancelCast, forbidden);
         }
-        else control.Clear();
+        else ClearHints();
         var hints = enabled ? encounter.Hints(now, player.Id).ToArray() : [];
         MechanicHintsText = hints.Length == 0 ? null : string.Join("；", hints);
         foreach (var message in hints)
@@ -263,30 +256,17 @@ public abstract class PalaceScript : MasterPlayerScript
             var key = message;
             if (message.EndsWith("s left", StringComparison.Ordinal))
                 key = message[..message.LastIndexOf(' ', message.LastIndexOf(' ') - 1)];
-            if (messages.TryGetValue(key, out var last) && now - last < TimeSpan.FromSeconds(10)) continue;
+            if (messages.TryGetValue(key, out var last) && now >= last && now - last < TimeSpan.FromSeconds(10)) continue;
             messages[key] = now;
             Log(message);
         }
     }
 
-    private void TryInterrupt(DateTime now, ReplayActorState player)
+    private void ClearHints()
     {
-        if (now < nextInterrupt || player.Cast != null) return;
-        var target = encounter.InterruptCandidates.FirstOrDefault(a => !a.Dead);
-        if (target == null) return;
-        uint action = player.ClassJob switch
-        {
-            1 or 3 or 19 or 21 or 32 or 37 => 7538,
-            5 or 23 or 31 or 38 => 7551,
-            _ => 0,
-        };
-        if (action == 0 || !ActionHelper.IsActionAvailableByLevelAndQuest(action) || ActionHelper.GetActionCooldown(action) > 0
-            || System.Numerics.Vector3.Distance(player.Position, target.Position) > (action == 7538 ? 3 : 25) + target.HitboxRadius) return;
-        nextInterrupt = now.AddSeconds(.5);
-        ActionUpdaterRouter.UseAction(new PAction(action, PromeRotation.Data.ActionType.OffGcd, ActionTargetType.Self)
-        {
-            NetworkTid = (uint)target.Id,
-        });
+        Hints.ClearFacing();
+        Hints.ClearActionRestrictions();
+        Hints.SetAutoAttackRestrictions();
     }
 
     private void Remove(string key)
@@ -302,7 +282,7 @@ public abstract class PalaceScript : MasterPlayerScript
     }
     private void ClearOutput()
     {
-        control.Clear();
+        ClearHints();
         MechanicHintsText = null;
         foreach (var key in knockbackLines) Draw.Remove(key);
         knockbackLines.Clear();
@@ -322,7 +302,7 @@ public abstract class PalaceScript : MasterPlayerScript
     protected override void OnStop() => Clear();
     protected override void OnMovementDisabled()
     {
-        control.Clear();
+        ClearHints();
         MasterPlayerPlugin.Instance?.SafeZone.RequestAutomaticMovement(this, false);
     }
     protected override void OnCurrentPlayerChanged(ulong previous, ulong current)

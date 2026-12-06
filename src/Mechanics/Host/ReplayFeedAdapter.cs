@@ -146,7 +146,7 @@ internal sealed class ReplayFeedAdapter
                 : Math.Clamp((float)(status.ExpiresAt - now).TotalSeconds, 0f, MaxStatusRemainingSeconds);
             statuses[i] = new(i, status.Id, status.Param, status.SourceId, remaining);
         }
-        return new(actor.Id, actor.Oid, spawnIndex, 0, actor.Name, actor.NameId, actor.Kind, actor.SubKind,
+        return new(actor.Id, actor.Oid, spawnIndex, actor.LayoutId ?? 0u, actor.Name, actor.NameId, actor.Kind, actor.SubKind,
             actor.ClassJob, actor.Level, actor.Position, actor.Rotation, actor.HitboxRadius,
             actor.Hp, actor.MaxHp, actor.Shield, actor.Mp, actor.MaxMp,
             actor.Targetable, isAlly, actor.Dead, actor.InCombat,

@@ -40,7 +40,7 @@ internal sealed partial class DungeonEncounter
             foreach (var crystal in eurekaAeturnaCrystals)
                 eurekaShatters.Add(new(++eurekaGeneration, cast, crystal,
                     QuantizedDungeonPosition(crystal.Actor.Position), crystal.Actor.Rotation,
-                    _now, cast.FinishAt.AddSeconds((double).5f), shape));
+                    currentTime, cast.FinishAt.AddSeconds((double).5f), shape));
         }
         else if (cast.Rule.Action == 31445 && eurekaActors.TryGetValue(cast.Source, out var source))
         {

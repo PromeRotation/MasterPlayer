@@ -55,9 +55,9 @@ internal sealed partial class DungeonEncounter
             else current[key] = desired;
         }
         foreach (var (key, target) in underLiveTethers.ToArray())
-            if (current.GetValueOrDefault(key) != target) UnderTether(key.Source, target, key.Id, false, _now, true);
+            if (current.GetValueOrDefault(key) != target) UnderTether(key.Source, target, key.Id, false, currentTime, true);
         foreach (var (key, target) in current)
-            if (underLiveTethers.GetValueOrDefault(key) != target) UnderTether(key.Source, target, key.Id, true, _now, true);
+            if (underLiveTethers.GetValueOrDefault(key) != target) UnderTether(key.Source, target, key.Id, true, currentTime, true);
     }
 
     private void UnderTether(ulong source, ulong target, uint id, bool present, DateTime now, bool fromSnapshot = false)

@@ -214,6 +214,7 @@ public sealed class MasterPlayerPlugin : IPromePlugin
     {
         if (_disposed)
             return;
+        MasterPlayer.Replay.LiveWorldFrameCache.Invalidate();
         if (Svc.ClientState.IsPvP)
         {
             OnEnterPvP();
@@ -308,6 +309,7 @@ public sealed class MasterPlayerPlugin : IPromePlugin
         if (_disposed)
             return;
         _disposed = true;
+        MasterPlayer.Replay.LiveWorldFrameCache.Invalidate();
 
         Svc.ClientState.EnterPvP -= OnEnterPvP;
         Svc.Framework.Update -= OnFrameworkUpdate;

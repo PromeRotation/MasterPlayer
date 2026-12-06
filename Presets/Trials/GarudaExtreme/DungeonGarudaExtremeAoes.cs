@@ -50,7 +50,7 @@ internal sealed partial class DungeonEncounter
                 yield return new("garuda-ex/shield/inside", "进入刺羽护罩", new DonutTemplate(6, 100), shield.Position, Display: false);
             }
         }
-        if (GarudaExAdds && garudaExWheelAt != default && (garudaExWheelAt - _now).TotalSeconds < 3
+        if (GarudaExAdds && garudaExWheelAt != default && (garudaExWheelAt - currentTime).TotalSeconds < 3
             && _actors.GetValueOrDefault(PrimaryId) is { } boss)
             yield return new("garuda-ex/wheel", "邪轮", new CircleTemplate(8.7f), boss.Position,
                 Navigate: boss.TargetId != PlayerId, OutlineOnly: true, Activation: garudaExWheelAt);
@@ -67,7 +67,7 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsGarudaExtreme || Active == null) yield break;
         if (GarudaExAdds && garudaExWheelAt != default)
-            yield return $"邪轮约 {Math.Max((garudaExWheelAt - _now).TotalSeconds, 0):F1} 秒";
+            yield return $"邪轮约 {Math.Max((garudaExWheelAt - currentTime).TotalSeconds, 0):F1} 秒";
         if (player is not { } p) yield break;
         if (garudaExSongAt != null && garudaExLosSafe != null && !garudaExLosSafe.Geometry.Contains(p)
             && Vector2.DistanceSquared(new(p.X, p.Z), new(garudaExLosSafe.Geometry.Position.X, garudaExLosSafe.Geometry.Position.Z)) < 31.7f * 31.7f)

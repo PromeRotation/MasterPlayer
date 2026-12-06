@@ -79,7 +79,7 @@ internal sealed partial class DungeonEncounter
         {
             titaniaFire = true;
             // This fixed delay belongs to the callback, not the historical spell start.
-            titaniaFireAt = _now.AddSeconds((double)2.7f);
+            titaniaFireAt = currentTime.AddSeconds((double)2.7f);
         }
         if (cast.Rule.Action == 15705)
         {

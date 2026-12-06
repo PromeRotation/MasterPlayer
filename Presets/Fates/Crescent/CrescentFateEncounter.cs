@@ -32,6 +32,7 @@ internal sealed partial class CrescentFateEncounter(CrescentFateDefinition defin
         var sourceSlotKnown = sourcePlayerId != 0 && previousSourcePlayerId == sourcePlayerId;
         previousSourcePlayerId = sourcePlayerId;
         var observations = input.ToArray();
+        ObserveFatalAllureStatuses(observations, time);
         var present = observations.ToDictionary(a => a.Id);
         foreach (var old in Actors.Values.Where(a => !present.TryGetValue(a.Actor.Id, out var next)
             || NewActor(a.Actor, next)).ToArray())
@@ -39,6 +40,11 @@ internal sealed partial class CrescentFateEncounter(CrescentFateDefinition defin
             if (old.Cast is { } previous) Finish(old, previous);
             old.Cast = null;
             old.Destroyed = true;
+            if (Active)
+            {
+                RemoveDirectionActor(old.Actor.Id);
+                GardenerActorRemoved(old);
+            }
             Actors.Remove(old.Actor.Id);
         }
         foreach (var actor in observations)
@@ -67,6 +73,11 @@ internal sealed partial class CrescentFateEncounter(CrescentFateDefinition defin
                     }
                     else pending.Add(shell);
                 }
+            }
+            if (Active && actor.Dead && !shell.Actor.Dead)
+            {
+                RemoveDirectionActor(actor.Id);
+                GardenerActorDeath(actor.Id);
             }
             shell.Actor = actor with { TargetId = Sanitize(actor.TargetId) };
             var cast = NativeNpc(actor) && actor.Cast?.IsSpell == true ? actor.Cast : null;
@@ -143,6 +154,11 @@ internal sealed partial class CrescentFateEncounter(CrescentFateDefinition defin
                     if (NativeNpc(shell.Actor)) Created(shell, rule);
                     if (shell.Cast != null) Start(shell, rule);
                     foreach (var status in shell.Statuses.OfType<ReplayStatus>()) Gain(shell, status, rule);
+                    if (shell.Actor.Dead)
+                    {
+                        RemoveDirectionActor(shell.Actor.Id, rule);
+                        GardenerActorDeath(shell.Actor.Id);
+                    }
                 }
         }
         UpdateArena(fate);
@@ -235,6 +251,7 @@ internal sealed partial class CrescentFateEncounter(CrescentFateDefinition defin
     internal void Advance(DateTime time)
     {
         now = time;
+        fatalAllurePending.Advance(time);
         foreach (var old in Actors.Values)
         {
             if (old.Cast != null && time > old.Clock)
@@ -244,13 +261,14 @@ internal sealed partial class CrescentFateEncounter(CrescentFateDefinition defin
     }
 
     internal CrescentFateCast[] Gazes(ReplayActorState player)
-        => Casts.Where(c => c.Rule.Kind == CrescentFateRuleKind.Gaze
-            && Vector2.DistanceSquared(Xz(player.Position), Xz(c.Origin)) <= c.Rule.GazeRange * c.Rule.GazeRange).ToArray();
+        => VisibleGazes().Where(c => Vector2.DistanceSquared(Xz(player.Position), Xz(c.Origin)) <= c.Rule.GazeRange * c.Rule.GazeRange).ToArray();
 
     internal float? Facing(ReplayActorState player)
-        => DungeonFacingDirections.Solve(Gazes(player).Where(c => c.Activation <= now.AddSeconds(.75))
-            .Select(c => (MathF.Atan2(c.Origin.X - player.Position.X, c.Origin.Z - player.Position.Z), MathF.PI / 4)).ToArray(),
-            player.Rotation);
+        => Definition.Name == "InconstantGardener"
+            ? EvaluateGardenerMarch(player).Facing
+            : DungeonFacingDirections.Solve(Gazes(player).Where(c => c.Activation <= now.AddSeconds(.75))
+                .Select(c => GazeDirection(c, player)).ToArray(),
+                player.Rotation);
 
     internal void Reset()
     {
@@ -258,16 +276,22 @@ internal sealed partial class CrescentFateEncounter(CrescentFateDefinition defin
         Casts.Clear();
         concentricDisplay.Clear();
         freefallSequences.Clear();
+        directionSequences.Clear();
+        ResetWaves();
+        swipeFirstActivation = default;
         puddleSequences.Clear();
         cachedFateId = 0;
         Radius = 30;
         Center = Primary?.Actor.Position ?? default;
         bigFanSeen = false;
+        fatalAllureDarkMistDone = false;
+        ClearInconstantGardener();
     }
 
     internal void Clear()
     {
         Reset();
+        fatalAllurePending.Clear();
         Actors.Clear();
         pending.Clear();
         Primary = null;

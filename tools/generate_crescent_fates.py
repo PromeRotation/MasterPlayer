@@ -10,6 +10,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "MechanicRuntime/Upstream/Modules/Dawntrail/Foray/FATE"
 HASHES = {
+    "WavedAway.cs": "357231816dbd846e4056e578f051d45cc8f00da22de95d719dbaf035a3c1eae2",
+    "NH111RegnantChimera.cs": "1d00e9cb13e36fcab455d1770a33c4e1e1fe6b8db559bb95a278aebc7343cb1d",
+    "RagingThrall.cs": "c56d00b17d108e471e15f70cc1e3aaa879da71b418e5b15a6e586db35aebb5e9",
+    "GoldenGuardian.cs": "00c8100b6b078fe4c99bfc2ffca84e2bebcb822b83446aacea5a09daf67f3a55",
+    "RoughWaters.cs": "f9ee95202c4a00b739af4bd6c5792d16212361524895825c1a25c4afff2ccfd8",
+    "BrainDrain.cs": "66eabd9e75a73e0406d6a58bf3c84e10e60641874700fd74bbdf3a89995b7a61",
     "TheWingedTerror.cs": "381c10795e9f2385f250be6996119fca4aa817bcb5a0006e702ef8675d67bb2b",
     "CrescentGremlin.cs": "ebe7b6ae60c6895e02cc6f93808d76f21b708e350689e8bc2df721773fc5683b",
     "CrescentFan.cs": "98fee0def06345d7ac07ea40cf9f34d556065b02199ec30f0964b578aeabcd41",
@@ -131,6 +137,54 @@ MODULES = [
         ("HallOfSorrow", [42183], "new CircleTemplate(10)"),
         ("MenaceCharge", [42179, 42180], "new CircleTemplate(20)", "DelayedChargeCircle"),
     ]),
+    ("BrainDrain", '进化的毒鸟——高等魔鸟', 1252, 1018, 1967, 0x4737, False, [
+        ("ZombieScales", [42000, 42001], "new FanTemplate(40, MathF.PI / 4)", "Aoe", 0, 6, 2),
+        ("AeroII", [42018], "new CircleTemplate(4)"),
+        ("ZombieBreath", [42004], "new FanTemplate(40, MathF.PI)"),
+        ("QuarryLake", [42003], "null", "Gaze", 40),
+        ("BreathWing", [42007], "null", "Raidwide"),
+        ("TripleFlightCyclone", [42012, 42011, 42009, 42013, 42014], "null", "TripleFlight"),
+    ]),
+    ("GoldenGuardian", "古代怪石——金色石面", 1252, 1018, 1963, 0x471A, False, [
+        ("FlamingEpigraph", [41803], "new FanTemplate(60, MathF.PI / 3)", "Aoe", 0, 4, 2),
+        ("FlaringEpigraph", [41809], "null", "Raidwide"),
+        ("Epigraph", [41790], "RayRectangleTemplate.Symmetric(5, 45)"),
+        ("EpigraphicFireII", [41805], "new CircleTemplate(5)"),
+        ("ErosiveEye", [41792, 41793, 41794, 41795], "null", "FifoGaze", 50),
+        ("TongueLickOfFlameInOut", [41800, 41798], "new DonutTemplate(10, 40)", "TwoConcentric"),
+        ("TongueLickOfFlameOutIn", [41797, 41801], "new CircleTemplate(10)", "TwoConcentric"),
+    ]),
+    ("RoughWaters", "涌潮海魔——纳木", 1252, 1018, 1962, 0x4718, False, [
+        ("TwinTentacle", [41779, 41781, 41780, 41782], "new FanTemplate(60, MathF.PI)", "TwinTentacle"),
+        ("EncroachingTwinTides", [41777, 41775], "new DonutTemplate(10, 40)", "TwoConcentric"),
+        ("RecedingTwinTides", [41774, 41778], "new CircleTemplate(10)", "TwoConcentric"),
+        ("VoidWaterIII", [41784], "new CircleTemplate(6)"),
+        ("VoidWaterIV", [41786], "null", "Raidwide"),
+        ("Tideline", [41771, 41772], "null", "Tideline"),
+    ]),
+    ("RegnantChimera", "水边暴君——统领奇美拉", 1346, 1093, 2076, 0x4C7D, False, [
+        ("DragonsBreathSequence", [48629, 48630, 49747], "new FanTemplate(30, 120f * (MathF.PI / 180f))", "OrderedBreath"),
+        ("IceBreathSequence", [48631, 48632, 49748], "new FanTemplate(30, 120f * (MathF.PI / 180f))", "OrderedBreath"),
+        ("Duobreath", [50111, 50112, 50115, 50116], "new FanTemplate(40, MathF.PI)", "OrderedBreath"),
+        ("IceRoar", [48635], "new CircleTemplate(12)", "IceOrbs"),
+        ("ChaoticChorus", [50114], "new CircleTemplate(6)"),
+        ("RamsVoice", [48633], "new CircleTemplate(9)", "RetainedCircle"),
+        ("DragonsVoice", [48634, 48636], "new DonutTemplate(8, 30)"),
+    ]),
+    ("Machetaur", "暴力牛魔——好战弥诺陶洛斯", 1346, 1093, 2074, 0x4C26, False, [
+        ("OctupleSwipe", [47600, 47601, 47604, 47605, 47602], "new FanTemplate(40, MathF.PI / 2)", "OctupleSwipe"),
+        ("FocusedTremor", [48374], "null", "Raidwide"),
+        ("FocusedTremorCircle", [47607, 47608, 47609], "null", "SortedTremor"),
+        ("BruntOfTheBattlefield", [48373], "new CircleTemplate(10)"),
+        ("Uplift", [47611], "new CircleTemplate(6)"),
+    ]),
+    ("WavedAway", "历战水马——凯尔派总领", 1346, 1093, 2077, 0x4B1F, False, [
+        ("WaveWhistle", [47383], "RayRectangleTemplate.Symmetric(50, 25)"),
+        ("WaterIV", [47386], "null", "Raidwide"),
+        ("BloodyPuddle", [47385], "new CircleTemplate(8)", "DangerAoe"),
+        ("StormWaveStart", [47387], "RayRectangleTemplate.Symmetric(10, 50)", "StormWaveStart"),
+        ("StormWave", [47387, 47388], "new RectangleTemplate(5, 50)", "StormWave"),
+    ]),
 ]
 
 
@@ -150,7 +204,8 @@ def outputs():
             component, actions, shape, *extra = rule
             kind = extra[0] if extra else "Aoe"
             radius = extra[1] if len(extra) > 1 else 0
-            lines.append(f'            new("{component}", [{", ".join(map(str, actions))}], {shape}, CrescentFateRuleKind.{kind}, {radius}),')
+            limits = f", {extra[2]}, {extra[3]}" if len(extra) > 2 else ""
+            lines.append(f'            new("{component}", [{", ".join(map(str, actions))}], {shape}, CrescentFateRuleKind.{kind}, {radius}{limits}),')
         lines.extend(["        ]),"])
         result[f"Presets/Fates/Crescent/Entries/{name}.cs"] = f'''// Generated by tools/generate_crescent_fates.py.
 using MasterPlayer.Mechanics.Fates;

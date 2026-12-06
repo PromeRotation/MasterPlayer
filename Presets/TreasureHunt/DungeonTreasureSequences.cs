@@ -51,7 +51,7 @@ internal sealed partial class DungeonEncounter
             if (index < 0) treasureSweeps.Add(line);
             else treasureSweeps[index] = line;
             treasureSequenceCasts[cast.Source] = line.Id;
-            RebuildTreasureSweepAoes(_now);
+            RebuildTreasureSweepAoes(currentTime);
         }
     }
 

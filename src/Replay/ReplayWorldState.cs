@@ -31,6 +31,8 @@ public sealed record ReplayActorState
     public uint Oid { get; init; }
     public uint NameId { get; init; }
     public uint? FateId { get; init; }
+    public uint? LayoutId { get; init; }
+    public byte? ForayLevel { get; init; }
     public string Name { get; init; } = "";
     public byte Kind { get; init; }
     public byte SubKind { get; init; }

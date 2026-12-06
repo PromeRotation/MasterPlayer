@@ -72,7 +72,7 @@ internal sealed partial class DungeonEncounter
         {
             Vector3[] positions = [new(94, 0, 90), new(106, 0, 90), new(94, 0, 100), new(106, 0, 100)];
             var position = positions[index - 0x1A] with { Y = Arena?.Position.Y ?? 0 };
-            necronTowers.Add((index, QuantizedDungeonPosition(position), _now.AddSeconds(15), ++necronKey));
+            necronTowers.Add((index, QuantizedDungeonPosition(position), currentTime.AddSeconds(15), ++necronKey));
             ++necronTowersAdded;
         }
         else if (state is 0x00080004 or 0x08000400)

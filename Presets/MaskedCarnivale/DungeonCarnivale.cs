@@ -680,8 +680,8 @@ internal sealed partial class DungeonEncounter
         {
             var current = _actors.GetValueOrDefault(cast.Source)?.Cast;
             var activation = current?.Action == cast.Rule.Action ? current.FinishAt : cast.FinishAt;
-            if (Active?.BossOid is 0x26FE or 0x2732 or 0x2739 or 0x2C58 && activation < _now.AddSeconds((double).3f))
-                activation = _now.AddSeconds((double).3f);
+            if (Active?.BossOid is 0x26FE or 0x2732 or 0x2739 or 0x2C58 && activation < currentTime.AddSeconds((double).3f))
+                activation = currentTime.AddSeconds((double).3f);
             foreach (var actor in _actors.Values.Where(a => !a.Dead && a.PartySlot is >= 0 and < 64))
                 yield return new(actor.Id, actor.PartySlot, actor.PartyRole, actor.Name, activation, "Raidwide");
         }

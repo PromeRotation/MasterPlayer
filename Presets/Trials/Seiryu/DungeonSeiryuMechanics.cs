@@ -52,7 +52,7 @@ internal sealed partial class DungeonEncounter
                 seiryuDestroyed.Remove(actor.Id);
                 if (actor.Oid == 0x1EAA3C)
                 {
-                    var birth = seiryuBirths.GetValueOrDefault(actor.Id, (_now, int.MaxValue));
+                    var birth = seiryuBirths.GetValueOrDefault(actor.Id, (currentTime, int.MaxValue));
                     seiryuTowers.Add((actor.Id, QuantizedDungeonPosition(actor.Position),
                         birth.Item1.AddSeconds(7.8), ++seiryuKey, birth.Item2));
                 }
@@ -64,7 +64,7 @@ internal sealed partial class DungeonEncounter
                 GeometryTemplate? shape = actor.ModelState switch { 32 => new CircleTemplate(12), 33 => new DonutTemplate(7, 30), _ => null };
                 if (shape != null)
                     seiryuSigil = new("seiryu/sigil", "阴阳与蛇眼之印", shape,
-                        QuantizedDungeonPosition(actor.Position), Activation: _now.AddSeconds(5.6));
+                        QuantizedDungeonPosition(actor.Position), Activation: currentTime.AddSeconds(5.6));
             }
             seiryuModels[actor.Id] = model;
         }
@@ -169,7 +169,7 @@ internal sealed partial class DungeonEncounter
                 TargetDestroyed = seiryuLines[i].TargetDestroyed || seiryuLines[i].Target.Id == source };
         for (var i = 0; i < seiryuSpreads.Count; ++i)
             if (seiryuSpreads[i].Target.Id == source) seiryuSpreads[i] = seiryuSpreads[i] with { Destroyed = true };
-        if (seiryuTethers.Remove(source, out var old)) SeiryuTetherChange(source, old, false, _now);
+        if (seiryuTethers.Remove(source, out var old)) SeiryuTetherChange(source, old, false, currentTime);
         seiryuTetherPending.Remove(source);
         seiryuSeen.Remove(source); seiryuBirths.Remove(source); seiryuModels.Remove(source);
     }

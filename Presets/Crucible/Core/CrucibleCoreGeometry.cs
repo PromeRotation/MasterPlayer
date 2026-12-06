@@ -5,10 +5,11 @@ using MasterPlayer.Spatial.SafeZone;
 namespace MasterPlayer.Mechanics.Crucible;
 
 // 斗兽共用几何类型：雷达、跟随安全检查和躲避膨胀也会用到。
-internal sealed record ResolvedGeometryTemplate(IGeometryShape Shape) : GeometryTemplate
+internal sealed record ResolvedGeometryTemplate(IGeometryShape Shape) : GeometryTemplate, IDangerInflatableTemplate
 {
     public override GeometryKind Kind => Shape.Kind;
     public override IGeometryShape Resolve(Vector3 position, float rotation, float? lengthOverride) => Shape;
+    GeometryTemplate IDangerInflatableTemplate.Inflate(float margin) => Inflate(margin);
     public ResolvedGeometryTemplate Inflate(float margin) => new(Shape switch
     {
         CircleGeometry c => new CircleGeometry(c.Position, c.Radius + margin),

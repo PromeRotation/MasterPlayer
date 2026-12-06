@@ -54,7 +54,16 @@ internal sealed partial class BozjaEncounter
                     .OrderBy(p => p.Slot).FirstOrDefault(p => p.EntityId == id)?.Slot ?? -1, Activation(actor)));
         }
         else if (rule.Kind == BozjaRuleKind.CastGaze)
-            Eyes.Add(new(++serial, spell.Location with { Y = 0 }, Activation(actor), false, actor.Actor.Id, Precise: IsAlbeleo || IsAllianceTrash, Range: rule.GazeRange));
+        {
+            if (IsAwakenedHydra)
+            {
+                if (!spell.EffectSeen)
+                    Eyes.Add(new(++serial, actor.Actor.Position with { Y = 0 }, Activation(actor, -.75f),
+                        false, actor.Actor.Id, Precise: true, Range: rule.GazeRange, Rule: rule));
+            }
+            else
+                Eyes.Add(new(++serial, spell.Location with { Y = 0 }, Activation(actor), false, actor.Actor.Id, Precise: IsAlbeleo || IsAllianceTrash || IsEndwalkerUnreal, Range: rule.GazeRange, Rule: rule));
+        }
         else if (spell.ActionId == 20962)
             Eyes.Add(new(++serial, spell.Location with { Y = 0 }, Activation(actor), eyesInverted));
         else if (spell.ActionId == 20961)
@@ -68,7 +77,7 @@ internal sealed partial class BozjaEncounter
     {
         if (rule.Kind == BozjaRuleKind.CastGaze)
         {
-            var index = Eyes.FindIndex(e => e.SourceId == actor.Actor.Id);
+            var index = Eyes.FindIndex(e => e.Rule == rule && e.SourceId == actor.Actor.Id);
             if (index >= 0) Eyes.RemoveAt(index);
             return;
         }
@@ -120,6 +129,34 @@ internal sealed partial class BozjaEncounter
     internal IEnumerable<(float Center, float HalfWidth, DateTime Activation)> GazeDirections(ReplayActorState viewer)
     {
         if (!Active) yield break;
+        if (IsFalseIdol && FalseDistortion.Direction(viewer) is { } distortion) yield return distortion;
+        if (IsLindwurmNormal && Actors.TryGetValue(viewer.Id, out var lindwurmViewer))
+            foreach (var dir in LindwurmDirections(lindwurmViewer))
+                yield return dir;
+        if (IsCE115)
+            foreach (var dir in CE115Directions(viewer))
+                yield return dir;
+        if (IsStormbloodExtreme && Actors.TryGetValue(viewer.Id, out var sbExViewer))
+            foreach (var dir in StormbloodExtremeDirections(sbExViewer))
+                yield return dir;
+        if (IsDawntrailExtreme && Actors.TryGetValue(viewer.Id, out var dtExViewer))
+            foreach (var dir in DtExDirections(dtExViewer))
+                yield return dir;
+        if (IsDawntrailSavage && Actors.TryGetValue(viewer.Id, out var dtSavViewer))
+            foreach (var dir in DawntrailSavageDirections(dtSavViewer))
+                yield return dir;
+        if (IsDawntrailChaotic && Actors.TryGetValue(viewer.Id, out var dtChViewer))
+            foreach (var dir in DawntrailChaoticDirections(dtChViewer))
+                yield return dir;
+        if (IsTOP)
+            foreach (var dir in TopDirections(viewer))
+                yield return dir;
+        if (IsDSW2)
+            foreach (var dir in Dsw2Directions(viewer))
+                yield return dir;
+        if (IsFRU)
+            foreach (var dir in FruDirections(viewer))
+                yield return dir;
         foreach (var eye in EyesFor(Actors.GetValueOrDefault(viewer.Id)).Where(e => DistanceSquared(e.Position, viewer.Position) <= e.Range * e.Range))
         {
             var delta = eye.Inverted ? viewer.Position - eye.Position : eye.Position - viewer.Position;
@@ -165,6 +202,29 @@ internal sealed partial class BozjaEncounter
     internal int? TargetPriority(ReplayActorState actor)
     {
         if (!Active) return null;
+        if (IsTOP) return TopTargetPriority(actor);
+        if (IsEx1Valigarmanda) return actor.Oid switch { 0x411Au => 2, 0x4118u => 1, _ => 0 };
+        if (IsEx4Zelenia) return actor.Oid == 0x47C2u ? 0 : null;
+        if (IsBruteNormal) return actor.Oid == 0x4782 ? 1 : 0;
+        if (IsM06SSugarRiot) return M06STargetPriority(actor);
+        if (IsM07SBruteAbombinator) return actor.Oid == 0x4784u ? 1 : 0;
+        if (IsM09SVampFatale) return M09STargetPriority(actor);
+        if (IsMerchantObjects) return MerchantObjectTargetPriority(actor);
+        if (IsAd01Pari) return Ad01PariTargetPriority(actor);
+        if (IsCriterionAloaloFront) return actor.Oid == 0x40CE ? 0 : null;
+        if (IsQuestControl) return ControlTargetPriority(actor);
+        if (IsCrescentCE) return CrescentCETargetPriority(actor);
+        if (IsHalone && haloneRules.Any(r => r.Component is "GlacialSpearSmall" or "GlacialSpearLarge" && r.EnemyOid == actor.Oid)) return 0;
+        if (IsMenphina && MenphinaHas("CeremonialPillar") && actor.Oid == 0x3E79) return 0;
+        if (IsNaldthal && NaldthalHas("SoulVessel") && actor.Oid == 0x38A1) return 0;
+        if (IsRokkonGorai) return actor.Oid == 0x3F5D ? 1 : 0;
+        if (IsRokkonYozakura) return actor.Oid == 0x3EE2 ? 1 : 0;
+        if (IsAegis) return actor.Oid == 0x2ECB ? 1 : 0;
+        if (IsMateus) return actor.Oid == Definition.PrimaryOid ? 0 : 1;
+        if (IsAlZahbi) return 0;
+        if (IsAlexanderA32) return AlexanderTargetPriority(actor);
+        if (IsPromathia) return PromathiaTargetPriority(actor);
+        if (IsAwaern) return actor.Oid == 0x4DB7 ? 0 : null;
         if (IsAllianceTrash) return null;
         if (IsOwain) return actor.Oid == 0x266B ? 1 : 0;
         if (IsFire) return FireTargetPriority(actor);

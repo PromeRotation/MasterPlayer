@@ -18,6 +18,7 @@ public abstract class QuestTargetScript(uint territory) : MasterPlayerScript
     internal Func<ReplayPartyMember[]> CaptureLiveParty { get; set; } = ReplayWorldCapture.CaptureParty;
     internal Func<byte?, uint> CaptureLiveAllowedFate { get; set; } = ReplayWorldCapture.CaptureAllowedFate;
     public ulong PlannedTargetId { get; private set; }
+    public override bool SuppressesTerritoryModules => false;
 
     public override IEnumerable<string> GetMechanisms() => ["优先目标"];
 
@@ -28,6 +29,18 @@ public abstract class QuestTargetScript(uint territory) : MasterPlayerScript
     {
         PlannedTargetId = 0;
         npcParty.Clear();
+        Hints.SetTarget(0);
+    }
+
+    protected override void OnCurrentPlayerChanged(ulong previous, ulong current)
+    {
+        npcParty.Clear();
+        UpdateTarget();
+    }
+
+    protected override void OnMovementDisabled()
+    {
+        PlannedTargetId = 0;
         Hints.SetTarget(0);
     }
 

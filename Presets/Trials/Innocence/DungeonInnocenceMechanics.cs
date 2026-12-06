@@ -62,12 +62,12 @@ internal sealed partial class DungeonEncounter
                 cast.Location.Y, Arena.Position.Z + delta.X * (float)sin + delta.Z * (float)cos);
             innocenceWaves.Add(new($"innocence/wave/{++innocenceKey}", "身魂流转连续扇环",
                 new PtDonutSectorTemplate(15, 20, MathF.PI * 2 / 9), QuantizedDungeonPosition(position),
-                cast.Rotation + angle, Activation: _now.AddSeconds((double)(2.7f + .6f * i))));
+                cast.Rotation + angle, Activation: currentTime.AddSeconds((double)(2.7f + .6f * i))));
         }
         innocenceWaves.Sort((a, b) => Nullable.Compare(a.Activation, b.Activation));
     }
 
-    private void InnocenceResolveWaves() => innocenceWaves.RemoveAll(a => a.Activation <= _now);
+    private void InnocenceResolveWaves() => innocenceWaves.RemoveAll(a => a.Activation <= currentTime);
 
     private void InnocenceFinish(DungeonPendingCast cast)
     {

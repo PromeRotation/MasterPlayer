@@ -90,10 +90,10 @@ internal sealed partial class DungeonEncounter
         foreach (var source in domaChains.Keys.Where(id => !_actors.ContainsKey(id)).ToArray()) domaChains.Remove(source);
         foreach (var actor in _actors.Values.Where(a => a.Oid is 0x1BD2 or 0x1BD6))
         {
-            if (domaTetherEvents.TryGetValue(actor.Id, out var observed) && _now < observed.AddSeconds(.5)) continue;
+            if (domaTetherEvents.TryGetValue(actor.Id, out var observed) && currentTime < observed.AddSeconds(.5)) continue;
             if (actor.Tethers?.ContainsKey(60) == true)
             {
-                if (!domaChains.ContainsKey(actor.Id)) DomaTether(actor.Id, 60, true, _now);
+                if (!domaChains.ContainsKey(actor.Id)) DomaTether(actor.Id, 60, true, currentTime);
             }
             else domaChains.Remove(actor.Id);
         }
@@ -113,7 +113,7 @@ internal sealed partial class DungeonEncounter
             }
         }
         foreach (var id in domaPrey.Keys.Where(id => !_actors.TryGetValue(id, out var player) || player.Dead
-            || domaPrey[id] is { } expiration && expiration <= _now).ToArray()) domaPrey.Remove(id);
+            || domaPrey[id] is { } expiration && expiration <= currentTime).ToArray()) domaPrey.Remove(id);
     }
 
     private void DomaRemoved(ulong id)

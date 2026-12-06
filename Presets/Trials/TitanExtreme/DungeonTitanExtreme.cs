@@ -57,7 +57,7 @@ internal sealed partial class DungeonEncounter
         for (var transitions = 0; transitions < titanExSteps.Count; ++transitions)
         {
             var step = titanExSteps[titanExStep];
-            var elapsed = (_now - titanExEnteredAt).TotalSeconds;
+            var elapsed = (currentTime - titanExEnteredAt).TotalSeconds;
             if (elapsed < step.CheckDelay) break;
             if (!step.Ready())
             {
@@ -67,7 +67,7 @@ internal sealed partial class DungeonEncounter
             if (titanExStep + 1 >= titanExSteps.Count) break;
             step.Exit?.Invoke();
             ++titanExStep;
-            titanExEnteredAt = _now;
+            titanExEnteredAt = currentTime;
             titanExSteps[titanExStep].Enter?.Invoke();
         }
     }
@@ -89,13 +89,13 @@ internal sealed partial class DungeonEncounter
         TitanExBuildPhase(phase);
         titanExSteps.Add(new("阶段结束等待", 1000, () => false));
         titanExStep = 0;
-        titanExEnteredAt = _now;
+        titanExEnteredAt = currentTime;
         titanExSteps[0].Enter?.Invoke();
         if (phase is 2 or 4 or 6)
         {
             foreach (var actor in _actors.Values)
                 if (actor.Tethers?.TryGetValue(7u, out var partner) == true)
-                    TitanExTether(actor.Id, partner, 7, true, _now);
+                    TitanExTether(actor.Id, partner, 7, true, currentTime);
             foreach (var actor in _actors.Values.Where(a => HasStatus(a, 292))) titanExFetters.Remove(actor.Id);
         }
     }

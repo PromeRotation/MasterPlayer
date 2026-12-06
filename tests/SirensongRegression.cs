@@ -8,6 +8,7 @@ using MasterPlayer.Spatial.SafeZoneReborn.Solver;
 using PromeRotation.LogSystem;
 using Fight = HalataliRegression.Fight;
 using Source = BossMod.Stormblood.Dungeon.D01SirensongSea;
+using MasterPlayer.Mechanics.Shared;
 
 internal static class SirensongRegression
 {
@@ -225,9 +226,9 @@ internal static class SirensongRegression
         });
         run("Sirensong utility immunity uses actual combat role and rejects crafting jobs", () =>
         {
-            Check(SirensongCatalog.KnockbackAction(24) == 7559 && SirensongCatalog.KnockbackAction(42) == 7559
-                && SirensongCatalog.KnockbackAction(19) == 7548 && SirensongCatalog.KnockbackAction(41) == 7548
-                && SirensongCatalog.KnockbackAction(8) == 0, "Immunity action job filtering missing.");
+            Check(JobUtilityActions.KnockbackAction(24) == 7559 && JobUtilityActions.KnockbackAction(42) == 7559
+                && JobUtilityActions.KnockbackAction(19) == 7548 && JobUtilityActions.KnockbackAction(41) == 7548
+                && JobUtilityActions.KnockbackAction(8) == 0, "Immunity action job filtering missing.");
         });
         FollowRegression.RunSirensongControls(run);
     }

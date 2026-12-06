@@ -142,10 +142,10 @@ internal sealed partial class DungeonEncounter
             sleepRawReceipts.RemoveWhere(r => r.Source == source);
         foreach (var old in sleepObservedTethers.ToArray())
             if (observed.GetValueOrDefault(old.Key) != old.Value)
-                SleepTether(old.Key.Source, old.Value, old.Key.Type, false, _now, true);
+                SleepTether(old.Key.Source, old.Value, old.Key.Type, false, currentTime, true);
         foreach (var pair in observed)
             if (sleepObservedTethers.GetValueOrDefault(pair.Key) != pair.Value)
-                SleepTether(pair.Key.Source, pair.Value, pair.Key.Type, true, _now, true);
+                SleepTether(pair.Key.Source, pair.Value, pair.Key.Type, true, currentTime, true);
         sleepObservedTethers.Clear();
         foreach (var pair in observed) sleepObservedTethers[pair.Key] = pair.Value;
     }

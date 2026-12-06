@@ -31,7 +31,7 @@ internal sealed partial class DungeonEncounter
         TreasureConcealmentInput.Observe(new Dictionary<ulong, ReplayActorState>
         {
             [actor.Id] = TreasureStatusActor(actor),
-        }, _now, actor.Id);
+        }, currentTime, actor.Id);
     }
 
     private void TreasureMolterSynchronize()

@@ -132,7 +132,7 @@ internal sealed partial class DungeonEncounter
         var slot = CarnivaleSlot(player.Id);
         if (slot is >= 0 and < 64 && state.Pyretic.Requirements[slot] is { } requirement)
         {
-            if (requirement.FinishAt <= _now.AddSeconds(1000d)) yield return "Stop everything!";
+            if (requirement.FinishAt <= currentTime.AddSeconds(1000d)) yield return "Stop everything!";
             if (player.Dead) state.Pyretic.Requirements[slot] = null;
             else yield return $"SpecialMode: Pyretic activation={requirement.FinishAt:O}";
         }
@@ -145,7 +145,7 @@ internal sealed partial class DungeonEncounter
         {
             var current = _actors.GetValueOrDefault(cast.Source)?.Cast;
             var activation = current?.Action == cast.Rule.Action ? current.FinishAt : cast.FinishAt;
-            if (activation < _now.AddSeconds((double).3f)) activation = _now.AddSeconds((double).3f);
+            if (activation < currentTime.AddSeconds((double).3f)) activation = currentTime.AddSeconds((double).3f);
             foreach (var actor in _actors.Values.Where(a => !a.Dead && a.PartySlot is >= 0 and < 64))
                 yield return new(actor.Id, actor.PartySlot, actor.PartyRole, actor.Name, activation, "Raidwide");
         }

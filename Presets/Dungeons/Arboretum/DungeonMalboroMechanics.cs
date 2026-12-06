@@ -69,7 +69,7 @@ internal sealed partial class DungeonEncounter
                 MalboroFinish(actor.Id, previous.Rule.Action);
             MalboroStart(actor.Id, cast, false);
         }
-        else if (malboroCasts.Any(c => c.Source == actor.Id && _now >= c.StartedAt.AddSeconds(.2)))
+        else if (malboroCasts.Any(c => c.Source == actor.Id && currentTime >= c.StartedAt.AddSeconds(.2)))
             MalboroFinish(actor.Id, 0);
     }
 

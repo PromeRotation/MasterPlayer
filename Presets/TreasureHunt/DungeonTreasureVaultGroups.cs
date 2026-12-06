@@ -47,7 +47,7 @@ internal sealed partial class DungeonEncounter
         for (var i = 0; i < count; ++i)
         {
             var cast = treasureVaultGroups[i];
-            var risky = !fastitocalon || cast.FinishAt.AddSeconds(-3) <= _now;
+            var risky = !fastitocalon || cast.FinishAt.AddSeconds(-3) <= currentTime;
             yield return new($"treasure/vault-group/{cast.Source}", cast.Rule.Name, cast.Rule.Shape!, cast.Location,
                 cast.Rotation, Navigate: risky, Activation: cast.FinishAt,
                 Color: fastitocalon && treasureVaultGroups.Count > 4 && i < 4 ? new Vector4(1, 1, 0, 1) : null);

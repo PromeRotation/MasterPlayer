@@ -38,7 +38,7 @@ internal sealed partial class DungeonEncounter
         if (delay == 0) return;
         var queue = actor.Oid is 0x361E or 0x3505 ? chiBunkers : chiBombs;
         queue.Add(new(++chiSequenceId, actor, null, new RectangleTemplate(20, 20), actor.Position,
-            -.003f * (MathF.PI / 180), _now, _now.AddSeconds(delay)));
+            -.003f * (MathF.PI / 180), currentTime, currentTime.AddSeconds(delay)));
     }
 
     private void ChiCast(DungeonPendingCast cast, bool correction, DungeonPendingCast? previous)

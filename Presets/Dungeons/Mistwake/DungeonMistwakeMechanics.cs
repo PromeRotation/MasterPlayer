@@ -233,12 +233,12 @@ internal sealed partial class DungeonEncounter
         {
             if (Active?.BossOid == 0x4A65 && a.Oid == 0x4A67 && mistStorms.Add(a.Id))
                 mistStorm = new($"mist/storm/{a.Id}", "StormSurge", RayRectangleTemplate.Symmetric(10, 50),
-                    QuantizedDungeonPosition(a.Position), a.Rotation, Activation: mistBirths.GetValueOrDefault(a.Id, _now).AddSeconds(6));
+                    QuantizedDungeonPosition(a.Position), a.Rotation, Activation: mistBirths.GetValueOrDefault(a.Id, currentTime).AddSeconds(6));
             if (Active?.BossOid != 0x4A77) continue;
             var present = a.Statuses?.Contains(2536u) == true;
             if (present && mistBurstObserved.Add(a.Id) && !mistBurstPending.Remove(a.Id))
             {
-                MistAddBurst(a, _now);
+                MistAddBurst(a, currentTime);
                 mistInferredBursts[a.Id] = mistInferredBursts.GetValueOrDefault(a.Id) + 1;
             }
             if (!present && mistBurstObserved.Remove(a.Id)) mistInferredBursts.Remove(a.Id);

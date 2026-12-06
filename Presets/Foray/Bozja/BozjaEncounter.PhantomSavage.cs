@@ -24,15 +24,47 @@ internal sealed partial class BozjaEncounter
     {
         get
         {
+            if (IsForkedNormalSword) return ForkedSwordRules;
+            if (IsForkedNormalIndex) return ForkedIndexRules;
+            if (IsEndwalkerMsqSolo) return EndwalkerMsqSoloRules;
+            if (IsQuestBossWave1) return QuestBossWave1Rules;
             if (HasConstructionDrawing) return [BozjaPyromancerCatalog.ThermalShock];
+            if (IsMagitekVanguard) return vanguardRules;
+            if (IsTerminusVanquisher) return ControlPhase == 0 ? Definition.Rules.Take(3) : Definition.Rules.Skip(3);
             if (IsGauntlet) return gauntletRules;
             if (IsSaunion) return saunionRules;
             if (IsSavageDahu) return dahuActiveRules;
+            if (IsBozjaDuelP2) return duelActiveRules;
+            if (IsC01Ass) return c01AssActiveRules;
+            if (IsC02Amr) return c02AmrActiveRules;
+            if (IsC03Aai) return c03AaiActiveRules;
+            if (IsC01Amt) return c01AmtActiveRules;
+            if (IsCriterionAloalo || IsCriterionAloaloFront) return criterionAloaloRules;
             if (IsSavagePhantom) return Definition.Rules.Where(r => phantomComponents.Contains(r.Component));
             if (IsOwain) return Definition.Rules.Where(r => r.Component != "LegendaryImbas" || OwainImbasActive);
             if (IsRaiden) return raidenRules;
             if (IsVirtue) return virtueRules;
             if (IsRhalgr) return rhalgrRules;
+            if (IsByregot) return byregotRules;
+            if (IsHalone) return haloneRules;
+            if (IsThaliak) return thaliakRules;
+            if (IsAlthyk) return althykRules;
+            if (IsNophica) return nophicaRules;
+            if (IsMenphina) return menphinaRules;
+            if (IsNaldthal) return naldthalRules;
+            if (IsAzeyma) return azeymaRules;
+            if (IsRhalgrDestroyer) return destroyerRules;
+            if (IsShadowLord) return ShadowLordActiveRules;
+            if (IsAllianceFinish) return allianceFinishActiveRules;
+            if (IsDrsPart1) return drsPart1ActiveRules;
+            if (IsDrsPart2) return drsPart2ActiveRules;
+            if (IsStormbloodExtreme) return sbExActiveRules;
+            if (IsEndwalkerExtreme) return ewExActiveRules;
+            if (IsForkedBlood) return fbActiveRules;
+            if (IsDawntrailSavage) return dtSavActiveRules;
+            if (IsDawntrailChaotic) return dtChActiveRules;
+            if (IsStormbloodUltimate) return sbUltActiveRules;
+            if (IsEndwalkerSavage) return ewSavActiveRules;
             if (IsAllianceTrash) return AllianceRules;
             return Definition.Rules;
         }

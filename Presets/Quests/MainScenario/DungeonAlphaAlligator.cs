@@ -69,7 +69,7 @@ internal sealed partial class DungeonEncounter
 
     private void AlphaObserveCast(DungeonActor actor)
     {
-        if (actor.Cast is { } cast) StartCast(actor.Id, cast, _now, fromPacket: false);
+        if (actor.Cast is { } cast) StartCast(actor.Id, cast, currentTime, fromPacket: false);
         else
         {
             questWindObserved.Remove(actor.Id);

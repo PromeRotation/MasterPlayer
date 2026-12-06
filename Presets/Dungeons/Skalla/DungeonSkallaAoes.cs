@@ -24,7 +24,7 @@ internal sealed partial class DungeonEncounter
                     new CircleGeometry(new(-233, Arena.Position.Y, 17), 1.5f),
                     new CircleGeometry(new(-207, Arena.Position.Y, 17), 1.5f)];
                 yield return new("skalla/puddle/corners", "前往角落诱导水池", new SohrKhaiWallHintTemplate(Arena, corners),
-                    Arena.Position, Display: false, Activation: _now.AddSeconds(5));
+                    Arena.Position, Display: false, Activation: currentTime.AddSeconds(5));
             }
             foreach (var (target, activation) in skallaPuddleBaits)
                 if (_actors.TryGetValue(target, out var actor))

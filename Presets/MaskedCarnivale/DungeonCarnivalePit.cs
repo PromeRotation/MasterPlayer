@@ -72,7 +72,7 @@ internal sealed partial class DungeonEncounter
         {
             yield return $"{magus.Name} is immune to magical damage!";
             // The source queries ArenaMagus for both branches. Keep its text
-            // without turning the unfinished damage-type TODO into restrictions.
+            // without turning the source's unfinished damage-type handling into restrictions.
             yield return $"{magus.Name} is immune to physical damage!";
         }
         if (Active?.BossOid != 0x2739) yield break;
@@ -99,7 +99,7 @@ internal sealed partial class DungeonEncounter
             var slot = CarnivaleSlot(target);
             if (slot is < 0 or >= 64) continue;
             var activation = current?.Action == cast.Rule.Action ? current.FinishAt : cast.FinishAt;
-            if (activation < _now.AddSeconds((double).3f)) activation = _now.AddSeconds((double).3f);
+            if (activation < currentTime.AddSeconds((double).3f)) activation = currentTime.AddSeconds((double).3f);
             var actor = _actors.GetValueOrDefault(target);
             var member = CurrentPartyMembers.FirstOrDefault(m => m.EntityId == target);
             yield return new(target, slot, member?.Role ?? actor?.PartyRole ?? "", actor?.Name ?? "", activation, "Tankbuster");

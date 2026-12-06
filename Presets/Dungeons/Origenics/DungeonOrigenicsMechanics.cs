@@ -218,14 +218,14 @@ internal sealed partial class DungeonEncounter
                     continue;
                 if (previous != null) origenicsPending.Remove((actor.Id, previous.GlobalSequence, previous.TargetIndex));
                 var key = (actor.Id, effect.GlobalSequence, effect.TargetIndex);
-                if (effect.Knockback && effect.GlobalSequence != 0) origenicsPending[key] = _now.AddSeconds(3);
+                if (effect.Knockback && effect.GlobalSequence != 0) origenicsPending[key] = currentTime.AddSeconds(3);
             }
             var present = actor.IncomingEffects?.Select(e => e.Slot).ToHashSet() ?? [];
             foreach (var slot in origenicsIncoming.Keys.Where(k => k.Actor == actor.Id && !present.Contains(k.Slot)).ToArray())
                 if (origenicsIncoming.Remove(slot, out var previous))
                     origenicsPending.Remove((actor.Id, previous.GlobalSequence, previous.TargetIndex));
         }
-        foreach (var key in origenicsPending.Keys.Where(k => !_actors.ContainsKey(k.Actor) || origenicsPending[k] < _now).ToArray())
+        foreach (var key in origenicsPending.Keys.Where(k => !_actors.ContainsKey(k.Actor) || origenicsPending[k] < currentTime).ToArray())
             origenicsPending.Remove(key);
         foreach (var slot in origenicsIncoming.Keys.Where(k => !_actors.ContainsKey(k.Actor)).ToArray())
             origenicsIncoming.Remove(slot);
@@ -241,7 +241,7 @@ internal sealed partial class DungeonEncounter
         }
     }
 
-    private bool OrigenicsPendingKnockback(ulong actor) => origenicsPending.Any(p => p.Key.Actor == actor && p.Value >= _now);
+    private bool OrigenicsPendingKnockback(ulong actor) => origenicsPending.Any(p => p.Key.Actor == actor && p.Value >= currentTime);
 
     private void ResetOrigenics()
     {

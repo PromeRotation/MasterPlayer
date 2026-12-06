@@ -8,4 +8,6 @@ internal sealed record BozjaRule(string Component, uint[] Actions, BozjaRuleKind
     uint EnemyOid = 0, string? Hint = null, bool GlobalHint = false,
     int MaxCasts = int.MaxValue, int ExpectedNumCasters = 99, float GazeRange = 10000f,
     float KnockbackDistance = 0, bool KnockbackPull = false, bool KnockbackStopAtWall = false,
-    int KnockbackSide = 0);
+    int KnockbackSide = 0, BozjaChaseParameters? Chase = null,
+    int TowerMinSoakers = 1, int TowerMaxSoakers = 1, int MaxStackSize = int.MaxValue,
+    BozjaTetherParameters? Tether = null, double? RiskyWithSecondsLeft = null);

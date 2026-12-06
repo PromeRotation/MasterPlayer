@@ -25,7 +25,7 @@ internal sealed partial class DungeonEncounter
         var middle = new Vector3(-300, Arena.Position.Y, -236);
         GeometryTemplate constraint = palaceSerpentHits < 4 ? new CircleTemplate(11)
             : new SohrKhaiWallHintTemplate(Arena, [new CircleGeometry(middle, 5)]);
-        yield return new("palace-serpent/bait", "Four puddles then middle", constraint, middle, Display: false, Activation: _now.AddSeconds(10));
+        yield return new("palace-serpent/bait", "Four puddles then middle", constraint, middle, Display: false, Activation: currentTime.AddSeconds(10));
 
         foreach (var boss in _actors.Values.Where(a => a.Oid == Active.BossOid && !a.Dead && a.Targetable && a.Cast == null))
         {

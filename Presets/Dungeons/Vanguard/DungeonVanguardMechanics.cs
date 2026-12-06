@@ -27,7 +27,7 @@ internal sealed partial class DungeonEncounter
     private bool IsVanguardTrash => territory == VanguardCatalog.TERRITORY && Active != null && VanguardCatalog.IsTrash(Active.BossOid);
     private bool VanguardRequireAllStop => territory == VanguardCatalog.TERRITORY
         && _actors.TryGetValue(PlayerId, out var player) && !player.Dead
-        && vanguardBombs.TryGetValue(PlayerId, out var at) && at < _now.AddSeconds(1);
+        && vanguardBombs.TryGetValue(PlayerId, out var at) && at < currentTime.AddSeconds(1);
 
     private DungeonDefinition? VanguardDefinition(DungeonActor actor)
         => Definitions.FirstOrDefault(d => (d.BossOid == actor.Oid || d.PrimaryAliases?.Contains(actor.Oid) == true)
@@ -222,7 +222,7 @@ internal sealed partial class DungeonEncounter
     private void SynchronizeVanguard()
     {
         if (territory != VanguardCatalog.TERRITORY || Arena == null) return;
-        if (vanguardFence >= 0 && vanguardShrink?.Activation <= _now)
+        if (vanguardFence >= 0 && vanguardShrink?.Activation <= currentTime)
         {
             Arena = vanguardFence switch
             {
@@ -243,7 +243,7 @@ internal sealed partial class DungeonEncounter
             foreach (var status in new uint[] { 3802, 4144 })
             {
                 var key = (a.Id, status);
-                var recentEvent = statusChanges.TryGetValue(key, out var change) && _now < change.ChangedAt.AddSeconds(.5);
+                var recentEvent = statusChanges.TryGetValue(key, out var change) && currentTime < change.ChangedAt.AddSeconds(.5);
                 var present = a.Statuses?.Contains(status) == true || a.StatusExpirations?.ContainsKey(status) == true;
                 if (present)
                 {
@@ -257,7 +257,7 @@ internal sealed partial class DungeonEncounter
                     VanguardStatus(a.Id, status, false, null);
             }
             var gainPending = statusChanges.Any(s => s.Key.Actor == a.Id && s.Key.Status is 3802 or 4144
-                && s.Value.Present && _now < s.Value.ChangedAt.AddSeconds(.5));
+                && s.Value.Present && currentTime < s.Value.ChangedAt.AddSeconds(.5));
             if (!vanguardBombSnapshots.Keys.Any(k => k.Actor == a.Id) && !gainPending) vanguardBombs.Remove(a.Id);
         }
         for (var i = 0; i < vanguardLines.Count; ++i)

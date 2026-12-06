@@ -11,6 +11,10 @@ internal sealed partial class BozjaEncounter
     internal List<(BozjaActor Target, DateTime Activation)> SteelDelays { get; } = [];
     internal List<(BozjaActor Target, uint Id)> SteelTethers { get; } = [];
     internal int NumSteelCasts { get; private set; }
+    private BozjaTetherParameters SteelParameters => Definition.Rules
+        .FirstOrDefault(r => r.Kind == BozjaRuleKind.ChargeTether)?.Tether ?? BozjaTetherParameters.Cavalry;
+    internal uint SteelGoodTether => SteelParameters.Good;
+    internal uint SteelBadTether => SteelParameters.Bad;
 
     private void ClearCavalry()
     {
@@ -83,7 +87,8 @@ internal sealed partial class BozjaEncounter
     private (BozjaActor? Player, BozjaActor? Enemy) SteelSides(BozjaActor source, (uint Id, ulong Target) tether,
         bool creating = false)
     {
-        if (tether.Id is not (57 or 1) || Actors.GetValueOrDefault(tether.Target) is not { } target) return default;
+        if (tether.Id != SteelParameters.Bad && tether.Id != SteelParameters.Good
+            || Actors.GetValueOrDefault(tether.Target) is not { } target) return default;
         // Raid.WithoutSlot excludes dead members. Ownership is by original
         // actor reference, independently of whether either side is an NPC.
         // Feed creates the actor and submits its initial tether before applying
@@ -97,11 +102,12 @@ internal sealed partial class BozjaEncounter
         if (!Active || Definition.Rules.FirstOrDefault(r => r.Kind == BozjaRuleKind.ChargeTether) is not { } rule) return;
         var (player, enemy) = SteelSides(actor, tether, creating);
         if (player == null || enemy == null) return;
+        if (SteelParameters.EnemyOid != 0 && !ControlEnemies(SteelParameters.EnemyOid).Contains(actor)) return;
         var cached = SteelDelays.FindIndex(d => ReferenceEquals(d.Target, player));
         if (cached < 0)
         {
             cached = SteelDelays.Count;
-            SteelDelays.Add((player, Now.AddSeconds(5d)));
+            SteelDelays.Add((player, Now.AddSeconds(SteelParameters.Delay)));
         }
         SteelBaits.Add(new(++serial, rule, enemy, player, 0, SteelDelays[cached].Activation));
         SteelTethers.Add((player, tether.Id));
@@ -120,7 +126,7 @@ internal sealed partial class BozjaEncounter
 
     private void CavalryEffect(uint action, ulong target)
     {
-        if (action != 23943 || !Definition.Rules.Any(r => r.Kind == BozjaRuleKind.ChargeTether)) return;
+        if (!Definition.Rules.Any(r => r.Kind == BozjaRuleKind.ChargeTether && r.Actions.Contains(action))) return;
         ++NumSteelCasts;
         var index = SteelBaits.FindIndex(b => b.Target.Actor.Id == target);
         if (index >= 0) SteelBaits.RemoveAt(index);
@@ -140,7 +146,8 @@ internal sealed partial class BozjaEncounter
         var rotation = ReferenceEquals(bait.Source, bait.Target) ? bait.Source.Actor.Rotation : MathF.Atan2(delta.X, delta.Z);
         return new(bait.Generation, bait.Rule, bait.Source, bait.Source.Actor.Position, rotation, bait.Activation)
         {
-            Target = bait.Target, ShapeOverride = RayRectangleTemplate.Symmetric(4, bait.Length),
+            Target = bait.Target, ShapeOverride = RayRectangleTemplate.Symmetric(
+                2 * (bait.Rule.Tether ?? BozjaTetherParameters.Cavalry).HalfWidth, bait.Length),
         };
     }
 
@@ -155,8 +162,9 @@ internal sealed partial class BozjaEncounter
         if (first != null)
         {
             var distanceSquared = DistanceSquared(first.Source.Actor.Position, viewer.Actor.Position);
-            if (distanceSquared < 225 && SteelTethers.Contains((viewer, 57))) yield return new("Stretch tether further!");
-            else if (distanceSquared >= 225 || SteelTethers.Contains((viewer, 1))) yield return new("Tether is stretched!", false);
+            var minimumSquared = SteelParameters.MinimumDistance * SteelParameters.MinimumDistance;
+            if (distanceSquared < minimumSquared && SteelTethers.Contains((viewer, SteelParameters.Bad))) yield return new("Stretch tether further!");
+            else if (distanceSquared >= minimumSquared || SteelTethers.Contains((viewer, SteelParameters.Good))) yield return new("Tether is stretched!", false);
         }
         // BaitAwayChargeTether calls StretchTetherDuo.AddHints, not the generic
         // bait implementation; its own final loop includes raw inactive baits.
@@ -183,14 +191,14 @@ internal sealed partial class BozjaEncounter
                         {
                             var delta = member.Actor.Position - bait.Source.Actor.Position;
                             yield return new($"steel/{bait.Generation}/bait/{party.Slot}", bait.Rule.Component, bait.Activation,
-                                new FanTemplate(100, 2 * (float)Math.Asin(2 / new Vector2(delta.X, delta.Z).Length())),
+                                new FanTemplate(100, 2 * (float)Math.Asin(SteelParameters.HalfWidth / new Vector2(delta.X, delta.Z).Length())),
                                 bait.Source.Actor.Position, MathF.Atan2(delta.X, delta.Z));
                         }
             }
         }
         foreach (var bait in SteelBaits.Where(b => !b.Source.Actor.Dead && ReferenceEquals(b.Target, viewer)))
             yield return new($"steel/{bait.Generation}/stretch", bait.Rule.Component, bait.Activation,
-                new CircleTemplate(15), bait.Source.Actor.Position, 0);
+                new CircleTemplate(SteelParameters.MinimumDistance), bait.Source.Actor.Position, 0);
     }
 
     private BozjaDamage? SteelDamage()

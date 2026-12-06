@@ -49,7 +49,7 @@ internal sealed partial class DungeonEncounter
         var target = _actors.GetValueOrDefault(targetId) ?? _actors.GetValueOrDefault(actorId);
         if (target == null) return;
         slickshellBaits.Add((slickshellPrimary, target, slickshellPrimaryRemoved, false,
-            !slickshellPrimaryRemoved && target.Id == PrimaryId, _now.AddSeconds(5.1d)));
+            !slickshellPrimaryRemoved && target.Id == PrimaryId, currentTime.AddSeconds(5.1d)));
     }
 
     private void SlickshellCast(DungeonPendingCast cast, bool correction)

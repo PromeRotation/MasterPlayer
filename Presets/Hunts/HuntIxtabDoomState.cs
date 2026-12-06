@@ -1,4 +1,5 @@
 using MasterPlayer.Replay;
+using MasterPlayer.Mechanics.Shared;
 
 namespace MasterPlayer.Mechanics.Hunts;
 
@@ -42,7 +43,7 @@ internal sealed class HuntIxtabDoomState
     internal IEnumerable<string> Hints(ReplayActorState player)
     {
         if (doomed.Count == 0) yield break;
-        var healer = player.ClassJob is 6 or 24 or 28 or 33 or 40;
+        var healer = JobRoleHelper.IsHealer(player.ClassJob);
         if (doomed.Any(d => d.Attached && d.Actor.Id == player.Id))
             yield return healer ? "Heal yourself to full! (Doom)." : "You were doomed! Get healed to full fast.";
         else if (healer)

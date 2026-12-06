@@ -86,7 +86,7 @@ internal sealed partial class DungeonEncounter
                 if (index >= 0)
                 {
                     if (order == 2) state.Quakes.RemoveAt(index);
-                    else state.Quakes[index] = state.Quakes[index] with { Order = order + 1, Activation = _now.AddSeconds(1.5d) };
+                    else state.Quakes[index] = state.Quakes[index] with { Order = order + 1, Activation = currentTime.AddSeconds(1.5d) };
                 }
             }
             if (cast.Rule.Action == 34464)
@@ -166,7 +166,7 @@ internal sealed partial class DungeonEncounter
             if (state.Ruptures[0].Caster.Actor.Cast is { } observed)
             {
                 var total = Math.Max(.05f, observed.TotalTime ?? (float)(observed.FinishAt - observed.StartedAt).TotalSeconds - .3f);
-                var elapsed = Math.Clamp((float)(_now - observed.StartedAt).TotalSeconds, 0, total);
+                var elapsed = Math.Clamp((float)(currentTime - observed.StartedAt).TotalSeconds, 0, total);
                 remaining = total + .3f - elapsed;
             }
             yield return $"Kill slime ASAP! (The Ram's Voice + Ultravibration) {remaining:f1}s left";
@@ -202,7 +202,7 @@ internal sealed partial class DungeonEncounter
         {
             var current = _actors.GetValueOrDefault(cast.Source)?.Cast;
             var activation = current?.Action == cast.Rule.Action ? current.FinishAt : cast.FinishAt;
-            if (activation < _now.AddSeconds((double).3f)) activation = _now.AddSeconds((double).3f);
+            if (activation < currentTime.AddSeconds((double).3f)) activation = currentTime.AddSeconds((double).3f);
             foreach (var actor in _actors.Values.Where(a => !a.Dead && a.PartySlot is >= 0 and < 64))
                 yield return new(actor.Id, actor.PartySlot, actor.PartyRole, actor.Name, activation, "Raidwide");
         }

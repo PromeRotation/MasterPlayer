@@ -70,7 +70,7 @@ internal sealed partial class DungeonEncounter
                     var stacks = 0;
                     if (currentTank != null && HasStatus(currentTank, 126))
                     {
-                        if (statusChanges.TryGetValue((currentTank.Id, 126), out var change) && _now < change.ChangedAt.AddSeconds(.5))
+                        if (statusChanges.TryGetValue((currentTank.Id, 126), out var change) && currentTime < change.ChangedAt.AddSeconds(.5))
                             stacks = change.Param;
                         else
                             stacks = currentTank.StatusParams?.GetValueOrDefault(126u) ?? 0;
@@ -145,13 +145,13 @@ internal sealed partial class DungeonEncounter
                 if (enemy.Id == PrimaryId && TwinCommonActive)
                 {
                     directive = directive with { ShouldBeTanked = tank && assignment == TwinTankRole, PreferProvoking = true,
-                        AttackStrength = .05f + ((twinNextSentence - _now).TotalSeconds < 1 ? .3f : 0)
-                            + ((twinNextPlummet - _now).TotalSeconds < 3 ? .3f : 0) };
+                        AttackStrength = .05f + ((twinNextSentence - currentTime).TotalSeconds < 1 ? .3f : 0)
+                            + ((twinNextPlummet - currentTime).TotalSeconds < 3 ? .3f : 0) };
                     if (twinStage == 0) directive = directive with { Position = new(0, enemy.Position.Y, 5), Rotation = -MathF.PI / 2 };
                     else if (TwinP2)
                     {
-                        var reposition = TwinMarked(twinFireball) == null && (twinNextFireball - _now).TotalSeconds > 5
-                            && TwinMarked(twinConflag) == null && (twinNextConflag - _now).TotalSeconds > 5;
+                        var reposition = TwinMarked(twinFireball) == null && (twinNextFireball - currentTime).TotalSeconds > 5
+                            && TwinMarked(twinConflag) == null && (twinNextConflag - currentTime).TotalSeconds > 5;
                         directive = directive with { Rotation = -MathF.PI / 2,
                             Position = reposition ? new(-14, enemy.Position.Y, 5) : enemy.Position };
                     }

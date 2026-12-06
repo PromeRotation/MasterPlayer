@@ -18,13 +18,13 @@ internal sealed partial class DungeonEncounter
         var oid = module.Primary.Actor.Oid;
         if (actor.Actor.Oid == 0x2C68 && oid is 0x2C67 or 0x2C6C)
         {
-            state.Bombs.Add(new(++carnivaleSiegfriedGeneration, actor, _now, _now.AddSeconds(8.4d),
+            state.Bombs.Add(new(++carnivaleSiegfriedGeneration, actor, currentTime, currentTime.AddSeconds(8.4d),
                 QuantizedDungeonPosition(actor.Actor.Position), 8));
-            state.RubberBullet = new(++carnivaleSiegfriedGeneration, actor, _now, _now.AddSeconds(6.3d),
+            state.RubberBullet = new(++carnivaleSiegfriedGeneration, actor, currentTime, currentTime.AddSeconds(6.3d),
                 origin, 20);
         }
         if (actor.Actor.Oid == 0x2CC6 && oid is 0x2C6A or 0x2C6C)
-            state.Boulders.Add(new(++carnivaleSiegfriedGeneration, actor, _now, _now.AddSeconds(8.4d),
+            state.Boulders.Add(new(++carnivaleSiegfriedGeneration, actor, currentTime, currentTime.AddSeconds(8.4d),
                 QuantizedDungeonPosition(actor.Actor.Position), 10));
     }
 

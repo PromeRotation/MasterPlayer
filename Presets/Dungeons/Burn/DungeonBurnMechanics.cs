@@ -110,7 +110,7 @@ internal sealed partial class DungeonEncounter
         {
             foreach (var actor in _actors.Values.Where(a => a.Oid == 0x2434 && !a.Dead && burnSeenHelpers.Add(a.Id)))
                 burnCauterize = new($"burn/cauterize/{actor.Id}", "浓雾俯冲", RayRectangleTemplate.Symmetric(16, 40),
-                    QuantizedDungeonPosition(actor.Position), actor.Rotation, Activation: burnBirths.GetValueOrDefault(actor.Id, _now).AddSeconds(7.3));
+                    QuantizedDungeonPosition(actor.Position), actor.Rotation, Activation: burnBirths.GetValueOrDefault(actor.Id, currentTime).AddSeconds(7.3));
             if (_actors.TryGetValue(PrimaryId, out var boss))
             {
                 if (boss.Statuses?.Contains(618u) != true) burnColdResolved = false;
@@ -120,7 +120,7 @@ internal sealed partial class DungeonEncounter
             }
             if (burnColdActive && !burnColdReset && !_actors.Values.Any(a => a.Oid == 0x2432 && !a.Dead))
             {
-                burnColdCurrentAt = _now.AddSeconds(5.6);
+                burnColdCurrentAt = currentTime.AddSeconds(5.6);
                 burnColdReset = true;
             }
         }

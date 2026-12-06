@@ -61,7 +61,7 @@ internal sealed partial class DungeonEncounter
     {
         if (!float.IsFinite(position.X) || !float.IsFinite(position.Y) || !float.IsFinite(position.Z) || !float.IsFinite(rotation)) return;
         portraitFlower = new("portrait/flower", "Bloody Caress", new FanTemplate(60, MathF.PI), position, rotation,
-            Activation: _now.AddSeconds(9.8));
+            Activation: currentTime.AddSeconds(9.8));
     }
 
     private void PortraitCastStarted(DungeonPendingCast cast)
@@ -122,7 +122,7 @@ internal sealed partial class DungeonEncounter
         if (index < 0) return;
         var current = portraitRings[index];
         if (order == 2) portraitRings.RemoveAt(index);
-        else portraitRings[index] = current with { Order = order + 1, Activation = _now.AddSeconds(2) };
+        else portraitRings[index] = current with { Order = order + 1, Activation = currentTime.AddSeconds(2) };
     }
 
     private void PortraitEffect(ulong source, uint action, Vector3? sourcePosition)
@@ -138,7 +138,7 @@ internal sealed partial class DungeonEncounter
             if (MathF.Abs(line.Next.X - p.X) > 3 || MathF.Abs(line.Next.Z - p.Z) > 3) continue;
             var right = new Vector3(-MathF.Cos(line.Rotation), 0, MathF.Sin(line.Rotation));
             line.Next = p + right * 2.5f + line.Advance;
-            line.Activation = _now.AddSeconds(2);
+            line.Activation = currentTime.AddSeconds(2);
             if (--line.Left == 0) portraitWater.RemoveAt(i);
             RebuildPortraitWater();
             break;
@@ -155,7 +155,7 @@ internal sealed partial class DungeonEncounter
             if (line.Left > 1)
                 portraitWaterOutput.Add(new($"portrait/water/{i}/next", "Flood in Blue", new RectangleTemplate(5, 50),
                     QuantizedDungeonPosition(line.Next + line.Advance), line.Rotation,
-                    Activation: (line.Activation > _now ? line.Activation : _now).AddSeconds(2)));
+                    Activation: (line.Activation > currentTime ? line.Activation : currentTime).AddSeconds(2)));
         }
         for (var i = 0; i < portraitWater.Count; ++i)
         {

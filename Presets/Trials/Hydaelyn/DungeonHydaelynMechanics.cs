@@ -45,7 +45,7 @@ internal sealed partial class DungeonEncounter
             if (hydaStatusPending.TryGetValue(actor.Id, out var pending))
             {
                 var confirmed = pending.Present == present && (!present || pending.Param == state.Item2 && pending.Source == state.Item4);
-                if (!confirmed && _now < hydaStatusPendingAt[actor.Id].AddSeconds(.5)) continue;
+                if (!confirmed && currentTime < hydaStatusPendingAt[actor.Id].AddSeconds(.5)) continue;
                 hydaStatusPending.Remove(actor.Id);
                 hydaStatusPendingAt.Remove(actor.Id);
                 if (confirmed) { hydaStatusRaw[actor.Id] = state; continue; }
@@ -53,9 +53,9 @@ internal sealed partial class DungeonEncounter
             }
             hydaStatusRaw[actor.Id] = state;
             if (old.Present && present && old.Source != state.Item4)
-                HydaStatus(actor.Id, false, old.Param, _now, old.Expires, old.Source, snapshot: true);
+                HydaStatus(actor.Id, false, old.Param, currentTime, old.Expires, old.Source, snapshot: true);
             if (old.Present != present || present && (old.Source != state.Item4 || old.Param != state.Item2 || (state.Item3 - old.Expires).TotalSeconds > 1))
-                HydaStatus(actor.Id, present, state.Item2, _now, state.Item3, state.Item4, snapshot: true);
+                HydaStatus(actor.Id, present, state.Item2, currentTime, state.Item3, state.Item4, snapshot: true);
         }
     }
 
@@ -77,7 +77,7 @@ internal sealed partial class DungeonEncounter
         }
         void Add(Vector3 position, bool quantize = false) => hydaParhelic.Add(new($"hyda/parhelic/{++hydaKey}",
             "幻日环", new CircleTemplate(6), quantize ? QuantizedDungeonPosition(position) : position,
-            Activation: _now.AddSeconds(7.6)));
+            Activation: currentTime.AddSeconds(7.6)));
     }
 
     private void HydaCast(DungeonPendingCast cast)
@@ -173,12 +173,12 @@ internal sealed partial class DungeonEncounter
         if (!IsHydaelyn || !hydaActors.TryGetValue(id, out var actor)) return;
         if (_casts.TryGetValue(id, out var cast)) HydaFinish(id, cast.Rule.Action);
         if ((hydaStatusPending.TryGetValue(id, out var pending) ? pending : hydaStatusRaw.GetValueOrDefault(id)).Present)
-            HydaStatus(id, false, 0, occurredAt ?? _now, default, snapshot: true);
+            HydaStatus(id, false, 0, occurredAt ?? currentTime, default, snapshot: true);
         actor.Destroyed = true;
         hydaActors.Remove(id);
         hydaStatusRaw.Remove(id); hydaStatusPending.Remove(id);
         hydaStatusPendingAt.Remove(id);
-        if (actor.Actor.Oid == 0x34EC && ++hydaCrystalsDestroyed == 6) hydaExodusAt = (occurredAt ?? _now).AddSeconds(7.2);
+        if (actor.Actor.Oid == 0x34EC && ++hydaCrystalsDestroyed == 6) hydaExodusAt = (occurredAt ?? currentTime).AddSeconds(7.2);
     }
 
     private void ResetHyda()

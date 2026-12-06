@@ -17,9 +17,9 @@ internal sealed partial class DungeonEncounter
         && _actors.GetValueOrDefault(PlayerId) is { Dead: false, PartySlot: >= 0 and < 64 } player
         ? wolStayMove[player.PartySlot] : default;
     internal bool RequireWolStop => WolPlayerMode is { Move: false, At: var at, Finish: var end }
-        && at != default && _now >= at && _now <= end;
+        && at != default && currentTime >= at && currentTime <= end;
     internal bool RequireWolMovement => WolPlayerMode is { Move: true, At: var at, Finish: var end }
-        && at != default && _now >= at && _now <= end;
+        && at != default && currentTime >= at && currentTime <= end;
 
     private void WolStatus(ulong actorId, uint status, bool present, DateTime at, DateTime? expires, bool snapshot = false)
     {
@@ -51,7 +51,7 @@ internal sealed partial class DungeonEncounter
                 }
                 if (wolStatusRaw.GetValueOrDefault(key) == present) continue;
                 wolStatusRaw[key] = present;
-                WolStatus(actor.Id, status, present, _now, actor.StatusExpirations?.GetValueOrDefault(status), snapshot: true);
+                WolStatus(actor.Id, status, present, currentTime, actor.StatusExpirations?.GetValueOrDefault(status), snapshot: true);
             }
     }
 
@@ -61,7 +61,7 @@ internal sealed partial class DungeonEncounter
         if (_actors.GetValueOrDefault(PlayerId) is { PartySlot: >= 0 and < 64 } player)
         {
             var state = wolStayMove[player.PartySlot];
-            if (state.Finish != default && state.Finish <= _now) Array.Clear(wolStayMove);
+            if (state.Finish != default && state.Finish <= currentTime) Array.Clear(wolStayMove);
             else if (player.Dead) wolStayMove[player.PartySlot] = default;
         }
         if (!RequireWolMovement) { wolMoveAnchor = null; return; }

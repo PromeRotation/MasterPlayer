@@ -25,6 +25,8 @@ internal sealed class VisualMechanicScript : MasterPlayerScript
         OnBattleEnded(Clear);
     }
 
+    public override bool HandlesCast(LogSystemCastStartEvent cast) => SuppressesGenericDodge(cast);
+
     internal bool SuppressesGenericDodge(LogSystemCastStartEvent e)
     {
         if (!_active || !_definition.Rules.Any(r => r.Enabled && r.SuppressGeneric && r.ActionId == e.ActionId))

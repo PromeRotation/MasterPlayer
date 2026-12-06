@@ -5,7 +5,7 @@ using MasterPlayer.Scripting;
 namespace MasterPlayer.Scripts.Fates;
 
 [MechanicScript("FATE：被欺负的魔法罐", [1346],
-    "masterplayer.fate.crescentgremlin", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。")]
+    "masterplayer.fate.crescentgremlin", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。", DefaultEnabled = true)]
 public sealed class CrescentGremlin : CrescentFateScript
 {
     public CrescentGremlin() : base(0x4D8A) { }

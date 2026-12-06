@@ -17,7 +17,7 @@ internal sealed partial class DungeonEncounter
             || _actors.GetValueOrDefault(PlayerId) is not { Dead: false } player) return [];
         List<DungeonActionRequest> actions = [];
         if (!IfritExNails || boss.TargetId != PlayerId) return actions;
-        var elapsed = (_now - ifritExNailsAt).TotalSeconds;
+        var elapsed = (currentTime - ifritExNailsAt).TotalSeconds;
         void Plan(uint action, double from, double to)
         {
             if (action != 0 && elapsed >= from && elapsed < to)

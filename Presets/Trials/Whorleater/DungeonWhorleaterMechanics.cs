@@ -37,15 +37,15 @@ internal sealed partial class DungeonEncounter
             if (z != whorlPreviousZ && z != 0)
             {
                 whorlPreviousZ = z;
-                whorlBodyAoe = (primary.Position, primary.Rotation, _now.AddSeconds(2.6));
-                whorlBodyKnockback = (z <= 0 ? MathF.PI : 0, _now.AddSeconds(4.8));
+                whorlBodyAoe = (primary.Position, primary.Rotation, currentTime.AddSeconds(2.6));
+                whorlBodyKnockback = (z <= 0 ? MathF.PI : 0, currentTime.AddSeconds(4.8));
             }
         }
         foreach (var actor in _actors.Values.Where(a => a.Oid == 0xA87))
         {
             if (!whorlSeen.Add(actor.Id)) continue;
             var position = QuantizedDungeonPosition(actor.Position);
-            var birth = whorlBirths.GetValueOrDefault(actor.Id, _now);
+            var birth = whorlBirths.GetValueOrDefault(actor.Id, currentTime);
             whorlDiveSource = actor.Id;
             whorlDiveAoe = birth > whorlDiveAoeResolved ? (position, actor.Rotation, birth.AddSeconds(.6)) : null;
             whorlDiveKnockback = birth > whorlDiveKnockbackResolved ? (position, actor.Rotation, birth.AddSeconds(1.4)) : null;
@@ -156,7 +156,7 @@ internal sealed partial class DungeonEncounter
     {
         foreach (var status in new uint[] { 160, 1209, 2663, 3054, 1722, 2345 })
         {
-            if (whorlImmunity.TryGetValue((actor.Id, status), out var change) && _now < change.At.AddSeconds(.5))
+            if (whorlImmunity.TryGetValue((actor.Id, status), out var change) && currentTime < change.At.AddSeconds(.5))
             {
                 if (change.Present && change.Expiry > activation) return true;
             }

@@ -172,8 +172,17 @@ public sealed class RadarRenderer : IDisposable
         }
 
         if (visibility != null)
-            foreach (var preview in visibility.GetPreviews(now))
+            foreach (var item in visibility.GetDrawingItems(now))
             {
+                if (item is AoeLinePreview line)
+                {
+                    if (!line.Visibility.World || !(line.Safe ? appearance.ShowSafe : appearance.ShowDanger)) continue;
+                    var lineId = IdPrefix + "Preview_" + line.Id;
+                    draw.AddTether(lineId, line.Start, line.End, line.Safe ? appearance.GetSafeStyle() : appearance.GetDangerStyle(), durationMs: SelfExpireMs, rendererType: RendererType.DirectX);
+                    frameIds.Add(lineId);
+                    continue;
+                }
+                var preview = (AoePreview)item;
                 if (!appearance.IsVisible(preview.Geometry, preview.Safe, preview.Visibility.World))
                     continue;
                 var id = IdPrefix + "Preview_" + preview.Id;
@@ -181,14 +190,6 @@ public sealed class RadarRenderer : IDisposable
                 frameIds.Add(id);
             }
 
-        if (visibility != null)
-            foreach (var line in visibility.GetLines())
-            {
-                if (!line.Visibility.World || !(line.Safe ? appearance.ShowSafe : appearance.ShowDanger)) continue;
-                var id = IdPrefix + "Preview_" + line.Id;
-                draw.AddTether(id, line.Start, line.End, line.Safe ? appearance.GetSafeStyle() : appearance.GetDangerStyle(), durationMs: SelfExpireMs, rendererType: RendererType.DirectX);
-                frameIds.Add(id);
-            }
     }
 
     // Route = mitered ribbon + arrow heads flowing to the destination + a pulsing destination marker.

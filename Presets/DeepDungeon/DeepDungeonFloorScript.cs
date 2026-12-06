@@ -26,8 +26,9 @@ public abstract class DeepDungeonFloorScript : MasterPlayerScript
     private bool bossFloor;
     private readonly DeepDungeonEffectInput effects = new();
     private bool ambiguousSource;
-    public string? MechanicHintsText { get; private set; }
     internal float? PlannedFacing { get; private set; }
+    /// <summary>Lets a concrete dungeon push per-sync state (floor, territory, options) into its encounter model.</summary>
+    private protected virtual void ConfigureEncounter(DeepDungeonFloorEncounter encounter, ReplayDeepDungeonState? snapshot, uint territory) { }
     protected virtual string? InputDiagnostic(IEnumerable<ReplayActorState> actors) => null;
 
     [UserSetting("显示隐藏陷阱")]
@@ -68,7 +69,7 @@ public abstract class DeepDungeonFloorScript : MasterPlayerScript
         => bosses.Any(b => b.BossOid == actor.Oid
             || b.Casts.Any(c => c.Action == action && (c.CasterOid == 0 || c.CasterOid == actor.Oid)));
 
-    internal bool HandlesCast(LogSystemCastStartEvent cast)
+    public override bool HandlesCast(LogSystemCastStartEvent cast)
         => !encounter.PreservesGenericDodge(cast.ActionId) && AcceptsCast(cast);
 
     private bool AcceptsCast(LogSystemCastStartEvent cast)
@@ -83,23 +84,13 @@ public abstract class DeepDungeonFloorScript : MasterPlayerScript
                 .Select(o => ReplayWorldCapture.CaptureActor(o, now)).ToArray();
         var snapshot = ReplayWorld?.DeepDungeon ?? (ReplayWorld == null ? ReplayWorldCapture.CaptureDeepDungeon() : null);
         floor.Synchronize(snapshot, observations, ReplayWorld?.Territory ?? (ushort)Svc.ClientState.TerritoryType);
-        bossActive = MasterPlayerPlugin.Instance?.Scripts?.Running.Values.Any(r => r.Script switch
-        {
-            DungeonScript dungeon => dungeon.ObserveDeepDungeonBoss(now, DungeonId),
-            PilgrimsTraverse.PilgrimsBossScript pilgrim when DungeonId == 4 => pilgrim.ObserveFloorBoss(now),
-            PilgrimsTraverse.PilgrimsTraverse30Script pilgrim when DungeonId == 4 => pilgrim.ObserveFloorBoss(now),
-            _ => false,
-        }) == true;
+        bossActive = MasterPlayerPlugin.Instance?.Scripts?.Running.Values.Any(r =>
+            r.Script is IDeepDungeonBossObserver observer && observer.ObserveDeepDungeonBoss(now, DungeonId)) == true;
         bossFloor = snapshot is { Floor: > 0 } map && map.DungeonId == DungeonId
             && (map.Floor % 10 == 0 || DungeonId is 3 or 4 && map.Floor == 99);
         encounter.BossActive = bossActive;
         encounter.ZoneEnabled = IsMechanismEnabled("道中范围与视线") && floor.HasMap && !floor.BetweenFloors && !bossFloor;
-        if (encounter is EurekaOrthos.EurekaFloorEncounter eureka)
-        {
-            eureka.Floor = snapshot?.Floor ?? 0;
-            eureka.Territory = ReplayWorld?.Territory ?? Svc.ClientState.TerritoryType;
-            eureka.AutoLOS = this is EurekaOrthos.EurekaFloorScript script && script.AutoLOS;
-        }
+        ConfigureEncounter(encounter, snapshot, ReplayWorld?.Territory ?? Svc.ClientState.TerritoryType);
         var observe = ReplayWorld == null || ReplayWorld.Version != observationVersion;
         encounter.SynchronizeFloor(observations, now, observe, ResolveCast, floor.ObserveCreated,
             (actor, action) => !BossCast(actor, action), Party());
@@ -230,7 +221,7 @@ public abstract class DeepDungeonFloorScript : MasterPlayerScript
             goalDirectedTemporalPlanning: true);
         var messages = encounter.Hints(now, player)
             .Concat(InputDiagnostic(encounter.Actors) is { } input ? [input] : [])
-            .Concat(encounter is EurekaOrthos.EurekaFloorEncounter { LosDiagnostic: { } diagnostic } ? [diagnostic] : [])
+            .Concat(encounter.LosDiagnostic is { } diagnostic ? [diagnostic] : [])
             .Concat(effects.AmbiguousZeroStreams ? ["录像的两路零序号效果时间不同，无法确认是否同包"] : [])
             .Concat(ambiguousSource ? ["效果包缺少来源代际，无法确认换代期间的归属"] : []).ToArray();
         MechanicHintsText = messages.Length == 0 ? null : string.Join("；", messages);

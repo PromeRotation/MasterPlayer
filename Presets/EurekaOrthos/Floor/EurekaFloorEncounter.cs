@@ -23,9 +23,8 @@ internal sealed class EurekaFloorEncounter : DeepDungeonFloorEncounter
     internal int Floor { get; set; }
     internal uint Territory { get; set; }
     internal bool AutoLOS { get; set; }
-    internal string? LosDiagnostic { get; private set; }
-    internal static uint[] Territories => [1099, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108];
-    internal static uint[] SpecialActions => [32437, 32667, 32896, 32737, 32762, 32761, 32731,
+    internal static readonly uint[] Territories = [1099, 1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108];
+    internal static readonly uint[] SpecialActions = [32437, 32667, 32896, 32737, 32762, 32761, 32731,
         32444, 32910, 32979, 33186, 32732, 32470, 32878, 33043, 32500, 32452, 32467, 32410, 32413, 32477];
 
     internal override void SynchronizeFloor(IEnumerable<ReplayActorState> observations, DateTime now, bool observe,

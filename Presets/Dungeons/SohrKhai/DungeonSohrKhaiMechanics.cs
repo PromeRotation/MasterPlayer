@@ -196,12 +196,12 @@ internal sealed partial class DungeonEncounter
         if (Active?.BossOid == 0x155C && !sohrPoqStarted)
         {
             sohrPoqStarted = true;
-            SohrAddBuster(_now.AddSeconds(6.1));
+            SohrAddBuster(currentTime.AddSeconds(6.1));
         }
         foreach (var actor in _actors.Values.Where(a => !a.Dead && a.Oid is 0x1603 or 0x155D))
         {
             if (!sohrSeen.Add(actor.Id)) continue;
-            var birth = sohrBirths.GetValueOrDefault(actor.Id, _now);
+            var birth = sohrBirths.GetValueOrDefault(actor.Id, currentTime);
             if (Active?.BossOid == 0x15FB && actor.Oid == 0x1603)
                 sohrCross = new(actor.Id, new(6212, 0x1603, "PomBom", new DungeonCrossTemplate(40.5f, 2)),
                     QuantizedDungeonPosition(actor.Position), 0, birth, birth.AddSeconds(6.3));

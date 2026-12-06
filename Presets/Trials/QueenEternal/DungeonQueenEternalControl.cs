@@ -13,7 +13,7 @@ internal sealed partial class DungeonEncounter
     private bool QueenStatusPresent(ulong actor, uint status) => queenStatuses.ContainsKey((actor, status));
     private bool QueenRequireStop => IsQueenEternal && Active != null
         && _actors.GetValueOrDefault(PlayerId) is { Dead: false }
-        && queenStatuses.TryGetValue((PlayerId, 4130), out var at) && at != default && at <= _now.AddSeconds(1);
+        && queenStatuses.TryGetValue((PlayerId, 4130), out var at) && at != default && at <= currentTime.AddSeconds(1);
 
     private void QueenStatus(ulong actor, uint status, bool present, DateTime? expires, ushort param = 0, ulong source = 0)
     {
@@ -73,9 +73,9 @@ internal sealed partial class DungeonEncounter
 
     private IEnumerable<DungeonPendingCast> QueenGazes()
     {
-        if (!IsQueenEternal || Active == null || queenEyes.Count == 0 || _now.AddSeconds(10) < queenGazeAt) yield break;
+        if (!IsQueenEternal || Active == null || queenEyes.Count == 0 || currentTime.AddSeconds(10) < queenGazeAt) yield break;
         foreach (var eye in queenEyes)
             yield return new(eye.Actor.Id, new(36624, 0, "AuthoritysGaze", null, "背对视线"),
-                eye.Actor.Position, 0, _now, queenGazeAt);
+                eye.Actor.Position, 0, currentTime, queenGazeAt);
     }
 }

@@ -74,7 +74,7 @@ internal sealed partial class DungeonEncounter
         FateBaitObserve();
         if (IsDaivadipa)
         {
-            daivadipaStatuses.Observe(_actors.ToDictionary(p => p.Key, p => TreasureStatusActor(p.Value)), _now);
+            daivadipaStatuses.Observe(_actors.ToDictionary(p => p.Key, p => TreasureStatusActor(p.Value)), currentTime);
             return;
         }
         for (var i = 0; i < fateStacks.Count; ++i)
@@ -140,7 +140,7 @@ internal sealed partial class DungeonEncounter
         FateBaitRemoved(id);
         if (IsDaivadipa)
         {
-            daivadipaStatuses.Remove(id, _now);
+            daivadipaStatuses.Remove(id, currentTime);
             foreach (var order in daivadipaOrbOrder.Values) order.Remove(id);
         }
         fateCompleted.Remove(id);

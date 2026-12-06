@@ -16,9 +16,9 @@ internal sealed partial class DungeonEncounter
     private DateTime ValigFreezeAt => IsValigarmanda && Active != null
         && _actors.GetValueOrDefault(PlayerId) is { Dead: false, PartySlot: >= 0 and < 64 } player
         ? valigFreeze[player.PartySlot] : default;
-    internal bool RequireValigMovement => ValigFreezeAt != default && _now >= ValigFreezeAt;
+    internal bool RequireValigMovement => ValigFreezeAt != default && currentTime >= ValigFreezeAt;
     internal bool WantsValigKnockbackImmunity => IsValigarmanda && _actors.GetValueOrDefault(PlayerId) is { Dead: false, PartyRole: "Tank" } player
-        && valigKnockbacks.FirstOrDefault() is { } cast && (cast.FinishAt - _now).TotalSeconds < 5
+        && valigKnockbacks.FirstOrDefault() is { } cast && (cast.FinishAt - currentTime).TotalSeconds < 5
         && !WhorlImmune(player, cast.FinishAt) && valigTowers.FirstOrDefault() is { } tower
         && new CircleGeometry(tower.Location, 6).Contains(player.Position);
 
@@ -34,7 +34,7 @@ internal sealed partial class DungeonEncounter
             if (present && old.Present && old.Source != source)
                 ValigStatus(actorId, status, false, old.Param, old.Expires, old.Source, snapshot: true);
             valigStatusPending[(actorId, status)] = (present, param, expires, source);
-            valigStatusPendingAt[(actorId, status)] = at ?? _now;
+            valigStatusPendingAt[(actorId, status)] = at ?? currentTime;
         }
         if (_actors.GetValueOrDefault(actorId) is not { PartySlot: >= 0 and < 64 } actor) return;
         if (status == 3523 && !present || status == 4150 && present) valigFreeze[actor.PartySlot] = default;
@@ -55,7 +55,7 @@ internal sealed partial class DungeonEncounter
                 if (valigStatusPending.TryGetValue(key, out var pending))
                 {
                     var confirmed = pending.Present == present && (!present || pending.Param == state.Param && pending.Source == state.Source);
-                    if (!confirmed && _now < valigStatusPendingAt[key].AddSeconds(.5)) continue;
+                    if (!confirmed && currentTime < valigStatusPendingAt[key].AddSeconds(.5)) continue;
                     valigStatusPending.Remove(key); valigStatusPendingAt.Remove(key);
                     if (confirmed) { valigStatusRaw[key] = state; continue; }
                     old = pending;

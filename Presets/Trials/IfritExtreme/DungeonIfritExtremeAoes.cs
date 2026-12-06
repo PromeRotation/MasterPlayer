@@ -27,7 +27,7 @@ internal sealed partial class DungeonEncounter
         {
             yield return new("ifrit-ex/wind/display", "灼热咆哮", new CircleTemplate(14), wind.Position,
                 Navigate: false, OutlineOnly: true, Activation: ifritExWindAt);
-            if (_now > ifritExWindShowAfter)
+            if (currentTime > ifritExWindShowAfter)
             {
                 if (PlayerId != wind.Id)
                     yield return new("ifrit-ex/wind/avoid", "远离灼热咆哮", new CircleTemplate(15), wind.Position,
@@ -151,7 +151,7 @@ internal sealed partial class DungeonEncounter
         if (ifritExStep is IfritExtremeStep.HellfireStart or IfritExtremeStep.HellfireEnd)
             foreach (var actor in _actors.Values.Where(a => a.PartySlot >= 0 && !a.Dead))
                 yield return new(actor.Id, actor.PartySlot, actor.PartyRole, actor.Name, ifritExHellfireAt, "Raidwide");
-        if (_now > ifritExWindShowAfter && _actors.GetValueOrDefault(ifritExWindTarget) is { Dead: false, PartySlot: >= 0 } wind)
+        if (currentTime > ifritExWindShowAfter && _actors.GetValueOrDefault(ifritExWindTarget) is { Dead: false, PartySlot: >= 0 } wind)
             yield return new(wind.Id, wind.PartySlot, wind.PartyRole, wind.Name, ifritExWindAt, "Raidwide");
         if (IfritExNails && IfritExNextNail is { Oid: 0x91B, Hp: { } hp, MaxHp: { } max } && hp < .5f * max)
             foreach (var actor in _actors.Values.Where(a => a.PartySlot >= 0 && !a.Dead))

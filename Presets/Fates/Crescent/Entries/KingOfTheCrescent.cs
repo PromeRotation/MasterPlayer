@@ -5,7 +5,7 @@ using MasterPlayer.Scripting;
 namespace MasterPlayer.Scripts.Fates;
 
 [MechanicScript("FATE：悲鸣收集者——罗普罗斯", [1252],
-    "masterplayer.fate.kingofthecrescent", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。")]
+    "masterplayer.fate.kingofthecrescent", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。", DefaultEnabled = true)]
 public sealed class KingOfTheCrescent : CrescentFateScript
 {
     public KingOfTheCrescent() : base(0x46D7) { }

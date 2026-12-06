@@ -51,7 +51,7 @@ internal sealed partial class DungeonEncounter
         if (index < 0) return;
         var rock = sageRocks[index];
         if (order == 1) sageRocks.RemoveAt(index);
-        else sageRocks[index] = (rock.Id, rock.Start, 1, _now.AddSeconds(2));
+        else sageRocks[index] = (rock.Id, rock.Start, 1, currentTime.AddSeconds(2));
     }
 
     private IEnumerable<DungeonAmbientAoe> SageLifeAoes()

@@ -74,7 +74,7 @@ internal sealed partial class BozjaEncounter
         if (IsCll1) return Cll1Complete(primary);
         if (primary.Destroyed || primary.Actor.Dead) return true;
         if (IsPyromancer) return !primary.Actor.Targetable;
-        if (Definition.PrimaryOid == 0x2F06) return primary.Actor.Hp == 1;
+        if (Definition.PrimaryOid == 0x2F06 || IsInfernalShadow) return primary.Actor.Hp == 1;
         return primary.Actor.Hp == 0;
     }
 }

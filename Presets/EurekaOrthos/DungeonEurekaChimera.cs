@@ -71,9 +71,9 @@ internal sealed partial class DungeonEncounter
         {
             var first = actor.ModelState == 4 ? (GeometryTemplate)new CircleTemplate(9) : new DonutTemplate(8, 40);
             var second = actor.ModelState == 4 ? (GeometryTemplate)new DonutTemplate(8, 40) : new CircleTemplate(9);
-            eurekaVoiceModels.Add(new(++eurekaGeneration, first, default, _now, _now.AddSeconds(2.4d),
+            eurekaVoiceModels.Add(new(++eurekaGeneration, first, default, currentTime, currentTime.AddSeconds(2.4d),
                 ModelSource: state, ModelState: actor.ModelState));
-            eurekaVoiceModels.Add(new(++eurekaGeneration, second, default, _now, _now.AddSeconds(5.5d),
+            eurekaVoiceModels.Add(new(++eurekaGeneration, second, default, currentTime, currentTime.AddSeconds(5.5d),
                 ModelSource: state, ModelState: actor.ModelState));
         }
         eurekaModelStates[state] = value;
@@ -126,7 +126,7 @@ internal sealed partial class DungeonEncounter
         EurekaKaliyaTether(source, next, true);
         var nextTarget = eurekaActors.GetValueOrDefault(next.Target);
         foreach (var (component, _) in EurekaTetherComponents())
-            component.Gain(source, nextTarget, next.Type, EurekaParty, _now, ++eurekaGeneration);
+            component.Gain(source, nextTarget, next.Type, EurekaParty, currentTime, ++eurekaGeneration);
     }
 
     private void EurekaTether(ulong source, uint type, ulong target, bool present)
@@ -164,8 +164,8 @@ internal sealed partial class DungeonEncounter
         {
             var first = cast.Rule.Action == 31851 ? (GeometryTemplate)new CircleTemplate(9) : new DonutTemplate(8, 40);
             var second = cast.Rule.Action == 31851 ? (GeometryTemplate)new DonutTemplate(8, 40) : new CircleTemplate(9);
-            eurekaVoiceCasts.Add(new(++eurekaGeneration, first, cast.Location, _now, cast.FinishAt, cast));
-            eurekaVoiceCasts.Add(new(++eurekaGeneration, second, cast.Location, _now, cast.FinishAt.AddSeconds(3d), cast));
+            eurekaVoiceCasts.Add(new(++eurekaGeneration, first, cast.Location, currentTime, cast.FinishAt, cast));
+            eurekaVoiceCasts.Add(new(++eurekaGeneration, second, cast.Location, currentTime, cast.FinishAt.AddSeconds(3d), cast));
         }
         else if (cast.Rule.Action is 31855 or 31856 && eurekaActors.TryGetValue(cast.Source, out var source)
             && eurekaActors.TryGetValue(cast.TargetId, out var target))

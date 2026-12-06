@@ -3,13 +3,13 @@ using System.Numerics;
 namespace MasterPlayer.Spatial.Geometry;
 
 /// <summary>Resolved polygon islands and holes, with a separate triangulation for filling and clipping.</summary>
-internal sealed class PolygonRegionGeometry : GeometryShape
+internal sealed class PolygonRegionGeometry : GeometryShape, IFillPolygonGeometry
 {
     private readonly Vector2[][] exteriors;
     private readonly Vector2[][] holes;
     private readonly Vector2[][] triangles;
     private readonly IReadOnlyList<IReadOnlyList<Vector3>> contours;
-    internal IReadOnlyList<IReadOnlyList<Vector3>> FillPolygons { get; }
+    public IReadOnlyList<IReadOnlyList<Vector3>> FillPolygons { get; }
 
     internal PolygonRegionGeometry(Vector3 center, Vector2[][] exteriors, Vector2[][] holes, Vector2[][] triangles,
         IReadOnlyList<IReadOnlyList<Vector3>>? boundaryContours = null) : base(center)

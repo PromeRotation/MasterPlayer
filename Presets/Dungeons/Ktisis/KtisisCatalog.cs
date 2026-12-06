@@ -7,12 +7,6 @@ internal static class KtisisCatalog
 {
     internal const uint TERRITORY = 974;
     internal static bool Owns(uint oid) => oid is 0x3323 or 0x3425 or 0x348A;
-    internal static uint InterruptAction(uint job) => job switch
-    {
-        1 or 3 or 19 or 21 or 32 or 37 => 7538,
-        5 or 23 or 31 or 38 => 7551,
-        _ => 0,
-    };
     internal static DungeonDefinition[] Create() =>
     [
         new(0x3323, "Lyssa", p => KtisisArenas.Lyssa(p.Y),

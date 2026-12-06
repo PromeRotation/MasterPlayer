@@ -10,7 +10,7 @@ internal sealed partial class BozjaEncounter
     internal bool IsCll1 => Definition.PrimaryOid == 0x2ECC;
     internal Dictionary<BozjaActor, BozjaCll1State> Cll1Constructions { get; } = [];
     internal BozjaCll1State? Cll1 => Primary == null ? null : Cll1Constructions.GetValueOrDefault(Primary);
-    internal bool UsesManagerParty0 => IsSkirmish || IsCll1 || IsCll3 || IsCll4 || IsBaldesion || IsAllianceTrash;
+    internal bool UsesManagerParty0 => IsC01Ass || IsC02Amr || IsC03Aai || IsC01Amt || IsMagitekVanguard || IsPhronesis || IsSkirmish || IsCll1 || IsCll3 || IsCll4 || IsBaldesion || IsAllianceTrash || IsDawntrailQuest || IsCrescentCE || IsSanguineRecluse;
 
     private static Vector2 Cll1XZ(Vector3 point) => new(point.X, point.Z);
     private static ulong Cll1Bit(int slot) => slot is >= 0 and < 64 ? 1UL << slot : 0;
@@ -230,5 +230,6 @@ internal sealed partial class BozjaEncounter
     }
 
     private bool Cll1TimewindowVisible(BozjaRule rule, BozjaCast[] list, int index)
-        => !(IsCll1 && rule.Component == "FalseThunder" || IsHeavyArtillery && rule.Component == "ManeuverHighPoweredLaser") || list[index].Activation < list[0].Activation.AddSeconds(1d);
+        => !(IsCll1 && rule.Component == "FalseThunder" || IsHeavyArtillery && rule.Component == "ManeuverHighPoweredLaser"
+            || (IsRidorana || IsUltimaAlliance) && rule.Component == "TimeEruption") || list[index].Activation < list[0].Activation.AddSeconds(1d);
 }

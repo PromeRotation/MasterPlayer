@@ -38,6 +38,56 @@ internal sealed partial class BozjaEncounter
 
     internal void MapEffect(byte index, uint state)
     {
+        DancingMap(index, state);
+        VampMap(index, state);
+        SugarMap(index, state);
+        BlackCatMap(index, state);
+        LindwurmMap(index, state);
+        AlexanderMap(index, state);
+        PromathiaMap(index, state);
+        ShinryuMap(index, state);
+        UltimaMap(index, state);
+        KamlanautMap(index, state);
+        KirinMap(index, state);
+        EaldMap(index, state);
+        PrisheMap(index, state);
+        FafnirMap(index, state);
+        ArkAngelsMap(index, state);
+        BruteMap(index, state);
+        HowlingMap(index, state);
+        BomberMap(index, state);
+        ThorneMap(index, state);
+        EnenraMap(index, state);
+        ShishuChochinMapEffect(index, state);
+        YozakuraMap(index, state);
+        GoraiMap(index, state);
+        ShishioMap(index, state);
+        MokoMap(index, state);
+        GeryonMap(index, state);
+        SilkieMap(index, state);
+        ZelessMap(index, state);
+        C01AssMapEffect(index, state);
+        C02AmrMapEffect(index, state);
+        C03AaiMapEffect(index, state);
+        AllianceFinishMapEffect(index, state);
+        DrsPart1MapEffect(index, state);
+        DrsPart2MapEffect(index, state);
+        EndwalkerExtremeMapEffect(index, state);
+        ForkedBloodMapEffect(index, state);
+        ObserveDawntrailSavageMapEffect(index, state);
+        ObserveDawntrailChaoticMapEffect(index, state);
+        ObserveStormbloodUltimateMapEffect(index, state);
+        ObserveEndwalkerSavageMapEffect(index, state);
+        MerchantsMap(index, state);
+        QuestControlMap(index, state);
+        HaloneMap(index, state);
+        ThaliakMap(index, state);
+        AlthykMap(index, state);
+        NophicaMap(index, state);
+        FalseIdolMap(index, state);
+        ByregotMap(index, state);
+        AzeymaMap(index, state);
+        EngelsMap(index, state);
         HeavyMap(index);
         RhalgrMap(index, state);
         GuardMap(index, state);
@@ -125,7 +175,15 @@ internal sealed partial class BozjaEncounter
 
     private void SeekerIcon(BozjaActor actor, uint icon, ulong targetId)
     {
-        if (!Active || (!IsSeeker && !IsCuchulainn && !IsDiablo) || Primary == null) return;
+        if (!Active || (!IsSeeker && !IsCuchulainn && !IsDiablo && !IsHeavyFlight) || Primary == null) return;
+        if (IsHeavyFlight)
+        {
+            var name = icon switch { 230 => "ManeuverHighPoweredLaser", 172 => "UnconventionalVoltage", _ => null };
+            if (name != null)
+                SeekerBaits.Add(new(++serial, Definition.Rules.Single(r => r.Component == name),
+                    Primary, Actors.GetValueOrDefault(targetId) ?? actor, 0, Now.AddSeconds(icon == 230 ? 5.4d : 6.8d)));
+            return;
+        }
         if (IsDiablo)
         {
             if (icon == 23)
@@ -149,7 +207,7 @@ internal sealed partial class BozjaEncounter
 
     private void SeekerTether(BozjaActor actor, (uint Id, ulong Target) tether, bool remove)
     {
-        if (!Active || !IsSeeker || tether.Id != 128) return;
+        if (!Active || !(IsSeeker && tether.Id == 128 || IsPhronesis && tether.Id == 1)) return;
         if (remove)
         {
             Set(actor.Actor.Id, null);
@@ -169,7 +227,13 @@ internal sealed partial class BozjaEncounter
 
     private void SeekerEffect(BozjaActor caster, uint action, ulong target)
     {
-        if (!IsSeeker && !IsDiablo) return;
+        if (!IsSeeker && !IsDiablo && !IsHeavyFlight) return;
+        if (IsHeavyFlight)
+        {
+            var first = SeekerBaits.FindIndex(b => b.Rule.Actions.Contains(action));
+            if (first >= 0) SeekerBaits.RemoveAt(first);
+            return;
+        }
         if (action == 23348 && SeekerMercies.Count > 0)
         {
             SeekerMercies.RemoveAt(0);
@@ -198,7 +262,7 @@ internal sealed partial class BozjaEncounter
 
     private void UpdateSeeker()
     {
-        if (IsSeeker || IsCuchulainn || IsDiablo) SeekerBaits.RemoveAll(b => b.Target.Actor.Dead);
+        if (IsSeeker || IsCuchulainn || IsDiablo || IsHeavyFlight) SeekerBaits.RemoveAll(b => b.Target.Actor.Dead);
     }
 
     internal static BozjaCast SeekerLineView(BozjaCast bait, bool drawing = false)
@@ -319,7 +383,7 @@ internal sealed partial class BozjaEncounter
             var lines = SeekerLines.Where(b => !b.Source.Actor.Dead).ToArray();
             if (lines.Length > 0) yield return new(ulong.MaxValue, lines.Min(b => b.Activation), "Shared");
         }
-        if (rule.Kind != BozjaRuleKind.SeekerIconBait) yield break;
+        if (IsMightiest || IsMenphina || rule.Kind != BozjaRuleKind.SeekerIconBait) yield break;
         ulong mask = 0;
         var raw = SeekerBaits.Where(b => b.Rule == rule).ToArray();
         foreach (var bait in raw.Where(b => !b.Source.Actor.Dead))
@@ -327,6 +391,7 @@ internal sealed partial class BozjaEncounter
             var slot = Party.Where(p => p.Slot is >= 0 and < 64).OrderBy(p => p.Slot).FirstOrDefault(p => p.EntityId == bait.Target.Actor.Id)?.Slot;
             if (slot is { } value) mask |= 1UL << value;
         }
-        if (mask != 0) yield return new(mask, raw[0].Activation, rule.Component == "MercifulArc" ? "Tankbuster" : "Raidwide");
+        if (mask != 0) yield return new(mask, raw[0].Activation,
+            rule.Component is "HoneyedBreeze" or "DeepCut" || rule.Component == "MercifulArc" || IsRokkonShishio || IsEnenra || IsCompound || IsHeavyFlight && rule.Component == "ManeuverHighPoweredLaser" ? "Tankbuster" : "Raidwide");
     }
 }

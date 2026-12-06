@@ -50,15 +50,15 @@ internal sealed partial class DungeonEncounter
             eurekaResonances.RemoveAll(b => b.Source.Actor.Dead || b.Source.Removed || b.Target.Actor.Dead);
         if (EurekaUsesOrderedInput && Active != null && !eurekaWiping)
         {
-            foreach (var (component, _) in EurekaTetherComponents()) component.Update(_now);
+            foreach (var (component, _) in EurekaTetherComponents()) component.Update(currentTime);
         }
         if (territory != EurekaOrthosCatalog.TIAMAT || Active == null || eurekaWiping) return;
         foreach (var source in eurekaTiamatHits.Keys.Where(id =>
             !_actors.TryGetValue(id, out var actor) || actor.Dead
-            || _now > eurekaTiamatHits[id].FinishAt.AddSeconds(.6)).ToArray())
+            || currentTime > eurekaTiamatHits[id].FinishAt.AddSeconds(.6)).ToArray())
             eurekaTiamatHits.Remove(source);
         eurekaChasers.RemoveAll(c => c.Remaining < 5 && (c.Target.Removed || c.Target.Actor.Dead));
-        foreach (var target in eurekaRecoveries.Keys.Where(t => t.Removed || t.Actor.Dead || eurekaRecoveries[t] < _now).ToArray())
+        foreach (var target in eurekaRecoveries.Keys.Where(t => t.Removed || t.Actor.Dead || eurekaRecoveries[t] < currentTime).ToArray())
             eurekaRecoveries.Remove(target);
         EurekaTiamatHeadsUpdate();
     }
@@ -70,7 +70,7 @@ internal sealed partial class DungeonEncounter
             && eurekaGridCastStartedAt != grid.StartedAt)
         {
             eurekaGridCastStartedAt = grid.StartedAt;
-            eurekaGridUntil = _now.AddSeconds(26);
+            eurekaGridUntil = currentTime.AddSeconds(26);
         }
         foreach (var id in eurekaHeadTracks.Keys.Where(id =>
             !eurekaActors.TryGetValue(id, out var source) || source.Actor.Oid != 0x3D9B
@@ -81,16 +81,16 @@ internal sealed partial class DungeonEncounter
             var head = source.Actor;
             if (!eurekaHeadTracks.TryGetValue(head.Id, out var track))
             {
-                eurekaHeadTracks[head.Id] = (source, head.Position, head.Rotation, _now.AddSeconds(1));
+                eurekaHeadTracks[head.Id] = (source, head.Position, head.Rotation, currentTime.AddSeconds(1));
                 continue;
             }
-            var elapsed = Math.Max(0, (_now - track.Start).TotalSeconds);
+            var elapsed = Math.Max(0, (currentTime - track.Start).TotalSeconds);
             var predicted = track.Origin + EurekaHeadDirection(track.Rotation) * (3f * (float)elapsed);
             var delta = head.Rotation - track.Rotation;
             var angle = MathF.Atan2(MathF.Sin(delta), MathF.Cos(delta));
             if (MathF.Abs(angle) > .05f || Vector2.DistanceSquared(
                 new(predicted.X, predicted.Z), new(head.Position.X, head.Position.Z)) > .9f * .9f)
-                eurekaHeadTracks[head.Id] = (source, head.Position, head.Rotation, _now);
+                eurekaHeadTracks[head.Id] = (source, head.Position, head.Rotation, currentTime);
         }
     }
 
@@ -204,7 +204,7 @@ internal sealed partial class DungeonEncounter
         // locked footprint; an actual cancellation removes it in EurekaFinish.
         foreach (var cast in eurekaTiamatHits.Values)
             if (_actors.GetValueOrDefault(cast.Source) is { Dead: false }
-                && _now <= cast.FinishAt.AddSeconds(.6))
+                && currentTime <= cast.FinishAt.AddSeconds(.6))
                 yield return new($"eureka/hit/{cast.Source}", cast.Rule.Name, cast.Rule.Shape!,
                     cast.Location, cast.Rotation, Activation: cast.FinishAt, ExpiresAt: cast.FinishAt.AddSeconds(.6));
         foreach (var actor in _actors.Values.Where(a => a.Oid == 0x3D9B && a.AnimationState1 == 1))
@@ -215,10 +215,10 @@ internal sealed partial class DungeonEncounter
             // A moving body must not remain a hard wall for the full route.
             // Keep the observed contact occupied briefly alongside its sweeps.
             yield return new(id + "/body", "Creature of Darkness", new CircleTemplate(2),
-                actor.Position, Display: false, Activation: _now, ExpiresAt: _now.AddSeconds(.2),
+                actor.Position, Display: false, Activation: currentTime, ExpiresAt: currentTime.AddSeconds(.2),
                 HasMotionEnvelope: true);
         }
-        var grid = _now < eurekaGridUntil;
+        var grid = currentTime < eurekaGridUntil;
         var step = grid ? .15 : .5;
         var lead = grid ? .15 : .8;
         var tail = grid ? .25 : .9;
@@ -227,14 +227,14 @@ internal sealed partial class DungeonEncounter
         foreach (var (id, track) in eurekaHeadTracks)
         {
             // Extend from the current slice so long-lived heads retain a full horizon.
-            var elapsed = (_now - track.Start).TotalSeconds;
+            var elapsed = (currentTime - track.Start).TotalSeconds;
             var first = (int)Math.Floor(Math.Max(0, elapsed - tail) / step);
             var last = (int)Math.Floor(Math.Max(0, elapsed) / step) + count;
             for (var i = first; i < last; ++i)
             {
                 var activation = track.Start.AddSeconds(i * step - lead);
                 var expiry = track.Start.AddSeconds((i + 1) * step + tail);
-                if (expiry < _now) continue;
+                if (expiry < currentTime) continue;
                 var origin = track.Origin + EurekaHeadDirection(track.Rotation) * (length * i);
                 yield return new($"eureka/head/{id}/future/{i}", "Creature of Darkness",
                     new DungeonCapsuleTemplate(2.5f, length), origin, track.Rotation, Display: false,
@@ -255,13 +255,13 @@ internal sealed partial class DungeonEncounter
                 navigation, Display: false, Activation: chaser.Activation, ExpiresAt: chaser.Activation.AddSeconds(.8),
                 RequireOutwardExit: own);
             if (own && !chaser.Target.Removed && !chaser.Target.Actor.Dead && chaser.Destination is { } destination
-                && (chaser.Remaining < 5 || _now >= chaser.Cast.FinishAt.AddSeconds(-2.5)))
+                && (chaser.Remaining < 5 || currentTime >= chaser.Cast.FinishAt.AddSeconds(-2.5)))
                 yield return new($"eureka/whei/{chaser.Generation}/bait", "Whei Morn bait", new CircleTemplate(1),
                     destination, Display: false, Safe: true, Activation: chaser.Cast.FinishAt.AddSeconds(-2.5),
                     ExpiresAt: chaser.Activation.AddSeconds((chaser.Remaining - 1) * 2 + .8), OverrideDangerMargin: false);
         }
         if (viewer != null && eurekaRecoveries.TryGetValue(viewer, out var recoverUntil)
-            && !viewer.Removed && !viewer.Actor.Dead && _now <= recoverUntil
+            && !viewer.Removed && !viewer.Actor.Dead && currentTime <= recoverUntil
             && !eurekaChasers.Any(c => ReferenceEquals(c.Target, viewer)))
             yield return new("eureka/recovery", "Whei Morn recovery", new CircleTemplate(8),
                 (Arena ?? EurekaOrthosCatalog.Arena(territory, viewer.Actor.Position.Y)).Position,

@@ -17,6 +17,9 @@ public sealed class MechanicScriptAttribute : Attribute
     public string Author { get; }
     public string Note { get; }
 
+    /// <summary>内置脚本在用户未显式设置时是否默认启用。</summary>
+    public bool DefaultEnabled { get; init; }
+
     public MechanicScriptAttribute(
         string name,
         uint[] territorys,

@@ -33,7 +33,7 @@ internal sealed partial class DungeonEncounter
             yield return new($"ihuy/whirlwind/{wind.Id}/obstacle", "旋风障碍", new CircleTemplate(4.5f), wind.Position, Display: false, Obstacle: true);
             foreach (var (length, seconds) in new (float, double)[] { (2.5f, 1.1), (5, 3), (10, 10), (15, double.MaxValue) })
                 yield return new($"ihuy/whirlwind/{wind.Id}/{length}", "旋风前方预测", new DungeonCapsuleTemplate(4.5f, length),
-                    wind.Position, wind.Rotation, Display: false, Activation: seconds == double.MaxValue ? DateTime.MaxValue : _now.AddSeconds(seconds));
+                    wind.Position, wind.Rotation, Display: false, Activation: seconds == double.MaxValue ? DateTime.MaxValue : currentTime.AddSeconds(seconds));
         }
         foreach (var cast in _casts.Values.Where(c => c.Rule.Action is 36508 or 36513 or 36522 or 36353
             && _actors.TryGetValue(c.TargetId, out var a) && !a.Dead))
@@ -65,7 +65,7 @@ internal sealed partial class DungeonEncounter
                 (bait.Source.Position + bait.Target.Position) * .5f, angle, Navigate: false, Color: Vector4.One);
             if (!own) continue;
             yield return new($"ihuy/bait/{bait.Serial}/edge", "连线引导至场边", new RectangleTemplate(36, 36),
-                Arena.Position, Display: false, Activation: _now.AddSeconds(8.6));
+                Arena.Position, Display: false, Activation: currentTime.AddSeconds(8.6));
             foreach (var member in _actors.Values.Where(a => a.Id != PlayerId && a.PartySlot >= 0 && !a.Dead))
                 yield return new($"ihuy/bait/{bait.Serial}/party/{member.Id}", "扇形避开队友", new FanTemplate(100, MathF.PI / 6),
                     bait.Source.Position, MathF.Atan2(member.Position.X - bait.Source.Position.X, member.Position.Z - bait.Source.Position.Z),

@@ -60,14 +60,14 @@ internal sealed partial class DungeonEncounter
             var key = $"alex/disinfection/{bait.Serial}";
             yield return new(key + "/display", "死刑点名", new CircleTemplate(6), bait.Target.Position, Navigate: false, OutlineOnly: bait.Target.Id == PlayerId);
             // Early positioning is a soft preference for the first bait only; the base AI starts strictly inside two seconds.
-            if (alexDisinfection[0].At.AddSeconds(-2) >= _now) continue;
+            if (alexDisinfection[0].At.AddSeconds(-2) >= currentTime) continue;
             if (bait.Target.Id != PlayerId)
                 yield return new(key + "/avoid", "避开死刑目标", new CircleTemplate(6), bait.Target.Position, Display: false, Activation: bait.At);
             else
                 foreach (var a in _actors.Values.Where(a => a.PartySlot >= 0 && !a.Dead && a.Id != PlayerId))
                     yield return new(key + $"/party/{a.Id}", "死刑远离队友", new CircleTemplate(6), a.Position, Display: false, Activation: bait.At);
         }
-        if (alexDisinfection.Count > 0 && alexDisinfection[0].Target.Id == PlayerId && alexDisinfection[0].At.AddSeconds(-2) >= _now)
+        if (alexDisinfection.Count > 0 && alexDisinfection[0].Target.Id == PlayerId && alexDisinfection[0].At.AddSeconds(-2) >= currentTime)
             yield return new("alex/disinfection/goal", "死刑点名提前靠北", new CircleTemplate(3), new(852, Arena.Position.Y, 808),
                 Safe: true, Display: false, GoalPriority: 1);
         foreach (var aoe in AlexLineAoes()) yield return aoe;
@@ -203,7 +203,7 @@ internal sealed partial class DungeonEncounter
     private IEnumerable<DungeonDamagePrediction> AlexDamage()
     {
         if (territory != AlexandriaCatalog.TERRITORY) yield break;
-        var lateBaits = alexDisinfection.Count > 0 && alexDisinfection[0].At.AddSeconds(-2) < _now;
+        var lateBaits = alexDisinfection.Count > 0 && alexDisinfection[0].At.AddSeconds(-2) < currentTime;
         if (lateBaits)
             foreach (var b in alexDisinfection)
                 if (b.Target.PartySlot >= 0)

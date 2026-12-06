@@ -16,7 +16,7 @@ internal sealed partial class DungeonEncounter
         foreach (var group in yuweSimple.GroupBy(c => c.Rule.Action is 40656 or 40657 ? 40656 : c.Rule.Action))
             foreach (var c in group.Take(group.Key == 40656 ? 6 : int.MaxValue))
                 yield return new($"yuwe/simple/{c.Source}/{c.StartedAt.Ticks}", c.Rule.Name, c.Rule.Shape!, c.Location, c.Rotation,
-                    Navigate: c.Rule.Action != 40605 || _now >= c.FinishAt.AddSeconds(-2.5), Activation: c.FinishAt);
+                    Navigate: c.Rule.Action != 40605 || currentTime >= c.FinishAt.AddSeconds(-2.5), Activation: c.FinishAt);
         if (yuweClaw != null) yield return yuweClaw;
         foreach (var a in yuweBoulderAoes.Concat(yuweEarth.Take(yuweEarthShown)).Concat(yuweRock.Take(8))) yield return a;
         if (yuwePrepare)

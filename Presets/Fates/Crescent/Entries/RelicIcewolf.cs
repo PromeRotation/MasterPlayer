@@ -5,7 +5,7 @@ using MasterPlayer.Scripting;
 namespace MasterPlayer.Scripts.Fates;
 
 [MechanicScript("FATE：狼占狗窝——遗迹冰狼", [1346],
-    "masterplayer.fate.relicicewolf", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。")]
+    "masterplayer.fate.relicicewolf", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。", DefaultEnabled = true)]
 public sealed class RelicIcewolf : CrescentFateScript
 {
     public RelicIcewolf() : base(0x4D5E) { }

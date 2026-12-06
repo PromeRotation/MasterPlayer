@@ -52,12 +52,12 @@ internal sealed partial class DungeonEncounter
             var done = doomStage switch
             {
                 0 or 4 or 8 or 12 or 16 => castPresent,
-                1 or 5 or 9 => doomUnlimitedHits > 0 || _now >= doomStageAt.AddSeconds(6.9),
-                13 or 17 => doomRunawayHits > 0 || _now >= doomStageAt.AddSeconds(6.9),
+                1 or 5 or 9 => doomUnlimitedHits > 0 || currentTime >= doomStageAt.AddSeconds(6.9),
+                13 or 17 => doomRunawayHits > 0 || currentTime >= doomStageAt.AddSeconds(6.9),
                 2 or 6 or 10 or 14 or 22 => primary?.Targetable == false,
                 3 or 7 or 11 or 19 or 21 => true,
-                15 => _now >= doomStageAt.AddSeconds(70000),
-                20 => doomRunawayHits > 0 || _now >= doomStageAt.AddSeconds(16.2),
+                15 => currentTime >= doomStageAt.AddSeconds(70000),
+                20 => doomRunawayHits > 0 || currentTime >= doomStageAt.AddSeconds(16.2),
                 // These states have no successor; their condition never exits them.
                 _ => false,
             };
@@ -74,7 +74,7 @@ internal sealed partial class DungeonEncounter
     private void DoomEnter(int stage)
     {
         doomStage = stage;
-        doomStageAt = _now;
+        doomStageAt = currentTime;
         switch (stage)
         {
             case 0:

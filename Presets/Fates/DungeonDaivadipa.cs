@@ -22,7 +22,7 @@ internal sealed partial class DungeonEncounter
         foreach (var actor in _actors.Values)
         {
             if (!daivadipaActorOrder.ContainsKey(actor.Id))
-                daivadipaStatuses.BeginActorGeneration(actor.Id, _now);
+                daivadipaStatuses.BeginActorGeneration(actor.Id, currentTime);
             daivadipaActorOrder[actor.Id] = actor.Oid;
         }
         foreach (var (oid, order) in daivadipaOrbOrder)
@@ -79,7 +79,7 @@ internal sealed partial class DungeonEncounter
 
     private IEnumerable<(Vector3 From, Vector3 To, float Rotation)> DaivadipaMovements =>
         IsDaivadipa && _actors.GetValueOrDefault(PlayerId) is { } actor
-            ? daivadipaStatuses.Movements(TreasureStatusActor(actor), _now) : [];
+            ? daivadipaStatuses.Movements(TreasureStatusActor(actor), currentTime) : [];
 
     private IEnumerable<DungeonAmbientAoe> DaivadipaAoes()
     {

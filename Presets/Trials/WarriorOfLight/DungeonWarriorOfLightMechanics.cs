@@ -54,7 +54,7 @@ internal sealed partial class DungeonEncounter
         if (action == 20243) wolImbuedBlizzard = true;
         if (action is 20299 or 20300 && wolImbuedBlizzard)
         {
-            var at = _now.AddSeconds(5.5f);
+            var at = currentTime.AddSeconds(5.5f);
             for (var i = 0; i < wolStayMove.Length; ++i) wolStayMove[i] = (true, at, at.AddSeconds(2));
         }
         if (action == 20254)
@@ -62,7 +62,7 @@ internal sealed partial class DungeonEncounter
             for (var i = 0; i < 16; ++i)
                 wolBrimstone.Add(new($"wol/brimstone/{++wolKey}", "地火逐段增长",
                     i == 0 ? new WarriorOfLightZeroCircleTemplate() : new CircleTemplate(i),
-                    QuantizedDungeonPosition(cast.Location), cast.Rotation, Activation: _now.AddSeconds(5f + i)));
+                    QuantizedDungeonPosition(cast.Location), cast.Rotation, Activation: currentTime.AddSeconds(5f + i)));
             wolBrimstone.Sort((a, b) => Nullable.Compare(a.Activation, b.Activation));
         }
         if (action == 20258) wolTowers.Add((cast.Location, 4, 5, cast.FinishAt, cast.Source, ++wolKey));
@@ -78,7 +78,7 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsWarriorOfLight) return;
         var action = cast.Rule.Action;
-        if (action is 20254 or 20255) wolBrimstone.RemoveAll(a => a.Activation <= _now);
+        if (action is 20254 or 20255) wolBrimstone.RemoveAll(a => a.Activation <= currentTime);
         if (action == 20258)
         {
             var i = wolTowers.FindIndex(t => t.Source == cast.Source);
@@ -128,8 +128,8 @@ internal sealed partial class DungeonEncounter
     private void WolEffect(ulong source, uint action, ulong target, DateTime at)
     {
         if (!IsWarriorOfLight || Active == null) return;
-        if (action == 20255) wolBrimstone.RemoveAll(a => a.Activation <= _now);
-        if (action == 20262) wolSwords.RemoveAll(a => a.Activation <= _now);
+        if (action == 20255) wolBrimstone.RemoveAll(a => a.Activation <= currentTime);
+        if (action == 20262) wolSwords.RemoveAll(a => a.Activation <= currentTime);
         if (action == 20256) WolConsumeBait(20256);
         if (action is 21076 or 20246 or 20247) WolConsumeBait(21076);
         if (action == 20264)
@@ -195,7 +195,7 @@ internal sealed partial class DungeonEncounter
         foreach (var status in new[] { 960u, 2377u })
         {
             if (wolStatusRaw.GetValueOrDefault((source, status)) || wolStatusPending.GetValueOrDefault((source, status)))
-                WolStatus(source, status, false, _now, null, snapshot: true);
+                WolStatus(source, status, false, currentTime, null, snapshot: true);
             wolStatusRaw.Remove((source, status));
             wolStatusPending.Remove((source, status));
         }

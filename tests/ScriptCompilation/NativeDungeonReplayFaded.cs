@@ -11,7 +11,7 @@ internal static partial class NativeDungeonReplayRegression
         dynamic controller = controllerObject;
         object Value(object obj, string name) => obj.GetType().GetProperty(name,
             BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(obj)!;
-        object Script() => Value(((IEnumerable)manager.Running.Values).Cast<object>().Single(), "Script");
+        object Script() => Value(manager.Running["masterplayer.quest.faded-memories"], "Script");
         object Encounter() => Script().GetType().BaseType!.GetField("_encounter", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(Script())!;
         object[] Damage() => ((IEnumerable)Value(Encounter(), "PredictedDamage")).Cast<object>().ToArray();
         object[] Views(string part) => previews().Where(p => ((string)Value(p, "Id")).Contains(part)).ToArray();

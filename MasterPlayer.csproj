@@ -9,7 +9,7 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AssemblyName>MasterPlayer</AssemblyName>
     <RootNamespace>MasterPlayer</RootNamespace>
-    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**;MechanicRuntime\**;LocalOnly\**;analysis\**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests\**;MechanicRuntime\**;LocalOnly\**;analysis\**;archive\**</DefaultItemExcludes>
     <Version>0.1.0</Version>
   </PropertyGroup>
 

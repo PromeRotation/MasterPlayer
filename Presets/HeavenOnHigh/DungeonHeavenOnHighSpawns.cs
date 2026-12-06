@@ -24,7 +24,7 @@ internal sealed partial class DungeonEncounter
         if (delay == 0) return;
         if (!heavenOnHighSpawnActors.ContainsKey(actor.Id))
             heavenOnHighSpawnAoes.Add(new(++heavenOnHighSpawnGeneration, actor.Id, actor.Oid,
-                QuantizedDungeonPosition(actor.Position), _now, _now.AddSeconds(delay)));
+                QuantizedDungeonPosition(actor.Position), currentTime, currentTime.AddSeconds(delay)));
         heavenOnHighSpawnActors[actor.Id] = actor;
     }
 

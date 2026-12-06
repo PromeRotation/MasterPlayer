@@ -15,12 +15,41 @@ internal static class QuestTargetPriorityRegression
         run("Quest target priority partial overrides preserve enmity party invincibility Fate and sticky Pointless", Defaults);
         run("Quest target priority explicit zero negative and unmatched assignments preserve source partial setters", ExplicitAssignments);
         run("Quest target priority Sollerets and Perplexity preserve scalar overload 677 and Pointless protection", ScalarAssignments);
+        run("Menphina target priority partial native assignments passive fallback pending death current tie and XZ distance", MenphinaAssignments);
     }
 
     private static ReplayActorState Enemy(ulong id, uint oid) => new()
     {
         Id = id, Oid = oid, Kind = 2, ObjectIndex = 2, Targetable = true, Hostile = true, IsEnemy = true, Hp = 100,
     };
+
+    private static void MenphinaAssignments()
+    {
+        var pillar = Enemy(70, 0x3E79);
+        var boss = Enemy(1, 0x3D70);
+        int? Assignment(ReplayActorState actor) => actor.Oid == 0x3E79 ? 0 : null;
+        ulong Select(ulong current, params ReplayActorState[] actors)
+            => QuestTargetPriority.Select(1118, actors, current, default, assignedPriority: Assignment);
+        Check(!QuestTargetPriority.OwnsTerritory(1118)
+            && QuestTargetPriority.Select(1118, [pillar], 0, default) == 0,
+            "Menphina callback must not claim the whole pending alliance Zone.");
+        Check(Select(1, pillar, boss) == 70 && Select(0, boss) == 0
+            && Select(0, boss with { AggroPlayer = true }) == 1,
+            "Only active Adds receive zero; unmatched enemies retain their base priority.");
+        Check(Select(0, pillar with { Hp = 1 }) == 0
+            && Select(0, pillar with { IncomingEffects = [new(0, 1, 0, false, false) { HpDelta = -99 }] }) == 0,
+            "Native assignment bypassed pending death protection.");
+        Check(Select(0, pillar with { Targetable = false }) == 0
+            && Select(0, pillar with { ObjectIndex = 3 }) == 0
+            && Select(0, pillar with { IsEnemy = false }) == 0,
+            "Native assignment admitted an illegal candidate.");
+        var near = pillar with { Id = 71, Position = new(1, 10, 0) };
+        var far = pillar with { Position = new(2, 0, 0) };
+        Check(Select(0, far, near) == 71 && Select(70, far, near) == 70,
+            "Native tie selection must use XZ distance and retain an eligible current target.");
+        Check(Select(0, pillar with { Position = new(0, 13, 0), Hp = 1 }) == 70,
+            "Menphina setter must preserve height-before-PendingDead ordering.");
+    }
 
     private static void ScalarAssignments()
     {

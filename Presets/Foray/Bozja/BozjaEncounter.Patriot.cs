@@ -1,6 +1,7 @@
 using System.Numerics;
 using MasterPlayer.Mechanics.Dungeons;
 using MasterPlayer.Spatial.SafeZone;
+using MasterPlayer.Mechanics.Shared;
 
 namespace MasterPlayer.Mechanics.Bozja;
 
@@ -39,21 +40,63 @@ internal sealed partial class BozjaEncounter
         if (actor.ObservedTether == next) return;
         if (actor.ObservedTether.Target != 0)
         {
+            DuelTether(actor, actor.ObservedTether, true);
             Cll1Tether(actor, actor.ObservedTether, true);
             CavalryUntethered(actor, actor.ObservedTether);
+            MerchantPariUntether(actor.ObservedTether);
             SeekerTether(actor, actor.ObservedTether, true);
             OwainTether(actor, actor.ObservedTether, true);
             RaidenTether(actor, actor.ObservedTether, true);
             VirtueTether(actor, actor.ObservedTether, true);
+            MateusTether(actor, actor.ObservedTether, true);
+            EnenraTether(actor, actor.ObservedTether, true);
+            RoleDefenseTether(actor, actor.ObservedTether, true);
+            CrescentWebTether(actor, actor.ObservedTether, true);
+            CrescentTinyTether(actor, actor.ObservedTether, true);
+            TyrantTether(actor, actor.ObservedTether, true);
+            EaldTether(actor, actor.ObservedTether, true);
+            ArkAngelsTether(actor, actor.ObservedTether, true);
+            Ad01PariTether(actor, actor.ObservedTether, true);
+            Ad01DaryaTether(actor, actor.ObservedTether, true);
+            Ad01SwordTether(actor, actor.ObservedTether, true);
+            C02AmrTether(actor, actor.ObservedTether, true);
+            C03AaiTether(actor, actor.ObservedTether, true);
+            C01AmtTether(actor, actor.ObservedTether, true);
+            ObserveAllianceFinishTether(actor, actor.ObservedTether, true);
+            ObserveDrsPart1Tether(actor, actor.ObservedTether, true);
+            ObserveDrsPart2Tether(actor, actor.ObservedTether, true);
+            ObserveStormbloodExtremeTether(actor, actor.ObservedTether, true);
+            ObserveEndwalkerExtremeTether(actor, actor.ObservedTether, true);
+            ObserveForkedBloodTether(actor, actor.ObservedTether, true);
+            ObserveDawntrailSavageTether(actor, actor.ObservedTether, true);
+            ObserveDawntrailChaoticTether(actor, actor.ObservedTether, true);
+            ObserveStormbloodUltimateTether(actor, actor.ObservedTether, true);
+            ObserveEndwalkerSavageTether(actor, actor.ObservedTether, true);
+            ForkedNormalIndexTether(actor, actor.ObservedTether, true);
+            QuestBossWave1Tether(actor, actor.ObservedTether, true);
         }
         actor.ObservedTether = next;
+        if (IsAlthyk && Active && AlthykHas("Hydrostasis") && next.Item2 is not (0 or 0xE0000000))
+            AlthykHydrostasis.Tether(next.Item1, actor.Actor.Position, Now);
+        if (next.Item2 is not (0 or 0xE0000000)) CompoundTether(actor, next, false);
+        if (next.Item2 is not (0 or 0xE0000000)) SuperiorTether(actor, next);
         if (next.Item2 is not (0 or 0xE0000000)) Cll1Tether(actor, next, false);
         if (next.Item2 is not (0 or 0xE0000000)) CavalryTethered(actor, next, creating);
         if (next.Item2 is not (0 or 0xE0000000)) SeekerTether(actor, next, false);
         if (next.Item2 is not (0 or 0xE0000000)) OwainTether(actor, next, false);
         if (next.Item2 is not (0 or 0xE0000000)) RaidenTether(actor, next, false);
         if (next.Item2 is not (0 or 0xE0000000)) VirtueTether(actor, next, false);
+        if (next.Item2 is not (0 or 0xE0000000)) MateusTether(actor, next, false);
+        if (next.Item2 is not (0 or 0xE0000000)) EnenraTether(actor, next, false);
+        if (next.Item2 is not (0 or 0xE0000000)) MerchantsTether(actor, next.Item1);
+        if (next.Item2 is not (0 or 0xE0000000)) RoleDefenseTether(actor, next, false);
+        if (next.Item2 is not (0 or 0xE0000000)) CrescentCETether(actor, next);
+        if (next.Item2 is not (0 or 0xE0000000)) SorobanTether(actor, next);
+        if (next.Item2 is not (0 or 0xE0000000)) PhronesisTether(actor, next);
+        if (next.Item2 is not (0 or 0xE0000000)) VanguardTether(actor, next);
         if (Active && tether != null && next.Item2 is not (0 or 0xE0000000)) PatriotTethered(actor, tether.Id);
+        if (Active && next.Item2 is not (0 or 0xE0000000)) SugarTether(actor, next.Item1);
+        if (next.Item2 is not (0 or 0xE0000000)) { CE115Tether(actor, next); DuelTether(actor, next, false); BlackCatTether(actor, next); TyrantTether(actor, next, false); ShantotoTether(actor, next); AlexanderTether(actor, next); EaldTether(actor, next, false); ArkAngelsTether(actor, next, false); Ad01PariTether(actor, next, false); Ad01DaryaTether(actor, next, false); Ad01SwordTether(actor, next, false); C02AmrTether(actor, next, false); C03AaiTether(actor, next, false); C01AmtTether(actor, next, false); ObserveAllianceFinishTether(actor, next, false); ObserveDrsPart1Tether(actor, next, false); ObserveDrsPart2Tether(actor, next, false); ObserveStormbloodExtremeTether(actor, next, false); ObserveForkedBloodTether(actor, next, false); ObserveDawntrailSavageTether(actor, next, false); ObserveDawntrailChaoticTether(actor, next, false); ObserveStormbloodUltimateTether(actor, next, false); ObserveEndwalkerSavageTether(actor, next, false); ForkedNormalIndexTether(actor, next, false); QuestBossWave1Tether(actor, next, false); }
     }
 
     internal void Tether(ulong source, uint id, ulong target)
@@ -62,14 +105,46 @@ internal sealed partial class BozjaEncounter
         target = target == 0xE0000000 ? 0 : target;
         if (actor.ObservedTether.Target != 0)
         {
+            DuelTether(actor, actor.ObservedTether, true);
             Cll1Tether(actor, actor.ObservedTether, true);
             CavalryUntethered(actor, actor.ObservedTether);
+            MerchantPariUntether(actor.ObservedTether);
             SeekerTether(actor, actor.ObservedTether, true);
             OwainTether(actor, actor.ObservedTether, true);
             RaidenTether(actor, actor.ObservedTether, true);
             VirtueTether(actor, actor.ObservedTether, true);
+            MateusTether(actor, actor.ObservedTether, true);
+            EnenraTether(actor, actor.ObservedTether, true);
+            RoleDefenseTether(actor, actor.ObservedTether, true);
+            CrescentWebTether(actor, actor.ObservedTether, true);
+            CrescentTinyTether(actor, actor.ObservedTether, true);
+            TyrantTether(actor, actor.ObservedTether, true);
+            EaldTether(actor, actor.ObservedTether, true);
+            ArkAngelsTether(actor, actor.ObservedTether, true);
+            Ad01PariTether(actor, actor.ObservedTether, true);
+            Ad01DaryaTether(actor, actor.ObservedTether, true);
+            Ad01SwordTether(actor, actor.ObservedTether, true);
+            C02AmrTether(actor, actor.ObservedTether, true);
+            C03AaiTether(actor, actor.ObservedTether, true);
+            C01AmtTether(actor, actor.ObservedTether, true);
+            ObserveAllianceFinishTether(actor, actor.ObservedTether, true);
+            ObserveDrsPart1Tether(actor, actor.ObservedTether, true);
+            ObserveDrsPart2Tether(actor, actor.ObservedTether, true);
+            ObserveStormbloodExtremeTether(actor, actor.ObservedTether, true);
+            ObserveEndwalkerExtremeTether(actor, actor.ObservedTether, true);
+            ObserveForkedBloodTether(actor, actor.ObservedTether, true);
+            ObserveDawntrailSavageTether(actor, actor.ObservedTether, true);
+            ObserveDawntrailChaoticTether(actor, actor.ObservedTether, true);
+            ObserveStormbloodUltimateTether(actor, actor.ObservedTether, true);
+            ObserveEndwalkerSavageTether(actor, actor.ObservedTether, true);
+            ForkedNormalIndexTether(actor, actor.ObservedTether, true);
+            QuestBossWave1Tether(actor, actor.ObservedTether, true);
         }
         actor.ObservedTether = (id, target);
+        if (IsAlthyk && Active && AlthykHas("Hydrostasis") && target != 0)
+            AlthykHydrostasis.Tether(id, actor.Actor.Position, Now);
+        if (target != 0) CompoundTether(actor, (id, target), false);
+        if (target != 0) SuperiorTether(actor, (id, target));
         // A real OpTether dispatches even when the value is unchanged. Only
         // frame snapshots are deduplicated; a zero target is Untethered only.
         if (target != 0) Cll1Tether(actor, (id, target), false);
@@ -79,10 +154,21 @@ internal sealed partial class BozjaEncounter
         if (target != 0) OwainTether(actor, (id, target), false);
         if (target != 0) RaidenTether(actor, (id, target), false);
         if (target != 0) VirtueTether(actor, (id, target), false);
+        if (target != 0) MateusTether(actor, (id, target), false);
+        if (target != 0) EnenraTether(actor, (id, target), false);
+        if (target != 0) MerchantsTether(actor, id);
+        if (target != 0) RoleDefenseTether(actor, (id, target), false);
+        if (target != 0) CrescentCETether(actor, (id, target));
+        if (target != 0) SorobanTether(actor, (id, target));
+        if (target != 0) PhronesisTether(actor, (id, target));
+        if (target != 0) VanguardTether(actor, (id, target));
+        if (target != 0) SugarTether(actor, id);
+        if (target != 0) { CE115Tether(actor, (id, target)); DuelTether(actor, (id, target), false); BlackCatTether(actor, (id, target)); TyrantTether(actor, (id, target), false); ShantotoTether(actor, (id, target)); AlexanderTether(actor, (id, target)); EaldTether(actor, (id, target), false); ArkAngelsTether(actor, (id, target), false); Ad01PariTether(actor, (id, target), false); Ad01DaryaTether(actor, (id, target), false); Ad01SwordTether(actor, (id, target), false); C02AmrTether(actor, (id, target), false); C03AaiTether(actor, (id, target), false); C01AmtTether(actor, (id, target), false); ObserveAllianceFinishTether(actor, (id, target), false); ObserveDrsPart1Tether(actor, (id, target), false); ObserveDrsPart2Tether(actor, (id, target), false); ObserveStormbloodExtremeTether(actor, (id, target), false); ObserveEndwalkerExtremeTether(actor, (id, target), false); ObserveForkedBloodTether(actor, (id, target), false); ObserveDawntrailSavageTether(actor, (id, target), false); ObserveDawntrailChaoticTether(actor, (id, target), false); ObserveStormbloodUltimateTether(actor, (id, target), false); ObserveEndwalkerSavageTether(actor, (id, target), false); ForkedNormalIndexTether(actor, (id, target), false); QuestBossWave1Tether(actor, (id, target), false); }
     }
 
     internal void PatriotTethered(BozjaActor actor, uint id)
     {
+        NaldthalTether(actor, id);
         GauntletTethered(actor, id);
         var rule = Definition.Rules.FirstOrDefault(r => r.Kind == BozjaRuleKind.ElectrochemicalReaction);
         if (!Active || rule == null || id is not (114 or 115)) return;
@@ -113,7 +199,7 @@ internal sealed partial class BozjaEncounter
         ulong forbidden = 0;
         foreach (var member in Party.Where(p => p.Slot is >= 0 and < 8))
             if (Actors.GetValueOrDefault(member.EntityId) is { } actor
-                && (byte)actor.Actor.ClassJob is not (1 or 3 or 19 or 21 or 32 or 37) && actor.Actor.Hp < 40000)
+                && !JobRoleHelper.IsTank(actor.Actor.ClassJob) && actor.Actor.Hp < 40000)
                 forbidden |= 1UL << member.Slot;
         foreach (var mine in Mines) mine.ForbiddenSoakers = forbidden;
     }

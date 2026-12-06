@@ -184,7 +184,7 @@ internal sealed partial class DungeonEncounter
     private void SynchronizeLapis()
     {
         if (territory != LapisCatalog.TERRITORY) return;
-        lapisStampedes.RemoveAll(s => s.ResetAt is { } reset && _now > reset);
+        lapisStampedes.RemoveAll(s => s.ResetAt is { } reset && currentTime > reset);
         foreach (var source in lapisTethers.Keys.Where(id => !_actors.ContainsKey(id)
             || !_actors.ContainsKey(lapisTethers[id].Target)).ToArray()) lapisTethers.Remove(source);
         foreach (var actor in _actors.Values.Where(a => a.PartySlot < 0 && !a.Buddy))
@@ -197,7 +197,7 @@ internal sealed partial class DungeonEncounter
             }
             if (target == 0) lapisTethers.Remove(actor.Id);
             else if (lapisTethers.GetValueOrDefault(actor.Id).Target != target)
-                LapisTether(actor.Id, target, 1, true, _now, true);
+                LapisTether(actor.Id, target, 1, true, currentTime, true);
         }
         foreach (var id in lapisSpreads.Keys.Concat(lapisStacks.Keys).Distinct().Where(id => !_actors.TryGetValue(id, out var a) || a.Dead).ToArray())
         {

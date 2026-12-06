@@ -168,7 +168,7 @@ internal sealed partial class DungeonEncounter
         foreach (var actor in _actors.Values.Where(a => a.Oid == 0x25B2 && !a.Dead && ghimlytSeenTanks.Add(a.Id)))
         {
             if (ghimlytTanks.Count != 0) continue;
-            var birth = ghimlytBirths.GetValueOrDefault(actor.Id, _now);
+            var birth = ghimlytBirths.GetValueOrDefault(actor.Id, currentTime);
             ghimlytTanks.Add(new("ghimlyt/tank/roundhouse", "油桶踢击", new CircleTemplate(6.6f),
                 QuantizedDungeonPosition(new(370.992f, Arena.Position.Y, -265.034f)), Activation: birth.AddSeconds(3.1)));
             Vector2[] origins = [new(370.992f, -277.028f), new(362.514f, -273.49f), new(379.485f, -273.49f),

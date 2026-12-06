@@ -7,7 +7,6 @@ using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
 using MasterPlayer.Settings;
 using MasterPlayer.Mechanics.Crucible;
-using MasterPlayer.Mechanics.Dungeons;
 using PromeRotation.Helpers;
 using MasterPlayer.Spatial.Geometry;
 using MasterPlayer.Spatial.SafeZone;
@@ -249,8 +248,16 @@ public sealed class RadarView
         }
 
         if (visibility != null)
-            foreach (var preview in visibility.GetPreviews(now))
+            foreach (var item in visibility.GetDrawingItems(now))
             {
+                if (item is AoeLinePreview line)
+                {
+                    if (!line.Visibility.Radar || !(line.Safe ? appearance.ShowSafe : appearance.ShowDanger)) continue;
+                    var lineStyle = line.Safe ? appearance.GetSafeStyle() : appearance.GetDangerStyle();
+                    canvas.StrokeSegment(_projection.Project(line.Start), _projection.Project(line.End), ImGui.GetColorU32(lineStyle.StrokeColor!.Value), lineStyle.StrokeThickness);
+                    continue;
+                }
+                var preview = (AoePreview)item;
                 if (!appearance.IsVisible(preview.Geometry, preview.Safe, preview.Visibility.Radar))
                     continue;
                 var style = preview.Style(appearance);
@@ -259,16 +266,9 @@ public sealed class RadarView
                         canvas.StrokeUnclippedContour(contour.Select(_projection.Project).ToArray(),
                             ImGui.GetColorU32(style.StrokeColor!.Value), style.StrokeThickness);
                 else
-                    FillGeometry(canvas, preview.Geometry, style.FillColor!.Value, style.StrokeColor!.Value, 1f, preview.Unclipped);
+                    FillGeometry(canvas, preview.Geometry, style.FillColor!.Value, style.StrokeColor!.Value, 1f, preview.Unclipped, style.StrokeThickness);
             }
 
-        if (visibility != null)
-            foreach (var line in visibility.GetLines())
-            {
-                if (!line.Visibility.Radar || !(line.Safe ? appearance.ShowSafe : appearance.ShowDanger)) continue;
-                var style = line.Safe ? appearance.GetSafeStyle() : appearance.GetDangerStyle();
-                canvas.StrokeSegment(_projection.Project(line.Start), _projection.Project(line.End), ImGui.GetColorU32(style.StrokeColor!.Value), style.StrokeThickness);
-            }
 
         if (visibility != null)
             foreach (var obstacle in snapshot.HardObstacles)
@@ -370,7 +370,7 @@ public sealed class RadarView
         }
     }
 
-    private void FillGeometry(RadarCanvas canvas, IGeometryShape geometry, Vector4 fill, Vector4 stroke, float pulse, bool unclipped = false)
+    private void FillGeometry(RadarCanvas canvas, IGeometryShape geometry, Vector4 fill, Vector4 stroke, float pulse, bool unclipped = false, float? strokeThickness = null)
     {
         if (!RadarLocalGeometry.Intersects(geometry.GetBounds(), _center, _visibleRadius)) return;
         var contours = geometry.GetContours();
@@ -380,12 +380,7 @@ public sealed class RadarView
         }
 
         var fillColor = ImGui.GetColorU32(fill);
-        var triangles = geometry switch
-        {
-            PolygonRegionGeometry region => region.FillPolygons,
-            AllianceArenaGeometry alliance => alliance.FillPolygons,
-            _ => null,
-        };
+        var triangles = (geometry as IFillPolygonGeometry)?.FillPolygons;
         if (triangles != null)
         {
             foreach (var triangle in triangles)
@@ -419,7 +414,7 @@ public sealed class RadarView
         }
 
         stroke.W *= pulse;
-        var thickness = pulse < 1f ? 1.8f : 1.1f;
+        var thickness = strokeThickness ?? (pulse < 1f ? 1.8f : 1.1f);
         if (geometry is FrozenConstraintGeometry grid)
         {
             // Grid rows are fill pieces, not separate arenas: omit their internal shared edges.

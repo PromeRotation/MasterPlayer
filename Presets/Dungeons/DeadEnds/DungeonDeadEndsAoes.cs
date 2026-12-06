@@ -1,6 +1,7 @@
 using System.Numerics;
 using MasterPlayer.Spatial.Geometry;
 using MasterPlayer.Spatial.SafeZone;
+using MasterPlayer.Mechanics.Shared;
 
 namespace MasterPlayer.Mechanics.Dungeons;
 
@@ -106,7 +107,7 @@ internal sealed partial class DungeonEncounter
         if (Active?.BossOid != 0x34C7 || !_actors.TryGetValue(PlayerId, out var player)) yield break;
         var doomed = _actors.Values.Where(a => a.PartySlot >= 0 && !a.Dead && HasStatus(a, 1769)).ToArray();
         if (doomed.Any(a => a.Id == PlayerId)) yield return "死宣：尽快恢复至满血";
-        else if (player.ClassJob is 6 or 24 or 28 or 33 or 40)
+        else if (JobRoleHelper.IsHealer(player.ClassJob))
             foreach (var member in doomed) yield return $"死宣：将 {member.Name} 恢复至满血";
     }
 }

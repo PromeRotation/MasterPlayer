@@ -13,7 +13,7 @@ internal sealed partial class DungeonEncounter
         {
             var threshold = cast.Rule.Action switch { 29621 => 2.5, 29622 => 5, _ => 8 };
             yield return new($"troia/risky/{cast.Source}", cast.Rule.Name, cast.Rule.Shape!, cast.Location,
-                Navigate: cast.FinishAt <= _now.AddSeconds(threshold), Activation: cast.FinishAt);
+                Navigate: cast.FinishAt <= currentTime.AddSeconds(threshold), Activation: cast.FinishAt);
         }
         if (troiaReturning)
             yield return new("troia/return", "返回20码场内", new DonutTemplate(20, 25), TroiaDynamicArena.Center with { Y = Arena.Position.Y });
@@ -98,6 +98,6 @@ internal sealed partial class DungeonEncounter
         if (_casts.Values.Any(c => c.Rule.Action == 30233 && c.TargetId == PlayerId)) yield return "分散，避开安全墙碰撞体";
         if (_casts.Values.Any(c => c.Rule.Action is 31208 or 30243 or 30254)) yield return "四人分摊";
         foreach (var cast in _casts.Values.Where(c => c.Rule.Action == 29630))
-            yield return $"狂暴剩余 {Math.Max(0, (cast.FinishAt - _now).TotalSeconds):F1} 秒";
+            yield return $"狂暴剩余 {Math.Max(0, (cast.FinishAt - currentTime).TotalSeconds):F1} 秒";
     }
 }

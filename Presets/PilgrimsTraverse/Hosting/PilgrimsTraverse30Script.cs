@@ -8,10 +8,11 @@ using MasterPlayer.Spatial.Geometry;
 using MasterPlayer.Spatial.SafeZone;
 using PromeRotation.LogSystem;
 using NativeBattleChara = FFXIVClientStructs.FFXIV.Client.Game.Character.BattleChara;
+using MasterPlayer.Mechanics.DeepDungeon;
 
 namespace MasterPlayer.Mechanics.PilgrimsTraverse;
 
-public abstract class PilgrimsTraverse30Script : MasterPlayerScript
+public abstract class PilgrimsTraverse30Script : MasterPlayerScript, IDeepDungeonBossObserver
 {
     private readonly Pt30Encounter encounter = new();
     private readonly Dictionary<string, (SafeZoneAreaHandle Handle, Pt30Encounter.Hazard Hazard)> hazards = [];
@@ -24,6 +25,9 @@ public abstract class PilgrimsTraverse30Script : MasterPlayerScript
     private GeometryTemplate? lastGoalTemplate;
     private float lastGoalRotation;
     public bool EncounterActive => encounter.Active;
+    public override bool SuppressesTerritoryModules => EncounterActive;
+    bool IDeepDungeonBossObserver.ObserveDeepDungeonBoss(DateTime now, byte dungeonId) => dungeonId == 4 && ObserveFloorBoss(now);
+
     internal bool ObserveFloorBoss(DateTime now)
     {
         Scan(now);
@@ -242,5 +246,6 @@ public abstract class PilgrimsTraverse30Script : MasterPlayerScript
 
     private void Reset() { encounter.Reset(); ClearOutput(); nextScan = default; }
     protected override void OnStop() => Reset();
+    protected override void OnMovementDisabled() => MasterPlayerPlugin.Instance?.SafeZone.RequestAutomaticMovement(this, false);
     protected override void OnCurrentPlayerChanged(ulong previous, ulong current) { ClearOutput(); nextScan = default; }
 }

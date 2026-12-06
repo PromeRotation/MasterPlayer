@@ -15,7 +15,7 @@ internal sealed partial class DungeonEncounter
     private Vector3? snowMoveAnchor;
     private ulong snowMovePlayer;
 
-    internal bool RequireSnowMovement => snowDrift != null && _now >= snowDrift.FinishAt.AddSeconds(-.75)
+    internal bool RequireSnowMovement => snowDrift != null && currentTime >= snowDrift.FinishAt.AddSeconds(-.75)
         && _actors.TryGetValue(PlayerId, out var player) && !player.Dead;
 
     private IEnumerable<DungeonActor> IntactIcicles => _actors.Values.Where(a => a.Oid == 0x397A && !a.Dead && a.AnimationState1 != 1);
@@ -73,7 +73,7 @@ internal sealed partial class DungeonEncounter
         // 上游关闭通知仅更新已经观察到的风场；不将首次关闭的风场伪造为将启动。
         if (state == 0x00010002 && !snowWinds.ContainsKey(source)) return;
         var degrees = actor.Oid switch { 0x1E96D4 => -135, 0x1E94F0 => -36, _ => -13 };
-        snowWinds[source] = (state, state == 0x00010002 ? _now.AddSeconds(5) : _now, origin.Value, degrees * MathF.PI / 180);
+        snowWinds[source] = (state, state == 0x00010002 ? currentTime.AddSeconds(5) : currentTime, origin.Value, degrees * MathF.PI / 180);
     }
 
     private void SynchronizeSnowcloak()

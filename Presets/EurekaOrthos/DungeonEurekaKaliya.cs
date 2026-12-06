@@ -158,7 +158,7 @@ internal sealed partial class DungeonEncounter
         var away = Has(source, 3417) && Has(target, 3419) || Has(source, 3416) && Has(target, 3418);
         if (pull || away)
             eurekaMagnetisms[slot] = new(++eurekaGeneration, source, target, slot, source.Actor.Position,
-                pull, _now, _now.AddSeconds(10d));
+                pull, currentTime, currentTime.AddSeconds(10d));
     }
 
     private IEnumerable<(AlphaActorState Source, AlphaActorState Target)> EurekaKaliyaCleaves()

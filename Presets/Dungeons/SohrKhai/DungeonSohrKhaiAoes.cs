@@ -123,7 +123,7 @@ internal sealed partial class DungeonEncounter
         foreach (var (id, line) in sohrOrbs)
             for (var i = 0; i < Math.Min(3, line.Remaining); ++i)
                 yield return new($"sohr/orb/{id}/{i}", "HolyOrb", new CircleTemplate(6), QuantizedDungeonPosition(line.Next + i * line.Step),
-                    Activation: (line.Activation > _now || i == 0 ? line.Activation : _now).AddSeconds(i));
+                    Activation: (line.Activation > currentTime || i == 0 ? line.Activation : currentTime).AddSeconds(i));
         if (_actors.TryGetValue(PlayerId, out var skating) && HasStatus(skating, 911))
         {
             yield return new("sohr/ice/constraint", "薄冰滑行可达站位", new SohrKhaiThinIceTemplate(skating.Position), skating.Position, Display: false);

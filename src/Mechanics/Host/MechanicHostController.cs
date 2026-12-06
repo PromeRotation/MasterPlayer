@@ -395,25 +395,9 @@ public sealed class MechanicHostController : IDisposable
             return false;
         foreach (var running in scripts.Running.Values)
         {
-            if (running.Script is Scripts.PilgrimsTraverse.PilgrimsTraverse30 pt30 && !pt30.EncounterActive)
+            // Scripts that own individual bosses, FATEs, hunts or target priorities do not replace the territory's other modules.
+            if (!running.Script.SuppressesTerritoryModules)
                 continue;
-            if (running.Script is PilgrimsBossScript { EncounterActive: false })
-                continue;
-            if (running.Script is Mechanics.Dungeons.CastrumAbaniaScript { EncounterActive: false })
-                continue;
-            if (running.Script is Mechanics.Dungeons.DungeonScript dungeon
-                && (!dungeon.EncounterActive || dungeon.PreservesTerritoryMechanics))
-                continue;
-            if (running.Script is Mechanics.Hunts.SimpleHuntScript)
-                continue; // Hunts own individual instances, not every mechanic in the territory.
-            if (running.Script is Mechanics.Fates.CrescentFateScript)
-                continue; // Each FATE owns its primary OID; other island modules keep running.
-            if (running.Script is Mechanics.Bozja.BozjaScript)
-                continue; // Only migrated CE primaries are suppressed individually.
-            if (running.Script is Mechanics.Hydatos.HydatosScript)
-                continue; // Baldesion Arsenal and other Hydatos modules keep their bridge.
-            if (running.Script is Mechanics.Quests.QuestTargetScript)
-                continue; // Target priorities do not replace the territory's other mechanics.
             if (running.Descriptor.Metadata.Territorys.Length != 0)
                 return true;
         }
@@ -426,9 +410,11 @@ public sealed class MechanicHostController : IDisposable
     {
         if (ActiveSession?.BossModules.ActiveModule is { } bozjaModule
             && (bozjaModule.StateMachine.ActivePhase != null || ActiveSession.ZoneModules.ActiveModule == null)
-            && Mechanics.Bozja.BozjaCatalog.Owns(
-                _replaySession != null ? _replayTerritory : Svc.ClientState.TerritoryType,
-                bozjaModule.PrimaryActor.OID))
+            && (Mechanics.Bozja.BozjaCatalog.Owns(
+                    _replaySession != null ? _replayTerritory : Svc.ClientState.TerritoryType,
+                    bozjaModule.PrimaryActor.OID)
+                || (MasterPlayerPlugin.Instance?.Scripts?.Running.Values.Any(r => r.Script is Mechanics.Bozja.BozjaScript { EncounterActive: true }) == true
+                    && Mechanics.Bozja.EndwalkerUnrealCatalog.OwnsOid(bozjaModule.PrimaryActor.OID))))
         {
             _navBridge?.Sleep();
             _drawBridge?.Sleep();
@@ -531,24 +517,8 @@ public sealed class MechanicHostController : IDisposable
         var territory = (ushort)Svc.ClientState.TerritoryType;
         foreach (var running in scripts.Running.Values)
         {
-            if (running.Script is Scripts.PilgrimsTraverse.PilgrimsTraverse30 pt30 && !pt30.EncounterActive)
-                continue;
-            if (running.Script is PilgrimsBossScript { EncounterActive: false })
-                continue;
-            if (running.Script is Mechanics.Dungeons.CastrumAbaniaScript { EncounterActive: false })
-                continue;
-            if (running.Script is Mechanics.Dungeons.DungeonScript dungeon
-                && (!dungeon.EncounterActive || dungeon.PreservesTerritoryMechanics))
-                continue;
-            if (running.Script is Mechanics.Hunts.SimpleHuntScript)
-                continue;
-            if (running.Script is Mechanics.Fates.CrescentFateScript)
-                continue;
-            if (running.Script is Mechanics.Bozja.BozjaScript)
-                continue; // Only migrated CE primaries are suppressed individually.
-            if (running.Script is Mechanics.Hydatos.HydatosScript)
-                continue;
-            if (running.Script is Mechanics.Quests.QuestTargetScript)
+            // Scripts that own individual bosses, FATEs, hunts or target priorities do not replace the territory's other modules.
+            if (!running.Script.SuppressesTerritoryModules)
                 continue;
             var territorys = running.Descriptor.Metadata.Territorys;
             if (territorys.Length != 0 && territorys.Contains(territory))

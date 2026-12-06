@@ -1,0 +1,27 @@
+# Native Endwalker Unreal Batch（20261206-EndwalkerUnreal）
+
+- 状态：已完成原生状态机 / 几何 / 导航 / 伤害类型 / 提示迁移与离线差分验证（`not verified in-game`）
+- 入口（默认禁用、空区域 `[]`，`RemovedUnreal` 手动启用约定）：
+  - `Presets/Trials/Entries/UltimaUnreal.cs`（`masterplayer.trial.un1-ultima`，`Un1Ultima`）
+  - `Presets/Trials/Entries/SephirotUnreal.cs`（`masterplayer.trial.un2-sephirot`，`Un2Sephirot`）
+  - `Presets/Trials/Entries/SophiaUnreal.cs`（`masterplayer.trial.un3-sophia`，`Un3Sophia`）
+  - `Presets/Trials/Entries/ZurvanUnreal.cs`（`masterplayer.trial.un4-zurvan`，`Un4Zurvan`）
+- 实现目录：`Presets/Trials/EndwalkerUnreal/`
+  - `EndwalkerUnrealCatalog.cs`（`Un1Ultima` `0x385B` / `Un2Sephirot` `0x39DA` / `Un3Sophia` `0x3E14` 40×30 矩形 / `Un4Zurvan` `0x3F66`，`Territory=0u`、`PullRadius=+Infinity`、`SampleRadius=20f`）
+  - `BozjaEncounter.EndwalkerUnreal.cs`、`BozjaDelubrumTimeline.EndwalkerUnreal.cs`、`BozjaEncounter.Un1Ultima.cs`、`BozjaEncounter.Un2Sephirot.cs`、`BozjaEncounter.Un3Sophia.cs`、`BozjaEncounter.Un4Zurvan.cs`
+  - 共享宿主与目录接线：`BozjaCatalog.cs`、`BozjaDelubrumTimeline.cs`、`BozjaEncounter.Hoof.cs`、`BozjaEncounter.Output.cs`、`BozjaEncounter.EndwalkerExtreme.cs`、`src/Mechanics/Host/MechanicHostController.cs`（`SleepMpOwnedBoss` 检查活跃 `BozjaScript` 与 `EndwalkerUnrealCatalog.OwnsOid`）
+- 源模块范围（4 个，`RemovedUnreal` 收尾）：
+  - `BossMod.Endwalker.Unreal.Un1Ultima.Un1Ultima`（CFC 825 7.x CN 已回收至 Territory `1208` / Name `2137` 究极神兵 / Primary `0x385B`；对齐 `Phases`/`Mechanics`/`Garuda`/`TitanIfrit`，与上游 `AddAIHints` 一致保持 0 `ForbiddenZones`、仅输出背景预警/前景轮廓/文本/引导位移）
+  - `BossMod.Endwalker.Unreal.Un2Sephirot.Un2Sephirot`（CFC 875 Territory `0` / Name `4776` 萨菲洛特 / Primary `0x39DA`・P3 `0x39DB`；对齐 3 阶段、三连/Ain/EinSof/Yesod/FiendishRage/Ratzon/GevurahChesed/FiendishWail/Daat/Earthshaker/PillarOfMercy/Malkuth 及 `EwUnMoveAwayFromOrigin` `1f / MathF.Sqrt(lenSq)` 位移精度）
+  - `BossMod.Endwalker.Unreal.Un3Sophia`（CFC 926 Territory `0` / Name `5199` 索菲娅 / Primary `0x3E14`；对齐 4 阶段、Execute 复制、`Demiurges` `DirectionalParry`、`RingOfPain` 量化黑水、`Pairs`、`ScalesOfWisdom` 与 `Quasar` 倾斜/击退）
+  - `BossMod.Endwalker.Unreal.Un4Zurvan`（CFC 951 Territory `0` / Name `5567` 祖尔宛 / Primary `0x3F66`・P2 `0x3F67`；对齐 `Eidos` 转场、三平台、`Soar`、`Voidzone` `Obstacle: true`、`P2DemonsClawWaveCannon` 野生分摊 `default` 时钟、`P2WaveCannon` `BaitAwayCast` `"Raidwide"` 预测伤害与 `P2BrokenSeal`）
+- 客户端核表（7.x CN sqpack）：
+  - `CFC 825` 已回收为 Territory `1208`（魂魄工厂创生设施），`CFC 875/926/951` 均为 `Territory=0`、空名称；四模块 `*Enums.cs` 全量 AID `Action.ExtraCastTime100ms == 0`。
+- 验证证据：
+  - 回归差分（`dotnet run --project ../../tests/MasterPlayer.RegressionTests.csproj -p:CI=true -- --filter=EndwalkerUnreal`，`.tmp/halatali-verify`）：9/9 PASS（`task-34810` 退出 `0`：`EndwalkerUnrealClient` + Un1..Un4 全功能差分与冷启动/重制 8 用例）
+  - 受影响共享消费者回归（`--no-build`，0 次全目录回归）：`--filter=EndwalkerExtreme` 16/16 PASS（退出 `0`）
+  - 生产构建（`dotnet build ../../MasterPlayer.csproj -p:CI=true`，`task-34913`）：退出 `0`，0 错误、14 个既有警告；`bin/Debug/MasterPlayer.dll` SHA256 `0A40ED28F0A2DFE3F5897D84189530137D9AB724DEA3EE8A44957751D6454973`
+  - 实际 DLL 专项（`tests/ScriptCompilation/NativeDungeonReplayEndwalkerUnreal.cs`）：`--native-replay=Un1Ultima,Un2Sephirot,Un3Sophia,Un4Zurvan,Ex1Zodiark`（`task-34991` 退出 `0`，5/5 `PASS`）；`--scripts-only`（`task-35007` 通过 566 个内置入口独立编译、空配置目录及默认禁用空区域断言，共 1024 条 `^PASS ` 后在既有无关 Territory 932 `RunFaded` `Single()` 处中止）
+  - manifest：`.tmp/endwalker-unreal-20261206/source-manifest.json`
+- 运行时约束与保留项：
+  - 四入口保持空区域 `[]` 与默认禁用（`IsScriptEnabled == false`），由用户按需显式启用并受 `Svc.ClientState.IsPvP`、`EnableSmartMovement`、`EnableMechanics` 与回放隔离门控约束；实机待验（`not verified in-game`）。

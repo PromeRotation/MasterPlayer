@@ -6,6 +6,19 @@ namespace MasterPlayer.Mechanics.Bozja;
 
 internal sealed partial class BozjaEncounter
 {
+    private readonly Dictionary<BozjaRule, int> finishedStacks = [];
+
+    internal int FinishedStacks(BozjaRule rule) => finishedStacks.GetValueOrDefault(rule);
+
+    private int StackMaximum(BozjaRule rule)
+        => IsAegis ? 8 : IsCompound ? 24 : rule.MaxStackSize;
+
+    internal void ResetStacks(BozjaRule rule)
+    {
+        Casts.RemoveAll(c => c.Rule == rule);
+        finishedStacks.Remove(rule);
+    }
+
     internal BozjaActor? Hand(BozjaActor viewer)
         => Active && Definition.Rules.Any(r => r.Component == "GraspingRancor")
             ? hands?.FirstOrDefault(a => a.Tether?.TargetId == viewer.Actor.Id) : null;
@@ -33,7 +46,7 @@ internal sealed partial class BozjaEncounter
             var overlaps = members.Any(a => !ReferenceEquals(a, viewer)
                 && Casts.Any(s => s.Rule == rule && ReferenceEquals(s.Target, a))
                 && DistanceSquared(a.Actor.Position, center) <= radiusSquared);
-            yield return new("Stack!", count < rule.MinStackSize || overlaps);
+            yield return new("Stack!", count < rule.MinStackSize || count > StackMaximum(rule) || overlaps);
         }
         else
         {
@@ -46,10 +59,16 @@ internal sealed partial class BozjaEncounter
     }
 
     internal bool StackSafe(BozjaCast stack, BozjaActor viewer)
-        => ReferenceEquals(stack.Target, viewer) || !Casts.Any(s => s.Rule == stack.Rule && ReferenceEquals(s.Target, viewer));
+        => StackMaximum(stack.Rule) != int.MaxValue ? AegisStackSafe(stack, viewer, StackMaximum(stack.Rule))
+            : ReferenceEquals(stack.Target, viewer) || !Casts.Any(s => s.Rule == stack.Rule && ReferenceEquals(s.Target, viewer));
 
     private IEnumerable<BozjaZone> StackNavigation(BozjaActor viewer, BozjaRule rule)
     {
+        if (StackMaximum(rule) != int.MaxValue)
+        {
+            foreach (var zone in AegisStackNavigation(viewer, rule, StackMaximum(rule))) yield return zone;
+            yield break;
+        }
         var stacks = Stacks(rule);
         var members = Members();
         var radius = ((CircleTemplate)rule.Shape!).Radius;
@@ -69,5 +88,114 @@ internal sealed partial class BozjaEncounter
         if (join.Length > 0)
             yield return new($"stack/{rule.Component}/join", rule.Component, stacks[0].Activation,
                 null, default, 0, join, JoinRadius: radius, Goal: true);
+    }
+
+    private IEnumerable<BozjaHint> UniformSpreadHints(BozjaActor viewer, IReadOnlyList<BozjaCast> spreads, float radius)
+    {
+        var rSq = radius * radius;
+        foreach (var s in spreads)
+        {
+            if (!ReferenceEquals(s.Target, viewer)) continue;
+            var pos = LindwurmQuantized(viewer.Actor.Position);
+            var inDanger = Members().Any(m => !ReferenceEquals(m, viewer)
+                && DistanceSquared(m.Actor.Position, pos) <= rSq);
+            yield return new("Spread!", inDanger);
+            break;
+        }
+        foreach (var s in spreads)
+        {
+            if (!ReferenceEquals(s.Target, viewer)
+                && DistanceSquared(viewer.Actor.Position, LindwurmQuantized(s.Target!.Actor.Position)) <= rSq)
+            {
+                yield return new("GTFO from spreads!");
+                yield break;
+            }
+        }
+    }
+
+    private IEnumerable<BozjaZone> UniformSpreadNavigation(BozjaActor viewer, string prefix, BozjaRule rule,
+        IReadOnlyList<BozjaCast> spreads, float radius)
+    {
+        var members = Members();
+        if (members.Length < 2) yield break;
+        var zoneShape = new CircleTemplate(radius + 1f);
+        foreach (var s in spreads)
+        {
+            if (!ReferenceEquals(s.Target, viewer))
+            {
+                yield return new($"{prefix}/{s.Generation}", rule.Component, s.Activation,
+                    zoneShape, LindwurmQuantized(s.Target!.Actor.Position), 0);
+            }
+            else
+            {
+                foreach (var m in members)
+                {
+                    if (spreads.Any(sp => ReferenceEquals(sp.Target, m))) continue;
+                    yield return new($"{prefix}/own/{s.Generation}/{m.BirthOrder}", rule.Component, s.Activation,
+                        zoneShape, LindwurmQuantized(m.Actor.Position), 0);
+                }
+            }
+        }
+    }
+
+    private IEnumerable<BozjaHint> UniformStackHints(BozjaActor viewer, IReadOnlyList<BozjaCast> stacks, float radius, int minSize = 2)
+    {
+        if (stacks.Count == 0) yield break;
+        var rSq = radius * radius;
+        var members = Members();
+        foreach (var s in stacks)
+        {
+            if (!ReferenceEquals(s.Target, viewer)) continue;
+            var targetPos = LindwurmQuantized(viewer.Actor.Position);
+            var numStacked = 1;
+            var overlap = false;
+            foreach (var m in members)
+            {
+                if (ReferenceEquals(m, viewer)) continue;
+                if (DistanceSquared(m.Actor.Position, targetPos) <= rSq)
+                {
+                    ++numStacked;
+                    if (stacks.Any(o => ReferenceEquals(o.Target, m))) overlap = true;
+                }
+            }
+            yield return new("Stack!", overlap || numStacked < minSize);
+            yield break;
+        }
+        int participating = 0, unsatisfied = 0;
+        foreach (var s in stacks)
+        {
+            var targetPos = LindwurmQuantized(s.Target!.Actor.Position);
+            if (DistanceSquared(viewer.Actor.Position, targetPos) <= rSq)
+            {
+                ++participating;
+                continue;
+            }
+            var inside = 1 + members.Count(p => !ReferenceEquals(p, s.Target)
+                && DistanceSquared(p.Actor.Position, targetPos) <= rSq);
+            if (inside < minSize) ++unsatisfied;
+        }
+        if (participating > 1 || participating == 1) yield return new("Stack!", participating > 1);
+        else if (unsatisfied > 0) yield return new("Stack!", true);
+    }
+
+    private IEnumerable<BozjaZone> UniformStackNavigation(BozjaActor viewer, string prefix, BozjaRule rule,
+        IReadOnlyList<BozjaCast> stacks, float radius)
+    {
+        if (stacks.Count == 0) yield break;
+        var members = Members();
+        if (members.Length < 2) yield break;
+        foreach (var own in stacks.Where(s => ReferenceEquals(s.Target, viewer)))
+        {
+            var buddies = members.Where(m => !ReferenceEquals(m, viewer)
+                && !stacks.Any(s => ReferenceEquals(s.Target, m))).Select(m => m.Actor.Position).ToArray();
+            if (buddies.Length != 0)
+                yield return new($"{prefix}/own/{own.Generation}", rule.Component, own.Activation,
+                    null, default, 0, buddies, JoinRadius: radius * .5f);
+        }
+        var join = stacks.Where(s => !ReferenceEquals(s.Target, viewer))
+            .Select(s => LindwurmQuantized(s.Target!.Actor.Position)).ToArray();
+        if (join.Length != 0)
+            yield return new($"{prefix}/join", rule.Component, stacks[0].Activation,
+                null, default, 0, join, JoinRadius: radius, Goal: join.Length > 1);
     }
 }

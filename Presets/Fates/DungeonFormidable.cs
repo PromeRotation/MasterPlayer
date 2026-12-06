@@ -43,17 +43,17 @@ internal sealed partial class DungeonEncounter
             if (actor.PartySlot >= 0) formidablePartySlots[actor.Id] = actor.PartySlot;
             if (formidableCreated.Add(actor.Id))
             {
-                formidableStatuses.BeginActorGeneration(actor.Id, _now);
+                formidableStatuses.BeginActorGeneration(actor.Id, currentTime);
                 if (actor.Oid == 0x2BD5) formidableMissiles[actor.Id] = actor;
                 if (actor.Oid is 0x2A9C or 0x2BDC)
                     formidableDischarges.Add(new(actor,
                         actor.Oid == 0x2A9C ? new DonutTemplate(9, 60) : new CircleTemplate(8),
-                        QuantizedDungeonPosition(actor.Position), _now, _now.AddSeconds(actor.Oid == 0x2A9C ? 9.3 : 8.1)));
+                        QuantizedDungeonPosition(actor.Position), currentTime, currentTime.AddSeconds(actor.Oid == 0x2A9C ? 9.3 : 8.1)));
             }
             if (formidableMissiles.ContainsKey(actor.Id)) formidableMissiles[actor.Id] = actor;
         }
         formidableStatuses.Changed = FormidableStatusObserved;
-        formidableStatuses.Observe(_actors.ToDictionary(p => p.Key, p => TreasureStatusActor(p.Value)), _now);
+        formidableStatuses.Observe(_actors.ToDictionary(p => p.Key, p => TreasureStatusActor(p.Value)), currentTime);
     }
 
     private void FormidableStatusObserved(ulong actorId, uint status, ReplayStatus? value)
@@ -70,7 +70,7 @@ internal sealed partial class DungeonEncounter
         formidableCreated.Remove(id);
         formidableMissiles.Remove(id);
         formidableDischarges.RemoveAll(a => a.Source.Id == id);
-        formidableStatuses.Remove(id, _now);
+        formidableStatuses.Remove(id, currentTime);
         formidablePartySlots.Remove(id);
     }
 
@@ -108,7 +108,7 @@ internal sealed partial class DungeonEncounter
         if (!IsFormidable) return;
         if (action is 17395 or 18002)
         {
-            formidableFireActivation = _now.AddSeconds(3.1);
+            formidableFireActivation = currentTime.AddSeconds(3.1);
             if (++formidableFireCount >= 7) formidableFires = null;
         }
         if (action == 17401)
@@ -183,7 +183,7 @@ internal sealed partial class DungeonEncounter
         if (formidableStay.TryGetValue(viewer.PartySlot, out var activation))
         {
             yield return $"Pyretic / Stay @ {activation:O}";
-            if (activation <= _now.AddSeconds(3)) yield return "Stop everything!";
+            if (activation <= currentTime.AddSeconds(3)) yield return "Stop everything!";
             if (viewer.Dead) formidableStay.Remove(viewer.PartySlot);
         }
         var from = player;

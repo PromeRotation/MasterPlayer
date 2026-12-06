@@ -8,7 +8,8 @@ internal sealed partial class BozjaEncounter
 {
     internal List<BozjaCast> Burns { get; } = [];
     internal string? BurnSequenceError { get; private set; }
-    internal string? SequenceError => TimeSequenceError ?? BurnSequenceError ?? ThermalSequenceError ?? (Active ? DiabloSequenceError : null);
+    internal string? SequenceError => TimeSequenceError ?? BurnSequenceError ?? ThermalSequenceError
+        ?? (IsGladiator && Active ? GladiatorWind.Error : null) ?? (IsSilkie && Active ? SilkieWater.Error : null) ?? (IsGeryon && Active ? GeryonSludge.Error : null) ?? (IsRokkonYozakura && Active ? YozakuraMud.Error : null) ?? SuperiorInputError ?? (Active ? DiabloSequenceError : null);
     internal int MissingLightningPosition { get; private set; }
 
     private void ClearAida()
@@ -24,6 +25,7 @@ internal sealed partial class BozjaEncounter
         // still completes Flush. A diagnostic must not keep the Region locked.
         BurnSequenceError = null;
         TimeSequenceError = null;
+        SuperiorInputError = null;
     }
 
     private void ObserveModelState(BozjaActor actor)
@@ -37,6 +39,12 @@ internal sealed partial class BozjaEncounter
 
     internal void ModelState(BozjaActor actor, byte model, byte first, byte second)
     {
+        DancingModel(actor, model);
+        StormbloodExtremeModelState(actor, model);
+        if (Active && IsDawntrailExtreme) DtExModelState(actor, model, first, second);
+        if (Active && IsDawntrailSavage) ObserveDawntrailSavageModelState(actor, model, first, second);
+        if (Active && IsFRU) ObserveFruModelState(actor, model, first, second);
+        if (IsFalseIdol && Active && !actor.IsPet) FalseLighter.Model(actor, first, Now);
         // BossModule excludes only Pet for this callback; ordinary spell
         // filtering would also exclude Player/Chocobo/Buddy and lose inputs.
         if (!Active || actor.IsPet || actor.Actor.Oid != 0x31CB || first != 1

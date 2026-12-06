@@ -49,7 +49,7 @@ internal sealed partial class DungeonEncounter
     private int ArchonParrySides(DungeonActor actor)
     {
         if (!IsArchon || actor.Oid != 0x38F5 || !HasStatus(actor, 680)) return 0;
-        if (statusChanges.TryGetValue((actor.Id, 680), out var change) && _now < change.ChangedAt.AddSeconds(.5))
+        if (statusChanges.TryGetValue((actor.Id, 680), out var change) && currentTime < change.ChangedAt.AddSeconds(.5))
             return change.Param & 15;
         return actor.StatusParams?.GetValueOrDefault(680u) & 15 ?? 0;
     }
@@ -97,14 +97,14 @@ internal sealed partial class DungeonEncounter
             yield return new("lahabrea/arena", "场地缩小", new DonutTemplate(15, 20), Arena.Position, Activation: changeAt);
         foreach (var actor in _actors.Values.Where(a => a.Oid == 0x1EB738 && a.EventState != 7))
             yield return new($"lahabrea/pitch/{actor.Id}", "沥青海", new CircleTemplate(4), actor.Position);
-        if (lahabreaSpheresAt > _now)
+        if (lahabreaSpheresAt > currentTime)
             foreach (var actor in _actors.Values.Where(a => a.Oid == 0x3934))
                 yield return new($"lahabrea/sphere/{actor.Id}", "火球爆发", new CircleTemplate(8), QuantizedDungeonPosition(actor.Position),
                     Activation: lahabreaSpheresAt);
         foreach (var cast in _casts.Values.Where(c => c.Rule.Action == 29756).Take(8))
             yield return new($"lahabrea/cross/{cast.Source}", "古代十字", new CircleTemplate(6), cast.Location, Activation: cast.FinishAt);
         var knockback = _casts.Values.FirstOrDefault(c => c.Rule.Action == 29758);
-        if (knockback != null && !(lahabreaSpheresAt > _now && _actors.Values.Any(a => a.Oid == 0x3934)))
+        if (knockback != null && !(lahabreaSpheresAt > currentTime && _actors.Values.Any(a => a.Oid == 0x3934)))
             yield return new("lahabrea/knockback/avoid", "击退前靠近中央", new DonutTemplate(5, 100),
                 Arena.Position, Display: false, Activation: knockback.FinishAt);
         if (_actors.GetValueOrDefault(PlayerId) is { } player)

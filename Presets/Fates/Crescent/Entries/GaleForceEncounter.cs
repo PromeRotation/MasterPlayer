@@ -5,7 +5,7 @@ using MasterPlayer.Scripting;
 namespace MasterPlayer.Scripts.Fates;
 
 [MechanicScript("FATE：驾驭自然的巨兽——呼风狮鹫", [1346],
-    "masterplayer.fate.galeforceencounter", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。")]
+    "masterplayer.fate.galeforceencounter", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。", DefaultEnabled = true)]
 public sealed class GaleForceEncounter : CrescentFateScript
 {
     public GaleForceEncounter() : base(0x4BEC) { }

@@ -147,9 +147,11 @@ internal static partial class BozjaRegression
         }
     }
 
-    private static void OzmaBombStates()
+    private static void OzmaBombStates() => OzmaBombStates(OzmaCatalog.Definition);
+
+    private static void OzmaBombStates(BozjaDefinition definition)
     {
-        using var f = new CastrumFixture(false, alliance: OzmaCatalog.Definition);
+        using var f = new CastrumFixture(false, alliance: definition);
         var status = new ReplayStatus(1072, 0, 1, START.AddSeconds(2)) { SlotIndex = 59 };
         f.Change(100, a => a with { Statuses = [status] }); f.Frame(0);
         Check(f.Native.OzmaBomb[0] == default, "Ozma inactive bomb not restored early");
@@ -171,9 +173,11 @@ internal static partial class BozjaRegression
         Check(f.Native.OzmaBomb[0] == default, "Ozma real Lose clears");
     }
 
-    private static void OzmaBombSlots()
+    private static void OzmaBombSlots() => OzmaBombSlots(OzmaCatalog.Definition);
+
+    private static void OzmaBombSlots(BozjaDefinition definition)
     {
-        using var f = new CastrumFixture(alliance: OzmaCatalog.Definition);
+        using var f = new CastrumFixture(alliance: definition);
         f.Frame(0);
         var early = new ReplayStatus(1072, 0, 1, START.AddSeconds(10)) { SlotIndex = 0 };
         var late = early with { ExpiresAt = START.AddSeconds(20), SlotIndex = 59 };
@@ -188,9 +192,11 @@ internal static partial class BozjaRegression
         Check(f.Native.OzmaBomb[0] == default && f.Native.OzmaBomb[1] != default, "Ozma next hot gain follows committed new Party slot");
     }
 
-    private static void OzmaBombPet()
+    private static void OzmaBombPet() => OzmaBombPet(OzmaCatalog.Definition);
+
+    private static void OzmaBombPet(BozjaDefinition definition)
     {
-        using var f = new CastrumFixture(false, alliance: OzmaCatalog.Definition);
+        using var f = new CastrumFixture(false, alliance: definition);
         f.Change(100, a => a with { Kind = 2, SubKind = 2,
             Statuses = [new(1072, 0, 1, START.AddSeconds(20)) { SlotIndex = 59 }] });
         f.Frame(0);

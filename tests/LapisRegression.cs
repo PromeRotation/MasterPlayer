@@ -6,6 +6,7 @@ using MasterPlayer.Spatial.Geometry;
 using MasterPlayer.Spatial.SafeZone;
 using MasterPlayer.Spatial.SafeZoneReborn.Solver;
 using Fight = HalataliRegression.Fight;
+using MasterPlayer.Mechanics.Shared;
 
 internal static class LapisRegression
 {
@@ -89,7 +90,7 @@ internal static class LapisRegression
         run("Lapis WindsOfWinter stun role range damage and cancellation", () =>
         {
             using var f = Prepare(0x3D56); Griffin(f); Cast(f, 3, 32785);
-            Check(LapisCatalog.StunAction(19) == 7540 && LapisCatalog.StunAction(41) == 7863 && LapisCatalog.StunAction(23) == 0,
+            Check(JobUtilityActions.StunAction(19) == 7540 && JobUtilityActions.StunAction(41) == 7863 && JobUtilityActions.StunAction(23) == 0,
                 "Client action categories differ.");
             Check(f.Engine.LapisStunTarget(19)?.Id == 3 && f.Engine.LapisStunTarget(24) == null
                 && f.Engine.PredictedDamage.Count() == 2, "Stun/damage output.");

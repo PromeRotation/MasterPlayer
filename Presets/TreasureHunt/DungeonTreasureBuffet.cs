@@ -54,7 +54,7 @@ internal sealed partial class DungeonEncounter
     private void TreasureBuffetIconReceived(ulong actorId, uint icon)
     {
         if (IsTreasureAiravata && icon == 23 && _actors.GetValueOrDefault(actorId) is { } target)
-            treasureBuffetIcon = new(target, _now, _now.AddSeconds(3.1), false);
+            treasureBuffetIcon = new(target, currentTime, currentTime.AddSeconds(3.1), false);
     }
 
     private void TreasureBuffetStart(DungeonPendingCast cast, bool correction, bool initialRaw)

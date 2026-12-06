@@ -22,7 +22,7 @@ internal sealed partial class DungeonEncounter
     private readonly Dictionary<ulong, DateTime> sirenForced = [];
 
     public bool RequireSirenMovementHold => Active?.BossOid == 0x1AFE
-        && _actors.TryGetValue(PlayerId, out var player) && !player.Dead && SirenForcedEnd(player) > _now;
+        && _actors.TryGetValue(PlayerId, out var player) && !player.Dead && SirenForcedEnd(player) > currentTime;
     public bool WantsSirenKnockbackImmunity => Active?.BossOid == 0x1AFC && sirenPullTarget == PlayerId
         && _actors.TryGetValue(PlayerId, out var player) && !player.Dead && !SirenImmune(player, sirenPullAt);
 
@@ -120,24 +120,24 @@ internal sealed partial class DungeonEncounter
     private void SynchronizeSiren()
     {
         if (territory != SirensongCatalog.TERRITORY) return;
-        if (sirenShadow.Count > 0 && sirenShadow[0].Activation < _now) { sirenShadow.Clear(); sirenShadowCones = 0; }
+        if (sirenShadow.Count > 0 && sirenShadow[0].Activation < currentTime) { sirenShadow.Clear(); sirenShadowCones = 0; }
         foreach (var id in sirenStacks.Keys.Where(id => !_actors.TryGetValue(id, out var actor) || actor.Dead).ToArray()) sirenStacks.Remove(id);
         foreach (var id in sirenTethers.Keys.Where(id => !_actors.TryGetValue(id, out var actor) || actor.Dead).ToArray()) sirenTethers.Remove(id);
-        if (Active?.BossOid == 0x1AFC && _now >= sirenTetherEventAt.AddSeconds(.5))
+        if (Active?.BossOid == 0x1AFC && currentTime >= sirenTetherEventAt.AddSeconds(.5))
         {
             var targets = _actors.Values.Where(a => a.Tethers?.ContainsKey(61) == true)
                 .Select(a => a.Oid == 0x1AFC ? a.Tethers![61] : a.Id).ToHashSet();
             var removed = sirenTethers.Keys.Where(id => !targets.Contains(id)).ToArray();
             foreach (var id in removed) sirenTethers.Remove(id);
             if (removed.Length > 0) sirenPullTarget = 0;
-            foreach (var id in targets) sirenTethers.TryAdd(id, _now.AddSeconds(4.3));
+            foreach (var id in targets) sirenTethers.TryAdd(id, currentTime.AddSeconds(4.3));
         }
         if (sirenPullTarget != 0 && (!_actors.TryGetValue(sirenPullTarget, out var target) || target.Dead)) sirenPullTarget = 0;
         if (Active?.BossOid != 0x1AFE) return;
         foreach (var id in sirenForced.Keys.Where(id => !_actors.TryGetValue(id, out var a) || a.Dead
             || !HasStatus(a, 5174) && !HasStatus(a, 3629)).ToArray()) sirenForced.Remove(id);
         foreach (var actor in _actors.Values.Where(a => !a.Dead))
-            if (SirenForcedEnd(actor) > _now) sirenMarchConsumed.Add(actor.Id);
+            if (SirenForcedEnd(actor) > currentTime) sirenMarchConsumed.Add(actor.Id);
     }
 
     private SirensongDisplacementTemplate? SirenMarchTemplate(DungeonActor player, float rotation)
@@ -145,9 +145,9 @@ internal sealed partial class DungeonEncounter
         if (Active?.BossOid != 0x1AFE || Arena == null || player.Dead) return null;
         var forcedEnd = SirenForcedEnd(player);
         var pending = sirenMarch != null && !sirenMarchConsumed.Contains(player.Id);
-        if (forcedEnd <= _now && !pending) return null;
-        var distance = forcedEnd > _now ? (float)(forcedEnd - _now).TotalSeconds * 6.6f : 3 * 6.6f;
-        var direction = rotation + (forcedEnd <= _now && sirenMarch?.Rule.Action == 8038 ? MathF.PI : 0);
+        if (forcedEnd <= currentTime && !pending) return null;
+        var distance = forcedEnd > currentTime ? (float)(forcedEnd - currentTime).TotalSeconds * 6.6f : 3 * 6.6f;
+        var direction = rotation + (forcedEnd <= currentTime && sirenMarch?.Rule.Action == 8038 ? MathF.PI : 0);
         return new(Arena, player.Position, new Vector3(MathF.Sin(direction), 0, MathF.Cos(direction)), distance,
             SirenMines.Select(a => (IGeometryShape)new CircleGeometry(a.Position, 7)).ToArray());
     }
@@ -155,7 +155,7 @@ internal sealed partial class DungeonEncounter
     private float? SirenFacing(Vector3 position, float rotation)
     {
         if (!_actors.TryGetValue(PlayerId, out var player) || RequireSirenMovementHold || sirenMarch == null
-            || sirenMarch.FinishAt.AddSeconds(.7) > _now.AddSeconds(.75) || sirenMarchConsumed.Contains(PlayerId)) return null;
+            || sirenMarch.FinishAt.AddSeconds(.7) > currentTime.AddSeconds(.75) || sirenMarchConsumed.Contains(PlayerId)) return null;
         // 保留当前安全朝向；有危险才从最近角度开始寻找可行方向。
         for (var step = 0; step <= 180; ++step)
             foreach (var sign in step == 0 ? new[] { 1 } : new[] { 1, -1 })

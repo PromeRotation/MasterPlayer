@@ -103,7 +103,7 @@ internal sealed partial class DungeonEncounter
         if (territory != IhuykatumuCatalog.TERRITORY || Arena == null) return;
         var pairs = _actors.Values.Where(a => a.Tethers?.ContainsKey(17u) == true)
             .Select(a => (a.Id, Target: a.Tethers![17u])).ToArray();
-        foreach (var pair in pairs) IhuyTether(pair.Id, pair.Target, 17, true, _now);
+        foreach (var pair in pairs) IhuyTether(pair.Id, pair.Target, 17, true, currentTime);
         ihuyTetherPairs.RemoveWhere(p => !pairs.Any(a => a.Id == p.Source && a.Target == p.Target)
             && !pairs.Any(a => a.Id == p.Target && a.Target == p.Source));
         foreach (var actor in _actors.Values)
@@ -118,7 +118,7 @@ internal sealed partial class DungeonEncounter
                 foreach (var degrees in angles)
                     ihuyWinds.Add(new($"ihuy/cutting/{++ihuySerial}", "连续切风", new RectangleTemplate(8, 72),
                         QuantizedDungeonPosition(new(points[i].X, actor.Position.Y, points[i].Y)), degrees * MathF.PI / 180,
-                        Activation: _now.AddSeconds(delays[i])));
+                        Activation: currentTime.AddSeconds(delays[i])));
         }
         ihuyCreated.RemoveWhere(id => !_actors.ContainsKey(id));
         foreach (var zone in _actors.Values.Where(a => a.Oid == 0x1EBA21 && a.EventState != 7))

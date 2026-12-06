@@ -90,7 +90,7 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsEnuo || Active == null) return;
         if (icon == 719 && enuoActors.TryGetValue(actor, out var source) && enuoActors.TryGetValue(target, out var victim))
-            enuoLines.Add((source, victim, _now, ++enuoKey));
+            enuoLines.Add((source, victim, currentTime, ++enuoKey));
         // Icon172 only populates unused Targets/TargetsMask in the source; tether404 starts the actual chasers.
     }
 
@@ -99,7 +99,7 @@ internal sealed partial class DungeonEncounter
         if (!IsEnuo || Active == null || tether != 404 || !present || !enuoActors.TryGetValue(source, out var caster)) return;
         if (enuoTetherCount == 2) enuoChasers.Clear();
         if (!enuoActors.TryGetValue(target, out var victim)) return;
-        enuoChasers.Add(new(victim, caster.Actor.Position, 0, 13, _now.AddSeconds(6), ++enuoKey));
+        enuoChasers.Add(new(victim, caster.Actor.Position, 0, 13, currentTime.AddSeconds(6), ++enuoKey));
         if (++enuoTetherCount == 4) enuoTetherCount = 0;
     }
 
@@ -129,7 +129,7 @@ internal sealed partial class DungeonEncounter
             if (chase.Remaining == 1) enuoChasers.RemoveAt(i);
             else enuoChasers[i] = chase with
             {
-                Previous = position, Distance = 2.9f, Remaining = chase.Remaining - 1, Activation = _now.AddSeconds(.7),
+                Previous = position, Distance = 2.9f, Remaining = chase.Remaining - 1, Activation = currentTime.AddSeconds(.7),
             };
         }
         static Vector2 Xz(Vector3 p) => new(p.X, p.Z);

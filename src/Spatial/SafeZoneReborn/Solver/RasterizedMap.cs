@@ -617,7 +617,7 @@ public sealed class RasterizedMap
     /// <summary>
     /// 目标区几何 → PixelPriority + 偏好元数据。仅 solveTime 激活的窗口计入；同格多目标取 max priority。
     /// <para>保守：只有完整位于目标几何内部的格子才记为目标格。</para>
-    /// <para>写入时 priority 会 clamp 到 <c>max(priority, 1f)</c>：保证有激活目标就一定能被 A* 看见为目标格，避免用户注册时省略 priority（默认 0）导致 A* 完全忽略该目标区。</para>
+    /// <para>固定目标 priority 下界为 1f，保证省略 priority 的目标可见；连续评分几何保留真实正分数，包括小于 1f 的值。</para>
     /// </summary>
     private void RasterizeGoalAreas(SafeZoneSnapshot snapshot, DateTime solveTime, Vector3 playerPosition)
     {
@@ -659,6 +659,13 @@ public sealed class RasterizedMap
                 continue;
             }
 
+            var scoredGoal = goal.Geometry as IGoalPriorityGeometry;
+            if (scoredGoal != null)
+            {
+                activePreference = PositionPreference.Custom;
+                overrideDangerMargin = false;
+            }
+
             if (activePreference == PositionPreference.Deepest && !clearanceBuilt)
             {
                 unsafeClearance = BuildUnsafeClearanceGrid();
@@ -672,7 +679,8 @@ public sealed class RasterizedMap
             var effectivePriority = MathF.Max(activePriority, 1f);
             var goalCenter = EstimateGeometryCenter(goal.Geometry);
             var centerInsideGoal = goal.Geometry.Contains(goalCenter);
-            if (centerInsideGoal) RegisterGoalHeuristic(goalCenter, effectivePriority, playerPosition);
+            if (centerInsideGoal)
+                RegisterGoalHeuristic(goalCenter, scoredGoal?.PriorityAt(goalCenter) ?? effectivePriority, playerPosition);
 
             ForEachCellInGeometryBounds(goal.Geometry, marginExpand: 0, (col, row) =>
             {
@@ -681,6 +689,9 @@ public sealed class RasterizedMap
                     return;
                 }
                 var idx = (row * Columns) + col;
+                var center = CellCenter(col, row);
+                var cellPriority = scoredGoal?.PriorityAt(center) ?? effectivePriority;
+                if (!float.IsFinite(cellPriority) || cellPriority <= 0f) return;
 
                 // 显式目标区内部让 HardSafetyMargin 膨胀环让位，避免"目标被危险环绕时内部无真安全格"：
                 //   · margin 环（finite MaxG 且非危险核心）→ 目标内恢复为安全格 MaxValue，并清掉对应 MinG。
@@ -694,24 +705,23 @@ public sealed class RasterizedMap
                     _dangerIntervals[idx] = null;
                 }
 
-                var center = CellCenter(col, row);
                 // 月环及凹目标的包围盒中心可能在目标之外，朝该点搜索会停在原地。
                 // 从可站立目标格中取最近点作启发；不改变目标的真实几何或安全余量。
                 if (!centerInsideGoal && maxG == float.MaxValue)
-                    RegisterGoalHeuristic(center, effectivePriority, playerPosition);
+                    RegisterGoalHeuristic(center, cellPriority, playerPosition);
                 var preferenceScore = ComputeGoalPreferenceScore(goal.Geometry, activePreference,
                     preferredPosition ?? goalCenter, center, playerPosition, unsafeClearance, idx);
                 if (maxG >= 0f)
                     MaxGoalPreferenceScore = MathF.Max(MaxGoalPreferenceScore, preferenceScore);
 
-                if (ShouldReplaceGoalCell(idx, effectivePriority, activePreference, preferenceScore))
+                if (ShouldReplaceGoalCell(idx, cellPriority, activePreference, preferenceScore))
                 {
-                    _pixelPriority[idx] = effectivePriority;
+                    _pixelPriority[idx] = cellPriority;
                     _pixelGoalPreference[idx] = activePreference;
                     _pixelGoalPreferenceScore[idx] = preferenceScore;
-                    if (effectivePriority > MaxGoalPriority)
+                    if (cellPriority > MaxGoalPriority)
                     {
-                        MaxGoalPriority = effectivePriority;
+                        MaxGoalPriority = cellPriority;
                     }
                 }
             });
@@ -967,7 +977,9 @@ public sealed class RasterizedMap
             for (var i = 0; i < contour.Count; i++)
             {
                 var p = contour[i];
-                if (p.X >= minX && p.X <= maxX && p.Z >= minZ && p.Z <= maxZ)
+                // Some exact predicates publish sampled outlines. A contour
+                // candidate only proves overlap if it belongs to the geometry.
+                if (p.X >= minX && p.X <= maxX && p.Z >= minZ && p.Z <= maxZ && geometry.Contains(p))
                 {
                     return true;
                 }

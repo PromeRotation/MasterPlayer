@@ -43,7 +43,7 @@ internal sealed partial class DungeonEncounter
                 StrayStatus(a.Id, 1909, true, 1);
             if (a.Tethers == null) continue;
             foreach (var (id, target) in a.Tethers)
-                if (strayObservedTethers.Add((a.Id, id))) StrayTether(a.Id, target, id, true, _now);
+                if (strayObservedTethers.Add((a.Id, id))) StrayTether(a.Id, target, id, true, currentTime);
         }
     }
 
@@ -75,8 +75,8 @@ internal sealed partial class DungeonEncounter
             var step = new Vector3(MathF.Sin(cast.Rotation), 0, MathF.Cos(cast.Rotation)) * 4;
             var at = cast.FinishAt.AddSeconds(1.6);
             var serial = ++straySerial;
-            strayExas.Add((next, step, at, 5, serial, StrayExaAoes(next, step, at, 5, serial, _now)));
-            RebuildStrayExas(_now);
+            strayExas.Add((next, step, at, 5, serial, StrayExaAoes(next, step, at, 5, serial, currentTime)));
+            RebuildStrayExas(currentTime);
         }
         if (action == 39686 && fresh)
         {
@@ -227,7 +227,7 @@ internal sealed partial class DungeonEncounter
     {
         if (territory != StrayboroughCatalog.TERRITORY) return;
         foreach (var p in strayLiveTethers.Where(p => !_actors.ContainsKey(p.Key.Source)).ToArray())
-            StrayTether(p.Key.Source, p.Value, p.Key.Id, false, _now);
+            StrayTether(p.Key.Source, p.Value, p.Key.Id, false, currentTime);
         DungeonActor Latest(DungeonActor a) => _actors.GetValueOrDefault(a.Id) ?? a;
         for (var i = 0; i < strayCharges.Count; ++i) strayCharges[i] = Latest(strayCharges[i]);
         for (var i = 0; i < strayCups.Count; ++i) strayCups[i] = Latest(strayCups[i]);
@@ -237,7 +237,7 @@ internal sealed partial class DungeonEncounter
         for (var i = 0; i < straySpreads.Count; ++i) { var s = straySpreads[i]; s.Target = Latest(s.Target); straySpreads[i] = s; }
         for (var i = 0; i < strayLines.Count; ++i) { var l = strayLines[i]; l.Source = Latest(l.Source); l.Target = Latest(l.Target); strayLines[i] = l; }
         for (var i = 0; i < strayStretches.Count; ++i) { var s = strayStretches[i]; s.Source = Latest(s.Source); s.Target = Latest(s.Target); strayStretches[i] = s; }
-        foreach (var id in strayStretchActivation.Where(p => p.Value.AddSeconds(1) <= _now).Select(p => p.Key).ToArray()) strayStretchActivation.Remove(id);
+        foreach (var id in strayStretchActivation.Where(p => p.Value.AddSeconds(1) <= currentTime).Select(p => p.Key).ToArray()) strayStretchActivation.Remove(id);
         if (Active?.BossOid == 0x421F && Arena != null)
         {
             var cross = strayCross && _actors.GetValueOrDefault(PlayerId) is { } player && !HasStatus(player, 3949);

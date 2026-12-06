@@ -18,13 +18,12 @@ public abstract class SimpleHuntScript : MasterPlayerScript
     private DateTime nextScan;
     private VanaspatiMisdirectionControl? misdirectionInput;
     public bool EncounterActive => encounter.Active;
-    public string? PredictedDamageText { get; private set; }
-    public string? MechanicHintsText { get; private set; }
+    public override bool SuppressesTerritoryModules => false;
     public bool PyreticActive { get; private set; }
     public bool MisdirectionActive => encounter.Misdirected(CurrentPlayer, party);
     public override IEnumerable<string> GetMechanisms() => SimpleHuntCatalog.Definitions.Select(d => d.Name);
 
-    internal bool HandlesCast(LogSystemCastStartEvent cast)
+    public override bool HandlesCast(LogSystemCastStartEvent cast)
     {
         Scan();
         return encounter.Handles(cast.SourceId, cast.ActionId, IsMechanismEnabled);

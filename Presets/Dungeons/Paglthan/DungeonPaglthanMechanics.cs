@@ -38,15 +38,15 @@ internal sealed partial class DungeonEncounter
         {
             foreach (var actor in _actors.Values)
             {
-                if (!paglthanStatusEvents.TryGetValue(actor.Id, out var changed) || _now >= changed.AddSeconds(.5))
+                if (!paglthanStatusEvents.TryGetValue(actor.Id, out var changed) || currentTime >= changed.AddSeconds(.5))
                 {
                     var status = HasStatus(actor, 2574);
-                    if (paglthanSeenLightning.GetValueOrDefault(actor.Id) != status) PaglthanStatus(actor.Id, status, _now);
+                    if (paglthanSeenLightning.GetValueOrDefault(actor.Id) != status) PaglthanStatus(actor.Id, status, currentTime);
                 }
                 if (paglthanLightning.ContainsKey(actor.Id)) paglthanLightning[actor.Id] = actor;
                 if (actor.Oid is 0x31A2 or 0x31A3 && paglthanSeenShocks.Add(actor.Id))
                     paglthanShocks.Add(new($"paglthan/shock/{actor.Id}", "雷球连续放电", new CircleTemplate(actor.Oid == 0x31A2 ? 5 : 10),
-                        QuantizedDungeonPosition(actor.Position), Activation: paglthanBirths.GetValueOrDefault(actor.Id, _now).AddSeconds(3.7)));
+                        QuantizedDungeonPosition(actor.Position), Activation: paglthanBirths.GetValueOrDefault(actor.Id, currentTime).AddSeconds(3.7)));
             }
         }
         if (IsPaglthanFortress)

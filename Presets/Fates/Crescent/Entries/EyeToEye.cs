@@ -5,7 +5,7 @@ using MasterPlayer.Scripting;
 namespace MasterPlayer.Scripts.Fates;
 
 [MechanicScript("FATE：诅咒宝珠——邪瞳", [1346],
-    "masterplayer.fate.eyetoeye", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。")]
+    "masterplayer.fate.eyetoeye", "1.0.0", "XSZ", "原生FATE战斗机制、动态圆场地与实际读条结束。", DefaultEnabled = true)]
 public sealed class EyeToEye : CrescentFateScript
 {
     public EyeToEye() : base(0x4BA7) { }

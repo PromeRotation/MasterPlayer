@@ -24,7 +24,7 @@ internal sealed partial class DungeonEncounter
         foreach (var line in yojimboDragons.Where(l => l.Left > 0))
             for (var i = line.Left - 1; i >= 0; --i)
             {
-                var at = i == 0 ? line.At : (line.At > _now ? line.At : _now).AddSeconds(.6 * i);
+                var at = i == 0 ? line.At : (line.At > currentTime ? line.At : currentTime).AddSeconds(.6 * i);
                 yield return new($"yojimbo/dragon/{line.Key}/{line.Source}/{i}", "龙头连续爆炸", RayRectangleTemplate.Symmetric(6, 3),
                     QuantizedDungeonPosition(line.Next + line.Step * i), line.Rotation, Activation: at,
                     Color: i > 0 ? new Vector4(1, .5f, 0, 1) : null);
@@ -39,7 +39,7 @@ internal sealed partial class DungeonEncounter
             yield return new($"yojimbo/storm/{i}", aoe.Center ? "中央劈海斩" : "两侧劈海斩",
                 RayRectangleTemplate.Symmetric(aoe.Center ? 4 : 20, 41), aoe.Position - direction,
                 aoe.Rotation, Activation: aoe.At,
-                Color: !aoe.Center && _now < yojimboStormAt ? new Vector4(1, .5f, 0, 1) : null);
+                Color: !aoe.Center && currentTime < yojimboStormAt ? new Vector4(1, .5f, 0, 1) : null);
         }
         foreach (var chain in yojimboChains)
             {
@@ -90,9 +90,9 @@ internal sealed partial class DungeonEncounter
             var overlaps = yojimboGekko.Any(other => other.Target.Id != PlayerId && !other.Destroyed
                 && !other.Target.Dead && shape.Resolve(target.Position, 0, null).Contains(other.Target.Position));
             yield return new($"yojimbo/gekko/{id}/display", "月光分散", shape, target.Position, Navigate: false);
-            if (inside && overlaps && _now >= yojimboYukikazeEnd)
+            if (inside && overlaps && currentTime >= yojimboYukikazeEnd)
                 yield return new($"yojimbo/gekko/{id}/avoid", "月光目标彼此分离", shape, target.Position,
-                    Display: false, Activation: _now.AddSeconds(4.165));
+                    Display: false, Activation: currentTime.AddSeconds(4.165));
         }
         var jumps = yojimboJumps.Where(j => !j.Target.Dead).ToArray();
         foreach (var jump in jumps)
@@ -136,7 +136,7 @@ internal sealed partial class DungeonEncounter
     {
         if (!IsYojimbo || Active == null) yield break;
         if (yojimboGekko.Any(m => m.Target.Id == PlayerId && !m.Destroyed)) yield return "月光分散";
-        if (_now < yojimboDragonHintEnd) yield return "龙头离场后全屏伤害";
+        if (currentTime < yojimboDragonHintEnd) yield return "龙头离场后全屏伤害";
         if (yojimboEnchain.Count > 0) yield return yojimboEnchain.Contains(PlayerId) ? "即将被束缚" : "准备解救被束缚队友";
         if (yojimboBound.Count > 0 && !yojimboBound.Contains(PlayerId)) yield return "击破铁锁解救队友";
         if (_casts.Values.Any(c => c.Rule.Action == 14404)) yield return "全队血量降至1";

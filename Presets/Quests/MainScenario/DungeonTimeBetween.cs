@@ -74,7 +74,7 @@ internal sealed partial class DungeonEncounter
         }
         foreach (var actor in _actors.Values.Where(a => a.Oid == 0x1CED))
             if (timeKnownFlames.Add(actor.Id))
-                TimeBetweenAddFlame(actor.Id, actor.Position, _now);
+                TimeBetweenAddFlame(actor.Id, actor.Position, currentTime);
     }
 
     private void TimeBetweenAddFlame(ulong source, Vector3 origin, DateTime createdAt)

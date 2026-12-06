@@ -36,7 +36,7 @@ internal sealed partial class DungeonEncounter
         foreach (var actor in _actors.Values.Where(a => !a.Dead && a.Oid is 0x3DA5 or 0x3DA6 or 0x3DA8 or 0x3DA9))
         {
             if (!researchSeenStars.Add(actor.Id)) continue;
-            var birth = researchBirths.GetValueOrDefault(actor.Id, _now);
+            var birth = researchBirths.GetValueOrDefault(actor.Id, currentTime);
             if (Active.BossOid == 0x3DA7)
             {
                 if (actor.Oid != 0x3DA8 || actor.Position.X != 230 || actor.Position.Z is not (86 or 92)) continue;
@@ -69,7 +69,7 @@ internal sealed partial class DungeonEncounter
         if (Active.BossOid == 0x3DA4)
             foreach (var actor in _actors.Values.Where(a => a.Oid is 0x3DA5 or 0x3DA6 && !a.Dead))
                 if ((actor.Tethers?.GetValueOrDefault(110u) ?? 0) is var target && target != 0)
-                    ResearchStarTether(actor.Id, target, 110, true, _now);
+                    ResearchStarTether(actor.Id, target, 110, true, currentTime);
         foreach (var key in researchDonuts.Keys.Where(id => !_actors.TryGetValue(id, out var a) || a.Dead).ToArray()) researchDonuts.Remove(key);
         foreach (var key in researchSpreads.Keys.Where(id => !_actors.TryGetValue(id, out var a) || a.Dead).ToArray()) researchSpreads.Remove(key);
     }

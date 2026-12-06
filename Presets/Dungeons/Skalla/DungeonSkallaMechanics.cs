@@ -75,12 +75,12 @@ internal sealed partial class DungeonEncounter
             if (target == 0)
             {
                 // An explicit event can lead the object snapshot; retain it briefly.
-                if (skallaSpheres.TryGetValue(sphere.Id, out var bait) && _now >= bait.Activation.AddSeconds(.5))
+                if (skallaSpheres.TryGetValue(sphere.Id, out var bait) && currentTime >= bait.Activation.AddSeconds(.5))
                     skallaSpheres.Remove(sphere.Id);
                 skallaCancelledSpheres.Remove(sphere.Id);
             }
             else if (!skallaCancelledSpheres.Contains(sphere.Id) && !skallaSpheres.ContainsKey(sphere.Id))
-                SkallaTether(sphere.Id, target, 3, true, _now);
+                SkallaTether(sphere.Id, target, 3, true, currentTime);
         }
         foreach (var key in skallaChaos.Keys.Where(k => !_actors.TryGetValue(k.Target, out var a) || a.Dead).ToArray()) skallaChaos.Remove(key);
         foreach (var id in skallaPuddleBaits.Keys.Where(id => !_actors.TryGetValue(id, out var a) || a.Dead).ToArray()) skallaPuddleBaits.Remove(id);

@@ -23,14 +23,14 @@ internal sealed partial class DungeonEncounter
     private bool ultimaWaitingOrbs;
     private readonly List<ulong> ultimaActiveOrbs = [];
     private readonly List<ulong> ultimaPopOrbs = [];
-    private bool UltimaMistralActive => ultimaGaruda != null && (ultimaMistralAt - _now).TotalSeconds <= 6;
+    private bool UltimaMistralActive => ultimaGaruda != null && (ultimaMistralAt - currentTime).TotalSeconds <= 6;
     private bool UltimaBoomCasting => IsUltimaExtreme && _casts.Values.Any(c => c.Rule.Action == 1511);
     private bool UltimaOrbsActive => ultimaWaitingOrbs || ultimaPopOrbs.Count > 0;
     private bool UltimaTankSwap => IsUltimaExtreme && _actors.GetValueOrDefault(PrimaryId) is { } boss
         && _actors.GetValueOrDefault(boss.TargetId) is { PartySlot: >= 0 } tank && HasStatus(tank, 369) && UltimaStacks(tank) >= 4;
 
     private int UltimaStacks(DungeonActor actor)
-        => statusChanges.TryGetValue((actor.Id, 369), out var change) && _now < change.ChangedAt.AddSeconds(.5)
+        => statusChanges.TryGetValue((actor.Id, 369), out var change) && currentTime < change.ChangedAt.AddSeconds(.5)
             ? change.Param : actor.StatusParams?.GetValueOrDefault(369u) ?? 0;
 
     private void UltimaDirector(uint command)

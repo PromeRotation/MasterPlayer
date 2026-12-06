@@ -19,7 +19,7 @@ internal sealed partial class DungeonEncounter
             return;
         }
         treasureHydrosphereActors[id] = observed;
-        treasureHydrospheres.Add(new(id, QuantizedDungeonPosition(position), _now, _now.AddSeconds(8.6)));
+        treasureHydrospheres.Add(new(id, QuantizedDungeonPosition(position), currentTime, currentTime.AddSeconds(8.6)));
     }
 
     private void TreasureHydrosphereObserveMissing()

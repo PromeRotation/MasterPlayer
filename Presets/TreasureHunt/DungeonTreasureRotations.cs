@@ -48,7 +48,7 @@ internal sealed partial class DungeonEncounter
         treasurePendingRotation = 0;
         treasureRotationIncrement = 0;
         treasureRotationPending = false;
-        RebuildTreasureRotationAoes(_now);
+        RebuildTreasureRotationAoes(currentTime);
     }
 
     private void TreasureRotationCreated(ulong id, uint oid, float rotation, bool observed = false)
@@ -65,14 +65,14 @@ internal sealed partial class DungeonEncounter
         var center = QuantizedDungeonPosition(Arena.Position);
         if (oid == 0x3051)
         {
-            treasureSnortsaultCircle = new(id, oid, center, _now, _now.AddSeconds(14.3d), 5);
+            treasureSnortsaultCircle = new(id, oid, center, currentTime, currentTime.AddSeconds(14.3d), 5);
             return;
         }
         var increment = oid == 0x3082 ? MathF.PI / 30 : -MathF.PI / 30;
         foreach (var offset in new[] { 0f, MathF.PI })
-            treasureRotations.Add(new(++treasureRotationId, id, oid, _now, center, rotation + offset, increment,
-                _now.AddSeconds(14.5d), 1.1d, 31, 9, 20, MathF.PI / 4));
-        RebuildTreasureRotationAoes(_now);
+            treasureRotations.Add(new(++treasureRotationId, id, oid, currentTime, center, rotation + offset, increment,
+                currentTime.AddSeconds(14.5d), 1.1d, 31, 9, 20, MathF.PI / 4));
+        RebuildTreasureRotationAoes(currentTime);
     }
 
     private void TreasureRotationObserveMissing()

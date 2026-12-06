@@ -112,12 +112,19 @@ internal sealed partial class BozjaEncounter
         var rotation = ReferenceEquals(bait.Source, bait.Target) ? source.Rotation
             : MathF.Atan2(target.Position.X - source.Position.X, target.Position.Z - source.Position.Z);
         return new(bait.Generation, bait.Rule, bait.Source, source.Position, rotation, bait.Activation)
-            { ShapeOverride = RayRectangleTemplate.Symmetric(14, bait.Length), Target = bait.Target };
+            { ShapeOverride = RayRectangleTemplate.Symmetric(
+                bait.Rule.Shape is RayRectangleTemplate width ? width.MaxLocalX - width.MinLocalX : 14, bait.Length), Target = bait.Target };
     }
 
     private IEnumerable<BozjaHint> RushHints(BozjaActor viewer)
     {
         var active = Rushes.Where(b => !b.Source.Actor.Dead).ToArray();
+        if (IsMateus)
+        {
+            if (active.Any(b => ReferenceEquals(b.Target, viewer)))
+                yield return new("Bait away, avoid intersecting bubble hitboxes!");
+            yield break;
+        }
         if (active.Any(b => b.Target.Actor.Id == viewer.Actor.Id
             && Party.Any(p => p.EntityId != b.Target.Actor.Id
                 && Actors.GetValueOrDefault(p.EntityId) is { Actor.Dead: false } member
@@ -144,7 +151,8 @@ internal sealed partial class BozjaEncounter
                 if (Actors.GetValueOrDefault(member.EntityId) is not { Actor.Dead: false } actor
                     || ReferenceEquals(actor, viewer)) continue;
                 var delta = actor.Actor.Position - bait.Source.Actor.Position;
-                var halfAngle = (float)Math.Asin(7 / MathF.Sqrt(delta.X * delta.X + delta.Z * delta.Z));
+                var halfWidth = bait.Rule.Shape is RayRectangleTemplate width ? (width.MaxLocalX - width.MinLocalX) * .5f : 7;
+                var halfAngle = (float)Math.Asin(halfWidth / MathF.Sqrt(delta.X * delta.X + delta.Z * delta.Z));
                 yield return new($"rush/{bait.Generation}/party/{member.Slot}", bait.Rule.Component, bait.Activation,
                     new FanTemplate(100, 2 * halfAngle), cast.Origin, MathF.Atan2(delta.X, delta.Z));
             }

@@ -15,7 +15,7 @@ internal sealed partial class DungeonEncounter
         if (!IsSummoningNode || Active == null || actor.Oid is not (0x1CD7 or 0x1CD5) || nodeObjects.ContainsKey(actor.Id)) return;
         nodeObjects[actor.Id] = actor;
         if (actor.Oid == 0x1CD7)
-            nodeExplosives.Add((++nodeExplosiveId, actor, false, false, _now.AddSeconds(3)));
+            nodeExplosives.Add((++nodeExplosiveId, actor, false, false, currentTime.AddSeconds(3)));
         else
         {
             var index = nodeExplosives.FindIndex(e => NodePositionMatches(e.Actor.Position, actor.Position));

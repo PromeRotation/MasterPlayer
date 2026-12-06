@@ -144,7 +144,7 @@ public sealed class ReplayRecorder : IDisposable
         if (ev is ReplaySystemLogEvent or Scripting.NativeActionEffectEvent && ev.Timestamp.ToUniversalTime() < _startLocal.ToUniversalTime())
             return;
 
-        if (!ReplayRecordFilter.ShouldRecord(ev, IsPlayerOwnedSource))
+        if (!ReplayRecordFilter.ShouldRecord(ev, IsPlayerOwnedSource, IsDirectionalBarrierTarget))
         {
             FilteredCount++;
             return;
@@ -212,6 +212,16 @@ public sealed class ReplayRecorder : IDisposable
         _lastTime = t;
         _nextWorldCapture = now.AddSeconds(0.1);
         return t;
+    }
+
+    private bool IsDirectionalBarrierTarget(ulong id)
+    {
+        if (_lastWorld?.Territory != 1346) return false;
+        // Query the current object table so a newly spawned barrier's first hit is retained.
+        // Injected recorder sessions have no live object table and use their captured world.
+        return Svc.Objects != null
+            ? Svc.Objects.Any(actor => ReplayWorldCapture.Id(actor) == id && actor.BaseId == 0x4C48)
+            : _lastWorld.Actors.Any(actor => actor.Id == id && actor.Oid == 0x4C48);
     }
 
     private void FailRecording(Exception ex)

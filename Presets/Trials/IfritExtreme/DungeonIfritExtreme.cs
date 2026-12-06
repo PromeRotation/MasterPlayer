@@ -92,7 +92,7 @@ internal sealed partial class DungeonEncounter
             };
             if (!ready)
             {
-                if (timeout is not { } limit || (_now - ifritExEnteredAt).TotalSeconds < limit) break;
+                if (timeout is not { } limit || (currentTime - ifritExEnteredAt).TotalSeconds < limit) break;
                 warning?.Invoke($"Ifrit Extreme：{ifritExStep} 未收到预期事件，按源超时推进。");
             }
             if (ifritExStep == IfritExtremeStep.Enrage) break;
@@ -111,7 +111,7 @@ internal sealed partial class DungeonEncounter
         var hadFetters = IfritExFettersEnabled;
         var hadIncinerate = IfritExIncinerate;
         ifritExStep = step;
-        ifritExEnteredAt = _now;
+        ifritExEnteredAt = currentTime;
         if (!hadIncinerate && IfritExIncinerate || step == IfritExtremeStep.Nails) ifritExIncinerates = 0;
         if (hadEruption && !IfritExEruption) { ifritExBaiters.Clear(); ifritExBaitDeadline = default; }
         if (hadFetters && !IfritExFettersEnabled) { ifritExFetters.Clear(); ifritExFetterStrength = 0; }
@@ -120,18 +120,18 @@ internal sealed partial class DungeonEncounter
                 IfritExStatus(actor.Id, true, actor.StatusParams?.GetValueOrDefault(377u) ?? 0);
         if (step == IfritExtremeStep.Nails)
         {
-            ifritExNailsAt = _now;
+            ifritExNailsAt = currentTime;
             IfritExSnapshotNails();
             ifritExNails.RemoveAll(id => !_actors.TryGetValue(id, out var nail) || nail.Dead);
         }
         if (step == IfritExtremeStep.HellfireStart)
-            ifritExHellfireAt = _casts.Values.FirstOrDefault(c => c.Rule.Action == 1536)?.FinishAt ?? _now.AddSeconds(4.7);
+            ifritExHellfireAt = _casts.Values.FirstOrDefault(c => c.Rule.Action == 1536)?.FinishAt ?? currentTime.AddSeconds(4.7);
         foreach (var id in _casts.Values.Where(c => !IfritExCastAllowed(c.Rule.Action)).Select(c => c.Source).ToArray()) _casts.Remove(id);
         // Component activation replays currently observed casts, e.g. plume helpers
         // already casting before the boss visual ends.
         foreach (var actor in _actors.Values.Where(a => a.Cast != null).ToArray())
             if (!_casts.ContainsKey(actor.Id) && IfritExCastAllowed(actor.Cast!.Action))
-                StartCast(actor.Id, actor.Cast!, _now, fromPacket: false);
+                StartCast(actor.Id, actor.Cast!, currentTime, fromPacket: false);
     }
 
     private void IfritExSnapshotNails()
@@ -168,11 +168,11 @@ internal sealed partial class DungeonEncounter
         {
             ifritExWindTarget = _actors.ContainsKey(cast.TargetId) ? cast.TargetId : 0;
             ifritExWindsLeft = 3;
-            ifritExWindAt = _now.AddSeconds(5.4);
-            ifritExWindShowAfter = _now.AddSeconds(3.4);
+            ifritExWindAt = currentTime.AddSeconds(5.4);
+            ifritExWindShowAfter = currentTime.AddSeconds(3.4);
         }
-        if (cast.Rule.Action == 1676) ifritExBaitDeadline = _now.AddSeconds(1);
-        if (cast.Rule.Action == 1677 && _now < ifritExBaitDeadline
+        if (cast.Rule.Action == 1676) ifritExBaitDeadline = currentTime.AddSeconds(1);
+        if (cast.Rule.Action == 1677 && currentTime < ifritExBaitDeadline
             && _actors.Values.Where(a => a.PartySlot >= 0 && !a.Dead).MinBy(a =>
                 Vector2.DistanceSquared(new(a.Position.X, a.Position.Z), new(cast.Location.X, cast.Location.Z))) is { } baiter)
             ifritExBaiters.Add(baiter.Id);

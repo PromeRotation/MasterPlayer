@@ -94,7 +94,7 @@ internal sealed partial class DungeonEncounter
     private void SynchronizeAlaMhigo()
     {
         if (territory != AlaMhigoCatalog.TERRITORY) return;
-        if (Active?.BossOid == 0x1BAA && alaShrinkAt == default) alaShrinkAt = _now.AddSeconds(10);
+        if (Active?.BossOid == 0x1BAA && alaShrinkAt == default) alaShrinkAt = currentTime.AddSeconds(10);
         foreach (var zone in _actors.Values.Where(a => a.Oid == 0x1EA66D && a.EventState != 7))
             alaFirePredictions.RemoveAll(a => Vector2.DistanceSquared(new(a.Position.X, a.Position.Z), new(zone.Position.X, zone.Position.Z)) <= 4);
         foreach (var actor in _actors.Values.Where(a => a.Oid is 0x1BAF or 0x1BAA))
@@ -103,14 +103,14 @@ internal sealed partial class DungeonEncounter
             var target = actor.Tethers?.GetValueOrDefault(tether) ?? 0;
             if (alaTetherEvents.TryGetValue((actor.Id, tether), out var change))
             {
-                if (_now < change.Time.AddSeconds(.5)) continue;
+                if (currentTime < change.Time.AddSeconds(.5)) continue;
                 if (!change.Present)
                 {
                     if (target == 0) alaTetherEvents.Remove((actor.Id, tether));
                     else continue;
                 }
             }
-            if (target != 0) AlaMhigoTether(actor.Id, target, tether, true, _now);
+            if (target != 0) AlaMhigoTether(actor.Id, target, tether, true, currentTime);
             else
             {
                 alaBodies.Remove(actor.Id);

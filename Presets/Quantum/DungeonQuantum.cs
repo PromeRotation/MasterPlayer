@@ -13,7 +13,7 @@ internal sealed partial class DungeonEncounter
     private void QuantumSynchronize(IEnumerable<DungeonActor> actors, DateTime now, Func<string, bool>? enabled, ulong playerId)
     {
         var input = actors.ToArray();
-        _now = now;
+        currentTime = now;
         PlayerId = playerId;
         _actors.Clear();
         foreach (var actor in input) _actors[actor.Id] = actor;
