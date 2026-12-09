@@ -1055,6 +1055,8 @@ internal static partial class NativeDungeonReplayRegression
         RunDivineIntervention((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
         RunGraoully((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
         RunQuestTargets((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
+        RunQuestZoneTargetWave2((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
+        RunQuestZoneWave3((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
         RunJobQuests((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
         RunPortrait((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
         RunViperSamurai((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
@@ -1325,7 +1327,11 @@ internal static partial class NativeDungeonReplayRegression
         RunTop((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
         RunDsw1((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
         RunFru((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
+        RunDmu((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
         RunQuestBossWave1((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
+        RunQuestBossWave2A((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
+        RunQuestBossWave2B((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
+        RunQuestBossWave2C((object)manager, (object)runtime, (object)controller, Load, Stop, Previews, Dangers);
     }
 
     private static string Header(uint territory)

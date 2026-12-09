@@ -13,7 +13,7 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
     internal IGeometryShape Arena { get; private set; } = definition.Arena;
     internal IGeometryShape HostArena => IsSeeker || IsDrs1 ? SeekerHostArena : Arena is BozjaControlArena control ? control.HostBoundary : Arena;
     internal Vector3 Center { get; private set; } = definition.Center;
-    internal float SampleRadius => IsEndwalkerMsqSolo && ewMsqSampleRadius > 0f ? ewMsqSampleRadius : IsForkedNormalIndex && forkedIndexSampleRadius > 0f ? forkedIndexSampleRadius : IsAllianceFinish && allianceFinishSampleRadius > 0f ? allianceFinishSampleRadius : IsDrsPart1 && drsPart1SampleRadius > 0f ? drsPart1SampleRadius : IsDrsPart2 && drsPart2SampleRadius > 0f ? drsPart2SampleRadius : IsStormbloodExtreme && SbExSampleRadius > 0f ? SbExSampleRadius : IsEx2ZoraalJa && dtEx2SampleRadius > 0f ? dtEx2SampleRadius : IsEx3QueenEternal && dtEx3SampleRadius > 0f ? dtEx3SampleRadius : IsEx5Necron && dtEx5SampleRadius > 0f ? dtEx5SampleRadius : IsEx7Doomtrain && dtEx7SampleRadius > 0f ? dtEx7SampleRadius : IsForkedBlood && fbSampleRadius > 0f ? fbSampleRadius : IsDawntrailSavage && dtSavSampleRadius > 0f ? dtSavSampleRadius : IsDawntrailChaotic && dtChSampleRadius > 0f ? dtChSampleRadius : IsStormbloodUltimate && sbUltSampleRadius > 0f ? sbUltSampleRadius : IsEndwalkerSavage && ewSavSampleRadius > 0f ? ewSavSampleRadius : IsC01Ass ? c01AssSampleRadius : IsC02Amr ? c02AmrSampleRadius : IsVampNormal ? vampRadius : IsSugarNormal ? sugarRadius : IsBlackCatNormal ? blackCatRadius : IsTyrantNormal ? tyrantRadius : IsLindwurmNormal ? lindwurmRadius : IsShantoto ? shantotoRadius : IsPromathia ? promathiaRadius : IsShinryuParadox ? shinryuRadius : IsUltimaOmega ? ultimaSampleRadius : IsKamlanaut ? kamlanautRadius : IsFaithboundKirin ? kirinSampleRadius : IsEaldnarche ? ealdSampleRadius : IsPrishe ? prisheSampleRadius : IsFafnir ? fafnirSampleRadius : IsArkAngels ? arkSampleRadius : IsShadowLord ? shadowLordSampleRadius : IsBozjaDuel ? (duelSampleRadius > 0f ? duelSampleRadius : Definition.SampleRadius) : IsBruteNormal ? bruteRadius : IsHowlingNormal ? howlingRadius : IsScarmiglioneP2 && ControlArenaChanges != 0 ? QuestControlArenas.ScarmiglioneP2ShrunkRadius : IsAzeyma ? AzeymaArena.Radius : IsByregot ? ByregotArena.Radius : IsFalseIdol ? FalseArena.Bounds.Radius : IsKnave ? KnaveArena.Radius : IsArachne ? ArachneRadius : IsOzma ? OzmaRadius : IsHeavyArtillery ? HeavyRadius : IsRaiden && RaidenReduced ? BaldesionArenas.RaidenDefaultRadius
+    internal float SampleRadius => IsQuestBossWave2A && QuestBossWave2ASampleRadius > 0f ? QuestBossWave2ASampleRadius : IsEndwalkerMsqSolo && ewMsqSampleRadius > 0f ? ewMsqSampleRadius : IsForkedNormalIndex && forkedIndexSampleRadius > 0f ? forkedIndexSampleRadius : IsAllianceFinish && allianceFinishSampleRadius > 0f ? allianceFinishSampleRadius : IsDrsPart1 && drsPart1SampleRadius > 0f ? drsPart1SampleRadius : IsDrsPart2 && drsPart2SampleRadius > 0f ? drsPart2SampleRadius : IsStormbloodExtreme && SbExSampleRadius > 0f ? SbExSampleRadius : IsEx2ZoraalJa && dtEx2SampleRadius > 0f ? dtEx2SampleRadius : IsEx3QueenEternal && dtEx3SampleRadius > 0f ? dtEx3SampleRadius : IsEx5Necron && dtEx5SampleRadius > 0f ? dtEx5SampleRadius : IsEx7Doomtrain && dtEx7SampleRadius > 0f ? dtEx7SampleRadius : IsForkedBlood && fbSampleRadius > 0f ? fbSampleRadius : IsDawntrailSavage && dtSavSampleRadius > 0f ? dtSavSampleRadius : IsDawntrailChaotic && dtChSampleRadius > 0f ? dtChSampleRadius : IsStormbloodUltimate && sbUltSampleRadius > 0f ? sbUltSampleRadius : IsEndwalkerSavage && ewSavSampleRadius > 0f ? ewSavSampleRadius : IsC01Ass ? c01AssSampleRadius : IsC02Amr ? c02AmrSampleRadius : IsVampNormal ? vampRadius : IsSugarNormal ? sugarRadius : IsBlackCatNormal ? blackCatRadius : IsTyrantNormal ? tyrantRadius : IsLindwurmNormal ? lindwurmRadius : IsShantoto ? shantotoRadius : IsPromathia ? promathiaRadius : IsShinryuParadox ? shinryuRadius : IsUltimaOmega ? ultimaSampleRadius : IsKamlanaut ? kamlanautRadius : IsFaithboundKirin ? kirinSampleRadius : IsEaldnarche ? ealdSampleRadius : IsPrishe ? prisheSampleRadius : IsFafnir ? fafnirSampleRadius : IsArkAngels ? arkSampleRadius : IsShadowLord ? shadowLordSampleRadius : IsBozjaDuel ? (duelSampleRadius > 0f ? duelSampleRadius : Definition.SampleRadius) : IsBruteNormal ? bruteRadius : IsHowlingNormal ? howlingRadius : IsScarmiglioneP2 && ControlArenaChanges != 0 ? QuestControlArenas.ScarmiglioneP2ShrunkRadius : IsAzeyma ? AzeymaArena.Radius : IsByregot ? ByregotArena.Radius : IsFalseIdol ? FalseArena.Bounds.Radius : IsKnave ? KnaveArena.Radius : IsArachne ? ArachneRadius : IsOzma ? OzmaRadius : IsHeavyArtillery ? HeavyRadius : IsRaiden && RaidenReduced ? BaldesionArenas.RaidenDefaultRadius
         : IsCll4 ? Cll4Radius : IsCll3 && ReferenceEquals(Arena, BozjaCll3Catalog.Reduced) ? 25
         : IsQueen ? queenRadius : IsGuard ? GuardSampleRadius : IsSeeker ? SeekerSampleRadius : Arena is BozjaControlArena control ? control.Radius
         : (IsGauntlet || IsCll1) && Arena is RectangleGeometry rectangle ? rectangle.Width * .5f
@@ -61,7 +61,7 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
                 actor.Elapsed = MathF.Min(actor.Elapsed + (float)(time - actor.Clock).TotalSeconds, Total(cast));
             if ((IsBurn || IsGauntlet || IsAllianceTrash || IsDawntrailQuest || IsCrescentCE || IsForkedBlood || IsDawntrailSavage || IsDawntrailChaotic || IsStormbloodUltimate || IsEndwalkerSavage) && actor.RawCast is { } raw && time > actor.Clock)
                 actor.RawElapsed = MathF.Min(actor.RawElapsed + (float)(time - actor.Clock).TotalSeconds,
-                    BurnRawTotal(raw) + (IsLlymlaen ? ThaleiaCatalog.LlymlaenExtraCastTime(raw.ActionId) : IsOschon ? ThaleiaCatalog.OschonExtraCastTime(raw.ActionId) : IsEulogia ? ThaleiaCatalog.EulogiaExtraCastTime(raw.ActionId) : IsVampNormal ? VampExtraCastTime(raw.ActionId) : IsBlackCatNormal ? BlackCatExtraCastTime(raw.ActionId) : IsTyrantNormal ? TyrantExtraCastTime(raw.ActionId) : IsLindwurmNormal ? LindwurmExtraCastTime(raw.ActionId) : IsShantoto ? ShantotoExtraCastTime(raw.ActionId) : IsAlexanderA32 ? AlexanderExtraCastTime(raw.ActionId) : IsPromathia ? PromathiaExtraCastTime(raw.ActionId) : IsShinryuParadox ? ShinryuExtraCastTime(raw.ActionId) : IsKamlanaut ? KamlanautExtraCastTime(raw.ActionId) : IsFaithboundKirin ? KirinExtraCastTime(raw.ActionId) : IsEaldnarche ? EaldExtraCastTime(raw.ActionId) : IsPrishe ? PrisheExtraCastTime(raw.ActionId) : IsFafnir ? FafnirExtraCastTime(raw.ActionId) : IsArkAngels ? ArkAngelsExtraCastTime(raw.ActionId) : IsShadowLord ? ShadowLordExtraCastTime(raw.ActionId) : IsAd01Darya ? Ad01DaryaExtraCastTime(raw.ActionId) : IsAd01Sword ? Ad01SwordExtraCastTime(raw.ActionId) : IsDawntrailSavage ? DawntrailSavageCatalog.ExtraCastTime(raw.ActionId) : IsDawntrailChaotic ? DawntrailChaoticCatalog.ExtraCastTime(raw.ActionId) : IsEndwalkerSavage ? EndwalkerSavageCatalog.ExtraCastTime(raw.ActionId) : IsTOP ? EndwalkerUltimateCatalog.ExtraCastTime(raw.ActionId) : IsDSW1 ? EndwalkerUltimateCatalog.Dsw1ExtraCastTime(raw.ActionId) : IsDSW2 ? EndwalkerUltimateCatalog.Dsw2ExtraCastTime(raw.ActionId) : IsFRU ? DawntrailUltimateCatalog.FruExtraCastTime(raw.ActionId) : 0f));
+                    BurnRawTotal(raw) + (IsLlymlaen ? ThaleiaCatalog.LlymlaenExtraCastTime(raw.ActionId) : IsOschon ? ThaleiaCatalog.OschonExtraCastTime(raw.ActionId) : IsEulogia ? ThaleiaCatalog.EulogiaExtraCastTime(raw.ActionId) : IsVampNormal ? VampExtraCastTime(raw.ActionId) : IsBlackCatNormal ? BlackCatExtraCastTime(raw.ActionId) : IsTyrantNormal ? TyrantExtraCastTime(raw.ActionId) : IsLindwurmNormal ? LindwurmExtraCastTime(raw.ActionId) : IsShantoto ? ShantotoExtraCastTime(raw.ActionId) : IsAlexanderA32 ? AlexanderExtraCastTime(raw.ActionId) : IsPromathia ? PromathiaExtraCastTime(raw.ActionId) : IsShinryuParadox ? ShinryuExtraCastTime(raw.ActionId) : IsKamlanaut ? KamlanautExtraCastTime(raw.ActionId) : IsFaithboundKirin ? KirinExtraCastTime(raw.ActionId) : IsEaldnarche ? EaldExtraCastTime(raw.ActionId) : IsPrishe ? PrisheExtraCastTime(raw.ActionId) : IsFafnir ? FafnirExtraCastTime(raw.ActionId) : IsArkAngels ? ArkAngelsExtraCastTime(raw.ActionId) : IsShadowLord ? ShadowLordExtraCastTime(raw.ActionId) : IsAd01Darya ? Ad01DaryaExtraCastTime(raw.ActionId) : IsAd01Sword ? Ad01SwordExtraCastTime(raw.ActionId) : IsDawntrailSavage ? DawntrailSavageCatalog.ExtraCastTime(raw.ActionId) : IsDawntrailChaotic ? DawntrailChaoticCatalog.ExtraCastTime(raw.ActionId) : IsEndwalkerSavage ? EndwalkerSavageCatalog.ExtraCastTime(raw.ActionId) : IsTOP ? EndwalkerUltimateCatalog.ExtraCastTime(raw.ActionId) : IsDSW1 ? EndwalkerUltimateCatalog.Dsw1ExtraCastTime(raw.ActionId) : IsDSW2 ? EndwalkerUltimateCatalog.Dsw2ExtraCastTime(raw.ActionId) : IsFRU ? DawntrailUltimateCatalog.FruExtraCastTime(raw.ActionId) : IsDMU ? DmuCatalog.ExtraCastTime(raw.ActionId) : 0f));
             actor.Clock = time;
         }
     }
@@ -173,6 +173,7 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
         OwainDestroyed(old);
         BehemothDestroyed(old);
         SaunionDestroyed(old);
+        if (IsDMU) ObserveDmuActorDestroyed(old);
         DiabloDestroyed(old);
         if (gauntletEnemies.TryGetValue(old.Actor.Oid, out var gauntletList)) gauntletList.Remove(old);
         nophicaSafeActors.GetValueOrDefault(old.Actor.Oid)?.Remove(old);
@@ -320,6 +321,8 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
             ForkedBloodActorCreated(actor);
             ForkedNormalIndexActorCreated(actor);
             EndwalkerMsqSoloCreated(actor);
+            QuestBossWave2AActorCreated(actor);
+            QuestBossWave2BCreated(actor);
             ObserveDawntrailSavageActorCreated(actor);
             ObserveStormbloodUltimateActorCreated(actor);
             if (Active && IsDawntrailExtreme && value.Targetable) DtExActorTargetable(actor, true);
@@ -485,7 +488,7 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
         if (!wipeInProgress) UpdateSkirmishArena();
         if (!Active && !Completed && !wipeInProgress
             && (!IsCriterionRokkonFirst || !viewer.Actor.Dead)
-            && (IsQuestBossWave1 ? QuestBossWave1CheckPull(primary, viewer) : IsRoleDefense ? viewer.Actor.InCombat : IsAllianceTrash ? AlliancePullReady : (primary.Actor.Targetable || Definition.PullWhileUntargetable) && primary.Actor.InCombat)
+            && (IsQuestBossWave2A ? QuestBossWave2ACheckPull(primary, viewer) : IsQuestBossWave2B ? QuestBossWave2BCheckPull(primary, viewer) : IsQuestBossWave2C ? QuestBossWave2CCheckPull(primary, viewer) : IsQuestBossWave1 ? QuestBossWave1CheckPull(primary, viewer) : IsRoleDefense ? viewer.Actor.InCombat : IsAllianceTrash ? AlliancePullReady : (primary.Actor.Targetable || Definition.PullWhileUntargetable) && primary.Actor.InCombat)
             && (!IsSkirmish || currentFate != null) && InPullArea(viewer.Actor.Position))
         {
             Active = true;
@@ -528,6 +531,9 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
             if (IsForkedNormalIndex) BeginForkedNormalIndex();
             if (IsEndwalkerMsqSolo) BeginEndwalkerMsqSolo();
             if (IsQuestBossWave1) BeginQuestBossWave1();
+            if (IsQuestBossWave2A) BeginQuestBossWave2A();
+            if (IsQuestBossWave2B) BeginQuestBossWave2B();
+            if (IsQuestBossWave2C) BeginQuestBossWave2C();
             if (IsForkedBlood) BeginForkedBlood();
             if (IsDawntrailSavage) BeginDawntrailSavage();
             if (IsDawntrailChaotic) BeginDawntrailChaotic();
@@ -571,7 +577,7 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
                 CrescentTinyHoly.Initialize(Actors.Values, Center);
                 CrescentTinyFlare.Initialize(Actors.Values, Center);
             }
-            foreach (var rule in ActiveRules.Where(_ => !IsAllianceFinish && !IsDrsPart1 && !IsDrsPart2 && !IsStormbloodExtreme && !IsEndwalkerExtreme && !IsForkedBlood && !IsDawntrailSavage && !IsDawntrailChaotic && !IsStormbloodUltimate && !IsEndwalkerSavage && !IsForkedNormalSword && !IsForkedNormalIndex && !IsEndwalkerMsqSolo && !IsQuestBossWave1 && !IsMagitekVanguard && !IsAlthyk && !IsNophica && !IsThaliak && !IsHalone && !IsMenphina && !IsSavageDahu && !IsBozjaDuelP2 && !IsC01Ass && !IsC02Amr && !IsC03Aai && !IsC01Amt && !IsSaunion && !IsDiablo && !IsGauntlet))
+            foreach (var rule in ActiveRules.Where(_ => !IsAllianceFinish && !IsDrsPart1 && !IsDrsPart2 && !IsStormbloodExtreme && !IsEndwalkerExtreme && !IsForkedBlood && !IsDawntrailSavage && !IsDawntrailChaotic && !IsStormbloodUltimate && !IsEndwalkerSavage && !IsForkedNormalSword && !IsForkedNormalIndex && !IsEndwalkerMsqSolo && !IsQuestBossWave1 && !IsQuestBossWave2A && !IsQuestBossWave2B && !IsQuestBossWave2C && !IsMagitekVanguard && !IsAlthyk && !IsNophica && !IsThaliak && !IsHalone && !IsMenphina && !IsSavageDahu && !IsBozjaDuelP2 && !IsC01Ass && !IsC02Amr && !IsC03Aai && !IsC01Amt && !IsSaunion && !IsDiablo && !IsGauntlet))
             {
                 PrepareCll1Rule(rule);
                 foreach (var actor in Actors.Values)
@@ -857,6 +863,9 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
             UpdateForkedNormalIndex();
             UpdateEndwalkerMsqSolo();
             UpdateQuestBossWave1();
+            UpdateQuestBossWave2A();
+            UpdateQuestBossWave2B();
+            UpdateQuestBossWave2C();
             UpdateDawntrailSavage();
             UpdateDawntrailChaotic();
             UpdateStormbloodUltimate();
@@ -865,7 +874,7 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
         UpdateDawntrailQuests();
         UpdateQuestControl();
         UpdateCrescentCE();
-        if (Active && !IsVariantDrakes && !IsShishuChochin && !IsBlackRegiment && !IsCompanyOfStone && !IsImmaculateWarrior && !IsTerminusVanquisher && !IsEndwalkerQuest && !IsOvoo && !IsSecondOrderRocksplitter && !IsSophrosyne && !IsAllianceTrash && !IsVirtue && !IsRaiden && !IsFire && !IsSaunion && !IsGauntlet && !IsForkedBlood && !IsDawntrailSavage && !IsDawntrailChaotic && !IsStormbloodUltimate && !IsEndwalkerSavage && !wipeInProgress && PrimaryPhaseComplete(primary))
+        if (Active && !IsVariantDrakes && !IsShishuChochin && !IsBlackRegiment && !IsCompanyOfStone && !IsImmaculateWarrior && !IsTerminusVanquisher && !IsEndwalkerQuest && !IsOvoo && !IsSecondOrderRocksplitter && !IsSophrosyne && !IsQuestBossWave2ACustomExit && !IsRanjit && !IsAllianceTrash && !IsVirtue && !IsRaiden && !IsFire && !IsSaunion && !IsGauntlet && !IsForkedBlood && !IsDawntrailSavage && !IsDawntrailChaotic && !IsStormbloodUltimate && !IsEndwalkerSavage && !wipeInProgress && PrimaryPhaseComplete(primary))
         {
             Active = false;
             Completed = true;
@@ -884,6 +893,9 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
         ClearForkedNormalIndex();
         ClearEndwalkerMsqSolo();
         ClearQuestBossWave1();
+        ClearQuestBossWave2A();
+        ClearQuestBossWave2B();
+        ClearQuestBossWave2C();
         ClearShishuChochin();
             ClearCriterionRokkon();
         }
@@ -984,6 +996,9 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
         ClearForkedNormalIndex();
         ClearEndwalkerMsqSolo();
         ClearQuestBossWave1();
+        ClearQuestBossWave2A();
+        ClearQuestBossWave2B();
+        ClearQuestBossWave2C();
         ClearShishuChochin();
         ClearCriterionRokkon();
         ClearAzeyma();
@@ -1083,6 +1098,9 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
         ClearForkedNormalIndex();
         ClearEndwalkerMsqSolo();
         ClearQuestBossWave1();
+        ClearQuestBossWave2A();
+        ClearQuestBossWave2B();
+        ClearQuestBossWave2C();
         ClearShishuChochin();
         ClearCriterionRokkon();
         ClearAzeyma();
@@ -1223,6 +1241,9 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
         ClearForkedNormalIndex();
         ClearEndwalkerMsqSolo();
         ClearQuestBossWave1();
+        ClearQuestBossWave2A();
+        ClearQuestBossWave2B();
+        ClearQuestBossWave2C();
         ClearShishuChochin();
         ClearCriterionRokkon();
         ClearAzeyma();
@@ -1284,6 +1305,9 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
         if (IsForkedNormalIndex) { ForkedNormalIndexStart(actor); return; }
         if (IsEndwalkerMsqSolo) { EndwalkerMsqSoloStart(actor); return; }
         if (IsQuestBossWave1) { QuestBossWave1Start(actor); return; }
+        if (IsQuestBossWave2A) { QuestBossWave2AStart(actor); return; }
+        if (IsQuestBossWave2B) { QuestBossWave2BStart(actor); return; }
+        if (IsQuestBossWave2C) { QuestBossWave2CStart(actor); return; }
         foreach (var rule in ActiveRules) Start(actor, rule);
     }
 
@@ -1565,6 +1589,9 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
         if (IsForkedNormalIndex) { ForkedNormalIndexFinish(actor, spell); return; }
         if (IsEndwalkerMsqSolo) { EndwalkerMsqSoloFinish(actor, spell); return; }
         if (IsQuestBossWave1) { QuestBossWave1Finish(actor, spell); return; }
+        if (IsQuestBossWave2A) { QuestBossWave2AFinish(actor, spell); return; }
+        if (IsQuestBossWave2B) { QuestBossWave2BFinish(actor, spell); return; }
+        if (IsQuestBossWave2C) { QuestBossWave2CFinish(actor, spell); return; }
         if (!Active) return;
         ArdbertFinishAny();
         if (actor.NativeNpc) CompoundFinish(spell);
@@ -1806,6 +1833,7 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
         DawntrailSavageDirector(command, param1, param2);
         DawntrailChaoticDirector(command, param1, param2);
         ObserveStormbloodUltimateDirector(command, param1, param2);
+        QuestBossWave2ADirector(command, param1, param2);
         if (command == 0x40000005)
         {
             wipeInProgress = true;
@@ -1943,6 +1971,9 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
         ClearForkedNormalIndex();
         ClearEndwalkerMsqSolo();
         ClearQuestBossWave1();
+        ClearQuestBossWave2A();
+        ClearQuestBossWave2B();
+        ClearQuestBossWave2C();
         ClearShishuChochin();
         ClearCriterionRokkon();
         ClearAzeyma();
@@ -2094,6 +2125,9 @@ internal sealed partial class BozjaEncounter(BozjaDefinition definition)
         ClearForkedNormalIndex();
         ClearEndwalkerMsqSolo();
         ClearQuestBossWave1();
+        ClearQuestBossWave2A();
+        ClearQuestBossWave2B();
+        ClearQuestBossWave2C();
         ClearShishuChochin();
         ClearCriterionRokkon();
         ClearAzeyma();

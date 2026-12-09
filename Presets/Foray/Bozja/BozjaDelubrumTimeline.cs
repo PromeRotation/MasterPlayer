@@ -110,6 +110,7 @@ internal sealed partial class BozjaDelubrumTimeline
         else if (encounter.IsDSW1) BuildDSW1();
         else if (encounter.IsDSW2) BuildDSW2();
         else if (encounter.IsFRU) BuildFRU();
+        else if (encounter.IsDMU) BuildDMU();
         else if (encounter.IsP1SErichthonios) BuildP1SErichthonios();
         else if (encounter.IsP2SHippokampos) BuildP2SHippokampos();
         else if (encounter.IsP3SPhoinix) BuildP3SPhoinix();

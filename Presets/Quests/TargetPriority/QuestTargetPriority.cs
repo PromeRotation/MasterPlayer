@@ -10,8 +10,8 @@ internal static class QuestTargetPriority
         151, 198, 325, 328, 385, 394, 469, 529, 592, 656, 671, 775, 776, 895, 969, 981, 1240, 1302,
         1303, 1567, 1570, 1697, 1829, 1936, 2413, 2654, 3012, 3039, 3052, 3054, 4410, 4175
     ];
-    internal static bool OwnsTerritory(uint territory) => territory is 827 or 1252 or 1346 or 1190 or 960 or 1192 or 814 or 540 or 957 or 818 or 545 or 547 or 552 or 476 or 488 or 484 or 466 or 233 or 252 or 260 or 275 or 315 or 461 or 414 or 669 or 673 or 251 or 304 or 309 or 410 or 273 or 317 or 314 or 323 or 307 or 498 or 267 or 1127 or 1128 or 1129;
-    internal static bool PartialOverride(uint territory) => territory is 827 or 1252 or 1346 or 1190 or 960 or 1192 or 814 or 540 or 957 or 818 or 545 or 547 or 552 or 476 or 488 or 484 or 466 or 273 or 317 or 314 or 323 or 307 or 498 or 267 or 1127 or 1128 or 1129;
+    internal static bool OwnsTerritory(uint territory) => territory is 827 or 1252 or 1346 or 1190 or 960 or 1192 or 814 or 540 or 957 or 818 or 545 or 547 or 552 or 476 or 488 or 484 or 466 or 233 or 252 or 260 or 275 or 315 or 461 or 414 or 669 or 673 or 251 or 304 or 309 or 410 or 273 or 317 or 314 or 323 or 307 or 498 or 267 or 1127 or 1128 or 1129 || QuestZoneTargetWave2Rules.OwnsTerritory(territory);
+    internal static bool PartialOverride(uint territory) => territory is 827 or 1252 or 1346 or 1190 or 960 or 1192 or 814 or 540 or 957 or 818 or 545 or 547 or 552 or 476 or 488 or 484 or 466 or 273 or 317 or 314 or 323 or 307 or 498 or 267 or 1127 or 1128 or 1129 || QuestZoneTargetWave2Rules.PartialOverride(territory);
 
     internal static int Priority(uint territory, ReplayActorState actor)
         => AssignedPriority(territory, actor) ?? 0;
@@ -52,7 +52,7 @@ internal static class QuestTargetPriority
             814 when oid == 0x2A74 => 0,
             547 when oid != 0x157A => 1,
             552 when oid == 0x1591 => 1,
-            _ => null,
+            _ => QuestZoneTargetWave2Rules.AssignedPriority(territory, actor),
         };
     }
 
@@ -94,7 +94,7 @@ internal static class QuestTargetPriority
         => actors.Where(a => OwnsTerritory(territory) && LegalTarget(a)
             && EffectivePriority(territory, a, position, party, allowedFateId, null) == -4).Select(a => a.Id);
 
-    private static bool LegalTarget(ReplayActorState actor)
+    internal static bool LegalTarget(ReplayActorState actor)
         => actor.Id is not (0 or 0xE0000000) && actor.Kind == 2 && actor.IsEnemy == true && actor.Targetable && !actor.Dead
             && actor.ObjectIndex is { } index && index < 200 && (index & 1) == 0;
 

@@ -40,6 +40,7 @@ internal sealed partial class BozjaEncounter
     private readonly List<EwExSpreadEntry> m11sRawAxeSpreads = [];
     internal int m11sRawAxeCasts;
     private readonly List<EwExBait> m11sRawScytheBaits = [];
+    private readonly List<EwExBait> m11sRawScytheStacks = [];
 
     // AssaultWeaponTimeline / Predictor / Evolved mechanics
     private readonly List<(BozjaActor Actor, M11SWeaponType Type)> m11sWeaponsDiscovered = new(3);
@@ -48,14 +49,19 @@ internal sealed partial class BozjaEncounter
     private bool m11sWeaponExecuting;
     private int m11sWeaponIndex = -1;
     private DateTime m11sWeaponActivation;
+    private BozjaCast? m11sActiveWeaponCast;
+    private DateTime m11sNextWeaponPredictedAct;
 
     private bool m11sSwordActive;
     private Vector3 m11sSwordOrigin;
+    private DateTime m11sSwordActivation;
     private readonly List<BozjaActor> m11sSwordHealers = [];
 
     private BozjaActor? m11sAxeStackTarget;
+    private DateTime m11sAxeActivation;
     private bool m11sScytheActive;
     private Vector3 m11sScytheOrigin;
+    private DateTime m11sScytheActivation;
     private readonly List<BozjaActor> m11sScythePlayers = [];
 
     // Standard AOEs / Stacks / Spreads / Baits / Lines
@@ -136,13 +142,17 @@ internal sealed partial class BozjaEncounter
         m11sRawAxeSpreads.Clear();
         m11sRawAxeCasts = 0;
         m11sRawScytheBaits.Clear();
+        m11sRawScytheStacks.Clear();
         M11SResetWeaponTimeline();
         m11sSwordActive = false;
         m11sSwordOrigin = default;
+        m11sSwordActivation = default;
         m11sSwordHealers.Clear();
         m11sAxeStackTarget = null;
+        m11sAxeActivation = default;
         m11sScytheActive = false;
         m11sScytheOrigin = default;
+        m11sScytheActivation = default;
         m11sScythePlayers.Clear();
         m11sCometiteCasters.Clear();
         m11sCometSpreads.Clear();
@@ -209,11 +219,11 @@ internal sealed partial class BozjaEncounter
         {
             case "DanceOfDomination": m11sDanceAct = default; break;
             case "RawSteelTrophyAxe": m11sRawAxeStacks.Clear(); m11sRawAxeSpreads.Clear(); m11sRawAxeCasts = 0; break;
-            case "RawSteelTrophyScythe": m11sRawScytheBaits.Clear(); break;
+            case "RawSteelTrophyScythe": m11sRawScytheBaits.Clear(); m11sRawScytheStacks.Clear(); break;
             case "AssaultWeaponTimeline": M11SResetWeaponTimeline(); break;
-            case "AssaultEvolvedSword": m11sSwordActive = false; m11sSwordOrigin = default; m11sSwordHealers.Clear(); break;
-            case "AssaultEvolvedAxeStack": m11sAxeStackTarget = null; break;
-            case "AssaultEvolvedScythe": m11sScytheActive = false; m11sScytheOrigin = default; m11sScythePlayers.Clear(); break;
+            case "AssaultEvolvedSword": m11sSwordActive = false; m11sSwordOrigin = default; m11sSwordActivation = default; m11sSwordHealers.Clear(); break;
+            case "AssaultEvolvedAxeStack": m11sAxeStackTarget = null; m11sAxeActivation = default; break;
+            case "AssaultEvolvedScythe": m11sScytheActive = false; m11sScytheOrigin = default; m11sScytheActivation = default; m11sScythePlayers.Clear(); break;
             case "Cometite": m11sCometiteCasters.Clear(); break;
             case "Comet": m11sCometSpreads.Clear(); break;
             case "CrushingComet": m11sCrushingStacks.Clear(); break;
@@ -265,6 +275,8 @@ internal sealed partial class BozjaEncounter
         m11sWeaponExecuting = false;
         m11sWeaponIndex = -1;
         m11sWeaponActivation = default;
+        m11sActiveWeaponCast = null;
+        m11sNextWeaponPredictedAct = default;
     }
 
     private void M11SDirector(uint command, uint param1)
@@ -289,6 +301,25 @@ internal sealed partial class BozjaEncounter
 
     private void UpdateM11S()
     {
+        if (DtSavHas("RawSteelTrophyAxe"))
+        {
+            M10SPruneDeadSpreads(m11sRawAxeSpreads);
+            m11sRawAxeStacks.RemoveAll(s => s.Target.Destroyed || s.Target.Actor.Dead);
+        }
+        if (DtSavHas("RawSteelTrophyScythe"))
+        {
+            m11sRawScytheBaits.RemoveAll(b => b.Target.Destroyed || b.Target.Actor.Dead);
+            m11sRawScytheStacks.RemoveAll(b => b.Target.Destroyed || b.Target.Actor.Dead);
+        }
+        if (DtSavHas("AssaultEvolvedSword") && m11sSwordActive)
+            m11sSwordHealers.RemoveAll(h => h.Destroyed || h.Actor.Dead);
+        if (DtSavHas("AssaultEvolvedAxeStack") && m11sAxeStackTarget is { } axeTgt && (axeTgt.Destroyed || axeTgt.Actor.Dead))
+        {
+            m11sAxeStackTarget = null;
+            m11sAxeActivation = default;
+        }
+        if (DtSavHas("AssaultEvolvedScythe") && m11sScytheActive)
+            m11sScythePlayers.RemoveAll(p => p.Destroyed || p.Actor.Dead);
         if (DtSavHas("Comet")) M10SPruneDeadSpreads(m11sCometSpreads);
         if (DtSavHas("CosmicKiss")) M10SPruneDeadSpreads(m11sCosmicSpreads);
         if (DtSavHas("AtomicImpact")) M10SPruneDeadSpreads(m11sAtomicSpreads);
@@ -474,37 +505,43 @@ internal sealed partial class BozjaEncounter
                 return true;
             case "RawSteelTrophyAxe" when spell.ActionId == 46114u:
             {
-                var act = DtSavCastFinish(actor, 0.1d);
-                var tankAssigned = false;
+                m11sRawAxeStacks.Clear();
+                m11sRawAxeSpreads.Clear();
+                var tankAct = DtSavCastFinish(actor, 6.35d);
+                var spreadAct = DtSavCastFinish(actor, 7.5d);
+                var nonTankMask = M11SNonTankMask();
+                BozjaActor? tankTarget = Actors.GetValueOrDefault(actor.Actor.TargetId) is { Destroyed: false, Actor.Dead: false } aggro && EwExTank(aggro)
+                    ? aggro : null;
                 foreach (var (_, p) in SbExLivingParty())
                 {
                     if (EwExTank(p))
                     {
-                        if (!tankAssigned)
-                        {
-                            m11sRawAxeStacks.Add(new(p, 6f, act, 2, 2, 0UL));
-                            tankAssigned = true;
-                        }
+                        tankTarget ??= p;
                         continue;
                     }
-                    m11sRawAxeSpreads.Add(new(p, 6f, act));
+                    m11sRawAxeSpreads.Add(new(p, 6f, spreadAct));
                 }
+                if (tankTarget != null)
+                    m11sRawAxeStacks.Add(new(tankTarget, 6f, tankAct, 2, 2, nonTankMask));
                 return true;
             }
             case "RawSteelTrophyScythe" when spell.ActionId == 46115u:
             {
-                var act = DtSavCastFinish(actor, 0.1d);
-                var healers = 0;
+                m11sRawScytheBaits.Clear();
+                m11sRawScytheStacks.Clear();
+                var act = DtSavCastFinish(actor, 7.45d);
+                BozjaActor? stackTarget = null;
                 foreach (var (_, p) in SbExLivingParty())
                 {
                     if (EwExTank(p))
                         m11sRawScytheBaits.Add(new(actor, p, M11SCone45, act));
-                    else if (EwExHealer(p) && healers < 1)
-                    {
-                        m11sRawScytheBaits.Add(new(actor, p, M11SCone15, act));
-                        ++healers;
-                    }
+                    else if (EwExHealer(p) && stackTarget == null)
+                        stackTarget = p;
+                    else
+                        stackTarget ??= p;
                 }
+                if (stackTarget != null)
+                    m11sRawScytheStacks.Add(new(actor, stackTarget, M11SCone15, act, ForbiddenMask: M11STankMask()));
                 return true;
             }
             case "AssaultWeaponTimeline":
@@ -512,13 +549,33 @@ internal sealed partial class BozjaEncounter
                 {
                     case 46102u: M11SResetWeaponTimeline(); m11sWeaponMode = M11SSequenceMode.Rotation; return true;
                     case 47085u: M11SResetWeaponTimeline(); m11sWeaponMode = M11SSequenceMode.Timeline; return true;
-                    case 46103u: M11SBuildWeaponRotationOrder(spell.Rotation ?? actor.Actor.Rotation); m11sWeaponExecuting = true; m11sWeaponIndex = -1; return true;
-                    case 47086u: m11sWeaponExecuting = true; m11sWeaponIndex = -1; return true;
+                    case 46103u:
+                        M11SBuildWeaponRotationOrder(spell.Rotation ?? actor.Actor.Rotation);
+                        m11sWeaponExecuting = true;
+                        m11sWeaponIndex = -1;
+                        m11sActiveWeaponCast = null;
+                        m11sNextWeaponPredictedAct = DtSavCastFinish(actor, 2.2d);
+                        return true;
+                    case 47086u:
+                        m11sWeaponExecuting = true;
+                        m11sWeaponIndex = -1;
+                        m11sActiveWeaponCast = null;
+                        m11sNextWeaponPredictedAct = DtSavCastFinish(actor, 2.2d);
+                        return true;
                     case 46106u or 46104u or 46105u:
+                        var shape = spell.ActionId switch
+                        {
+                            46106u => M11SSwordCross,
+                            46104u => M11SCircle8,
+                            _ => M11SDonutScythe,
+                        };
+                        var act = DtSavCastFinish(actor);
+                        m11sActiveWeaponCast = new(++serial, rule, actor, spell.Location, spell.Rotation ?? actor.Actor.Rotation, act) { ShapeOverride = shape };
                         if (m11sWeaponExecuting)
                         {
                             ++m11sWeaponIndex;
-                            m11sWeaponActivation = DtSavCastFinish(actor);
+                            m11sWeaponActivation = act;
+                            m11sNextWeaponPredictedAct = act.AddSeconds(5.15d);
                         }
                         return true;
                 }
@@ -535,8 +592,12 @@ internal sealed partial class BozjaEncounter
                     m11sEyeStacks.Add(new(et, 6f, DtSavCastFinish(actor), 2, 2, 0UL));
                 return true;
             case "Explosion" when spell.ActionId is 46112u or 47036u:
-                m11sExplosionCasters.Add(new(++serial, rule, actor, spell.Location, spell.Rotation ?? actor.Actor.Rotation, DtSavCastFinish(actor)) { ShapeOverride = M11SRect60x10 });
+            {
+                var rot = spell.Rotation ?? actor.Actor.Rotation;
+                var origin = M11SResolveCenteredLineOrigin(spell.Location, actor.Actor.Position, rot, 30f);
+                m11sExplosionCasters.Add(new(++serial, rule, actor, origin, rot, DtSavCastFinish(actor)) { ShapeOverride = M11SRect60x10 });
                 return true;
+            }
             case "FireAndFury" when spell.ActionId is 46129u or 46128u:
                 m11sFireAndFuryCasters.Add(new(++serial, rule, actor, spell.Location, spell.Rotation ?? actor.Actor.Rotation, DtSavCastFinish(actor)) { ShapeOverride = M11SCone45 });
                 return true;
@@ -644,15 +705,34 @@ internal sealed partial class BozjaEncounter
         m11sWeaponsSequence.Add(first);
 
         var secondIdx = -1;
-        var bestCw = float.MaxValue;
+        var bestVecDiff = 0.15f;
         for (var i = 0; i < m11sWeaponsDiscovered.Count; ++i)
         {
             if (i == firstIdx) continue;
-            var cw = M11SCwDelta(first.Actor.Actor.Rotation, m11sWeaponsDiscovered[i].Actor.Actor.Rotation);
-            if (cw > 0f && cw < bestCw)
+            var cand = m11sWeaponsDiscovered[i];
+            var dx = cand.Actor.Actor.Position.X - first.Actor.Actor.Position.X;
+            var dz = cand.Actor.Actor.Position.Z - first.Actor.Actor.Position.Z;
+            if (dx * dx + dz * dz <= 1f) continue;
+            var expectedRot = DtSavAngleFromDir(dx, dz);
+            var diff = MathF.Abs(M11SNormAngle(cand.Actor.Actor.Rotation - expectedRot));
+            if (diff < bestVecDiff)
             {
-                bestCw = cw;
+                bestVecDiff = diff;
                 secondIdx = i;
+            }
+        }
+        if (secondIdx < 0)
+        {
+            var bestCw = float.MaxValue;
+            for (var i = 0; i < m11sWeaponsDiscovered.Count; ++i)
+            {
+                if (i == firstIdx) continue;
+                var cw = M11SCwDelta(first.Actor.Actor.Rotation, m11sWeaponsDiscovered[i].Actor.Actor.Rotation);
+                if (cw > 0f && cw < bestCw)
+                {
+                    bestCw = cw;
+                    secondIdx = i;
+                }
             }
         }
         if (secondIdx >= 0) m11sWeaponsSequence.Add(m11sWeaponsDiscovered[secondIdx]);
@@ -681,12 +761,25 @@ internal sealed partial class BozjaEncounter
     {
         switch (rule.Component)
         {
+            case "AssaultWeaponTimeline" when spell.ActionId is 46104u or 46105u or 46106u:
+                if (m11sActiveWeaponCast != null && ReferenceEquals(m11sActiveWeaponCast.Source, actor))
+                    m11sActiveWeaponCast = null;
+                if (m11sWeaponExecuting && ((m11sWeaponMode == M11SSequenceMode.Rotation && m11sWeaponIndex >= 2)
+                    || (m11sWeaponMode == M11SSequenceMode.Timeline && m11sWeaponIndex >= 5)))
+                    m11sWeaponExecuting = false;
+                return true;
             case "AssaultEvolvedSword" when spell.ActionId == 46106u && m11sSwordActive:
                 m11sSwordActive = false;
+                m11sSwordActivation = default;
                 m11sSwordHealers.Clear();
+                return true;
+            case "AssaultEvolvedAxeStack" when spell.ActionId == 46104u && m11sAxeStackTarget != null:
+                m11sAxeStackTarget = null;
+                m11sAxeActivation = default;
                 return true;
             case "AssaultEvolvedScythe" when spell.ActionId == 46105u && m11sScytheActive:
                 m11sScytheActive = false;
+                m11sScytheActivation = default;
                 m11sScythePlayers.Clear();
                 return true;
             case "Cometite" when spell.ActionId == 46099u:
@@ -757,40 +850,87 @@ internal sealed partial class BozjaEncounter
     {
         if (DtSavHas("DanceOfDomination") && action is 46110u or 46111u or 46113u or 47082u)
             m11sDanceAct = default;
-        if (DtSavHas("RawSteelTrophyAxe") && action is 46091u or 46092u)
+        if (DtSavHas("RawSteelTrophyAxe"))
         {
-            m11sRawAxeStacks.Clear();
-            m11sRawAxeSpreads.Clear();
-            ++m11sRawAxeCasts;
+            if (action == 46091u)
+            {
+                m11sRawAxeStacks.Clear();
+                ++m11sRawAxeCasts;
+            }
+            else if (action == 46092u)
+            {
+                M10SRemoveSpreadByTarget(m11sRawAxeSpreads, target);
+                ++m11sRawAxeCasts;
+            }
         }
-        if (DtSavHas("RawSteelTrophyScythe") && action is 46095u or 46096u)
-            m11sRawScytheBaits.Clear();
-
-        if (DtSavHas("AssaultEvolvedSword") && action == 46405u)
+        if (DtSavHas("RawSteelTrophyScythe"))
         {
-            m11sSwordActive = true;
-            m11sSwordOrigin = (point ?? default) with { Y = 0f };
-            m11sSwordHealers.Clear();
-            foreach (var (_, p) in SbExLivingParty())
-                if (EwExHealer(p)) m11sSwordHealers.Add(p);
+            if (action == 46095u)
+                m11sRawScytheBaits.Clear();
+            else if (action == 46096u)
+                m11sRawScytheStacks.Clear();
+        }
+
+        if (DtSavHas("AssaultEvolvedSword"))
+        {
+            if (action == 46405u)
+            {
+                m11sSwordActive = true;
+                m11sSwordOrigin = (point ?? default) with { Y = 0f };
+                m11sSwordActivation = Now.AddSeconds(1.85d);
+                m11sSwordHealers.Clear();
+                foreach (var (_, p) in SbExLivingParty())
+                    if (EwExHealer(p)) m11sSwordHealers.Add(p);
+                if (m11sSwordHealers.Count == 0)
+                    foreach (var (_, p) in SbExLivingParty())
+                    {
+                        m11sSwordHealers.Add(p);
+                        if (m11sSwordHealers.Count >= 2) break;
+                    }
+            }
+            else if (action == 46109u)
+            {
+                m11sSwordActive = false;
+                m11sSwordActivation = default;
+                m11sSwordHealers.Clear();
+            }
         }
         if (DtSavHas("AssaultEvolvedAxeStack"))
         {
             if (action == 46403u)
             {
                 m11sAxeStackTarget = null;
+                BozjaActor? fallback = null;
                 foreach (var (_, p) in SbExLivingParty())
+                {
+                    fallback ??= p;
                     if (EwExHealer(p)) { m11sAxeStackTarget = p; break; }
+                }
+                m11sAxeStackTarget ??= fallback;
+                m11sAxeActivation = m11sAxeStackTarget != null ? Now.AddSeconds(1.85d) : default;
             }
             else if (action == 46107u)
+            {
                 m11sAxeStackTarget = null;
+                m11sAxeActivation = default;
+            }
         }
-        if (DtSavHas("AssaultEvolvedScythe") && action == 46404u)
+        if (DtSavHas("AssaultEvolvedScythe"))
         {
-            m11sScytheActive = true;
-            m11sScytheOrigin = (point ?? default) with { Y = 0f };
-            m11sScythePlayers.Clear();
-            foreach (var (_, p) in SbExLivingParty()) m11sScythePlayers.Add(p);
+            if (action == 46404u)
+            {
+                m11sScytheActive = true;
+                m11sScytheOrigin = (point ?? default) with { Y = 0f };
+                m11sScytheActivation = Now.AddSeconds(1.85d);
+                m11sScythePlayers.Clear();
+                foreach (var (_, p) in SbExLivingParty()) m11sScythePlayers.Add(p);
+            }
+            else if (action == 46108u)
+            {
+                m11sScytheActive = false;
+                m11sScytheActivation = default;
+                m11sScythePlayers.Clear();
+            }
         }
         if (DtSavHas("Comet") && action == 46100u) M10SRemoveSpreadByTarget(m11sCometSpreads, target);
         if (DtSavHas("GreatWallOfFire") && action == 46123u)
@@ -895,27 +1035,31 @@ internal sealed partial class BozjaEncounter
         };
     }
 
+    private static Vector3 M11SResolveCenteredLineOrigin(Vector3 castLocation, Vector3 actorPosition, float rotation, float halfLength)
+    {
+        // 46112/47036 (CastType=12, TargetArea=false) helpers stand at beam center while ActorCast.Pos is 30y behind.
+        // Fallback reconstructs rear edge if a pre-fix replay or mid-cast join lacked packet Pos.
+        if (castLocation == default || DistanceSquared(castLocation, actorPosition) < 1f)
+        {
+            var (sin, cos) = MathF.SinCos(rotation);
+            return new(actorPosition.X - halfLength * sin, actorPosition.Y, actorPosition.Z - halfLength * cos);
+        }
+        return castLocation;
+    }
+
     private ulong M11STankMask()
     {
         ulong mask = 0;
-        var idx = 0;
-        foreach (var (_, p) in SbExLivingParty())
-        {
-            if (idx < 64 && EwExTank(p)) mask |= 1UL << idx;
-            ++idx;
-        }
+        foreach (var (slot, p) in SbExLivingParty())
+            if (slot is >= 0 and < 64 && EwExTank(p)) mask |= 1UL << slot;
         return mask;
     }
 
     private ulong M11SNonTankMask()
     {
         ulong mask = 0;
-        var idx = 0;
-        foreach (var (_, p) in SbExLivingParty())
-        {
-            if (idx < 64 && !EwExTank(p)) mask |= 1UL << idx;
-            ++idx;
-        }
+        foreach (var (slot, p) in SbExLivingParty())
+            if (slot is >= 0 and < 64 && !EwExTank(p)) mask |= 1UL << slot;
         return mask;
     }
 
@@ -970,37 +1114,49 @@ internal sealed partial class BozjaEncounter
         {
             case "RawSteelTrophyScythe":
                 foreach (var a in EwExBaitVisible(viewer, rule, m11sRawScytheBaits, false, alwaysDrawOtherBaits: true)) yield return a;
+                foreach (var a in DtSavBaitStackVisible(viewer, rule, m11sRawScytheStacks)) yield return a;
                 break;
             case "AssaultFloorPredictor":
-                if (m11sWeaponExecuting)
+                if (m11sActiveWeaponCast is { } activeCast && Now < activeCast.Activation)
                 {
-                    if (m11sWeaponIndex >= 0 && m11sWeaponIndex < m11sWeaponsSequence.Count && Now < m11sWeaponActivation)
-                    {
-                        var e = m11sWeaponsSequence[m11sWeaponIndex];
-                        yield return new(SbExMakeCast(rule, e.Actor, M11SWeaponShape(e.Type), e.Actor.Actor.Position, e.Actor.Actor.Rotation, m11sWeaponActivation), Danger: true, Risky: true);
-                    }
+                    yield return new(SbExMakeCast(rule, activeCast.Source, activeCast.ShapeOverride!, activeCast.Origin, activeCast.Rotation, activeCast.Activation), Danger: true, Risky: true);
                     var next = m11sWeaponIndex + 1;
-                    if (next >= 0 && next < m11sWeaponsSequence.Count)
+                    if (m11sWeaponExecuting && next >= 0 && next < m11sWeaponsSequence.Count)
                     {
                         var e = m11sWeaponsSequence[next];
                         yield return new(SbExMakeCast(rule, e.Actor, M11SWeaponShape(e.Type), e.Actor.Actor.Position, e.Actor.Actor.Rotation, DateTime.MaxValue), Danger: false, Risky: false);
                     }
                 }
+                else if (m11sWeaponExecuting)
+                {
+                    var next = m11sWeaponIndex + 1;
+                    if (next >= 0 && next < m11sWeaponsSequence.Count)
+                    {
+                        var e = m11sWeaponsSequence[next];
+                        var predAct = m11sNextWeaponPredictedAct != default ? m11sNextWeaponPredictedAct : Now.AddSeconds(2d);
+                        yield return new(SbExMakeCast(rule, e.Actor, M11SWeaponShape(e.Type), e.Actor.Actor.Position, e.Actor.Actor.Rotation, predAct), Danger: true, Risky: true);
+                    }
+                }
                 break;
             case "AssaultEvolvedSword" when m11sSwordActive && Primary != null:
+            {
+                var viewerIsTarget = m11sSwordHealers.Any(h => ReferenceEquals(h, viewer));
                 for (var i = 0; i < m11sSwordHealers.Count; ++i)
                 {
                     var h = m11sSwordHealers[i];
                     var rot = DtSavAngleFromDir(h.Actor.Position.X - m11sSwordOrigin.X, h.Actor.Position.Z - m11sSwordOrigin.Z);
-                    yield return new(SbExMakeCast(rule, Primary, M11SRect60x4, m11sSwordOrigin, rot, default), false);
+                    var safe = !viewerIsTarget || ReferenceEquals(h, viewer);
+                    yield return new(SbExMakeCast(rule, Primary, M11SRect60x6, m11sSwordOrigin, rot, m11sSwordActivation), false, SafeColor: safe);
                 }
                 break;
+            }
             case "AssaultEvolvedScythe" when m11sScytheActive && Primary != null:
                 for (var i = 0; i < m11sScythePlayers.Count; ++i)
                 {
                     var p = m11sScythePlayers[i];
+                    if (ReferenceEquals(p, viewer)) continue;
                     var rot = DtSavAngleFromDir(p.Actor.Position.X - m11sScytheOrigin.X, p.Actor.Position.Z - m11sScytheOrigin.Z);
-                    yield return new(SbExMakeCast(rule, Primary, M11SCone10, m11sScytheOrigin, rot, default), false);
+                    yield return new(SbExMakeCast(rule, Primary, M11SCone10, m11sScytheOrigin, rot, m11sScytheActivation), false);
                 }
                 break;
             case "Cometite":
@@ -1147,12 +1303,13 @@ internal sealed partial class BozjaEncounter
                 break;
             case "RawSteelTrophyScythe":
                 foreach (var h in EwExBaitHints(viewer, m11sRawScytheBaits, false, 0UL)) yield return h;
+                foreach (var h in DtSavBaitStackHints(viewer, m11sRawScytheStacks)) yield return h;
                 break;
             case "AssaultEvolvedSword" when m11sSwordActive:
                 yield return new("Stack in light parties", true);
                 break;
-            case "AssaultEvolvedAxeStack" when ReferenceEquals(viewer, m11sAxeStackTarget):
-                yield return new("Party stack", true);
+            case "AssaultEvolvedAxeStack" when m11sAxeStackTarget != null:
+                yield return new("Party stack", !SbExInCircle(viewer.Actor.Position, m11sAxeStackTarget.Actor.Position, 6f));
                 break;
             case "AssaultEvolvedScythe" when m11sScytheActive:
                 yield return new("Spread cones, stay in donut", true);
@@ -1297,7 +1454,7 @@ internal sealed partial class BozjaEncounter
     {
         switch (rule.Component)
         {
-            case "AssaultFloorPredictor" or "AssaultEvolvedSword" or "AssaultEvolvedScythe"
+            case "AssaultFloorPredictor" or "AssaultEvolvedScythe"
                 or "Cometite" or "Explosion" or "FireAndFury" or "GreatWallOfFireExplosion"
                 or "OrbitalOmen" or "Shockwave" or "Flatliner" or "MajesticMeteor"
                 or "ArcadionAvalanche" or "ArcadionAvalancheSmash" or "MajesticMeteorStorm"
@@ -1310,6 +1467,28 @@ internal sealed partial class BozjaEncounter
                         yield return new($"m11s/{rule.Component}/{idx++}", rule.Component, a.Cast.Activation, a.Cast.Shape, a.Cast.Origin, a.Cast.Rotation);
                 break;
             }
+            case "AssaultEvolvedSword" when m11sSwordActive:
+            {
+                var viewerIsTarget = m11sSwordHealers.Any(h => ReferenceEquals(h, viewer));
+                for (var i = 0; i < m11sSwordHealers.Count; ++i)
+                {
+                    var h = m11sSwordHealers[i];
+                    var rot = DtSavAngleFromDir(h.Actor.Position.X - m11sSwordOrigin.X, h.Actor.Position.Z - m11sSwordOrigin.Z);
+                    if (viewerIsTarget)
+                    {
+                        if (!ReferenceEquals(h, viewer))
+                            yield return new($"m11s/AssaultEvolvedSword/avoid/{i}", rule.Component, m11sSwordActivation, M11SRect60x6, m11sSwordOrigin, rot);
+                    }
+                    else
+                    {
+                        yield return new($"m11s/AssaultEvolvedSword/goal/{i}", rule.Component, m11sSwordActivation, M11SRect60x6, m11sSwordOrigin, rot, Goal: true, GoalPriority: 100);
+                    }
+                }
+                break;
+            }
+            case "AssaultEvolvedAxeStack" when m11sAxeStackTarget != null && !ReferenceEquals(viewer, m11sAxeStackTarget):
+                yield return new("m11s/AssaultEvolvedAxeStack/goal", rule.Component, m11sAxeActivation, M11SCircle6, m11sAxeStackTarget.Actor.Position, 0f, Goal: true, GoalPriority: 100);
+                break;
             case "AtomicImpactVoidZones":
             {
                 var idx = 0;
@@ -1322,6 +1501,7 @@ internal sealed partial class BozjaEncounter
                 break;
             case "RawSteelTrophyScythe":
                 foreach (var z in EwExBaitNavigation(viewer, rule, m11sRawScytheBaits, false)) yield return z;
+                foreach (var z in DtSavBaitStackNavigation(viewer, rule, m11sRawScytheStacks)) yield return z;
                 break;
             case "Comet":
                 foreach (var z in EwExUniformStackSpreadNavigation(viewer, rule, [], m11sCometSpreads)) yield return z;
@@ -1463,7 +1643,8 @@ internal sealed partial class BozjaEncounter
                 if (allMask != 0) yield return new(allMask, m11sDanceAct, "Multi-hit Raidwide");
                 break;
             case "RawSteelTrophyScythe":
-                foreach (var d in EwExBaitDamage(m11sRawScytheBaits, true, "Raidwide")) yield return d;
+                foreach (var d in EwExBaitDamage(m11sRawScytheBaits, true, "Tankbuster")) yield return d;
+                foreach (var d in DtSavBaitStackDamage(m11sRawScytheStacks)) yield return d;
                 break;
             case "Comet":
                 foreach (var d in EwExUniformStackSpreadDamage([], m11sCometSpreads)) yield return d;
@@ -1568,7 +1749,16 @@ internal sealed partial class BozjaEncounter
                 foreach (var o in EwExBaitOutlines(viewer, rule, m11sRawScytheBaits, false)) yield return o;
                 break;
             case "AssaultEvolvedAxeStack" when m11sAxeStackTarget != null:
-                yield return (SbExMakeCast(rule, m11sAxeStackTarget, M11SCircle6, m11sAxeStackTarget.Actor.Position, 0f, default), true);
+                yield return (SbExMakeCast(rule, m11sAxeStackTarget, M11SCircle6, m11sAxeStackTarget.Actor.Position, 0f, m11sAxeActivation), true);
+                break;
+            case "AssaultEvolvedScythe" when m11sScytheActive && Primary != null:
+                for (var i = 0; i < m11sScythePlayers.Count; ++i)
+                {
+                    var p = m11sScythePlayers[i];
+                    if (!ReferenceEquals(p, viewer)) continue;
+                    var rot = DtSavAngleFromDir(p.Actor.Position.X - m11sScytheOrigin.X, p.Actor.Position.Z - m11sScytheOrigin.Z);
+                    yield return (SbExMakeCast(rule, Primary, M11SCone10, m11sScytheOrigin, rot, m11sScytheActivation), false);
+                }
                 break;
             case "Comet":
                 foreach (var o in EwExUniformStackSpreadOutlines(viewer, rule, [], m11sCometSpreads)) yield return o;
@@ -1702,6 +1892,8 @@ internal sealed partial class BozjaEncounter
             case "RawSteelTrophyScythe":
                 foreach (var b in m11sRawScytheBaits)
                     if (!b.Source.Actor.Dead && !ReferenceEquals(b.Target, viewer)) yield return (b.Target, false, null);
+                foreach (var b in m11sRawScytheStacks)
+                    if (!b.Source.Actor.Dead && !ReferenceEquals(b.Target, viewer)) yield return (b.Target, EwExTank(viewer), EwExTank(viewer) ? null : true);
                 break;
             case "Comet":
                 foreach (var p in DtSavUniformStackSpreadImportantPlayers(viewer, [], m11sCometSpreads)) yield return p;

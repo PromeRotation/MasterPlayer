@@ -444,7 +444,10 @@ public abstract partial class BozjaScript
                 new CircleGeometry(encounter.QuestControlMarkerPoint(enemy.Actor.Position) with { Y = player!.Position.Y }, .5f),
                 color: new(1, 0, 0, 1));
         var w1EnemyIdx = 0;
-        foreach (var (enemy, colorKind) in encounter.QuestBossWave1DrawEnemies())
+        foreach (var (enemy, colorKind) in encounter.QuestBossWave1DrawEnemies()
+            .Concat(encounter.QuestBossWave2ADrawEnemies())
+            .Concat(encounter.QuestBossWave2BDrawEnemies())
+            .Concat(encounter.QuestBossWave2CDrawEnemies()))
             f.Preview($"bozja/w1/enemy/{w1EnemyIdx++}",
                 new CircleGeometry(encounter.QuestControlMarkerPoint(enemy.Actor.Position) with { Y = player!.Position.Y }, .5f),
                 color: colorKind switch
@@ -478,7 +481,7 @@ public abstract partial class BozjaScript
             MechanicHintsText = string.Join("；", new[] { MechanicHintsText, $"可驱散目标：{dispel.Actor.Name}（仅诊断）" }.Where(t => t != null));
         if (navigating) PredictedDamage = encounter.UsesDrawnArena ? preparedArenaDamage : encounter.DamageForHost(viewer).ToArray();
         if (navigating && IsMechanismEnabled("面向控制")) PlannedFacing = encounter.UsesDrawnArena ? preparedArenaFacing : encounter.Facing(player!);
-        if (navigating && (encounter.IsCh01CloudOfDarkness || encounter.IsRedGirl || encounter.IsEx5Necron || encounter.IsForkedBlood || encounter.IsBruteNormal || encounter.IsAlexanderA32 || encounter.IsPromathia || encounter.IsShinryuParadox || encounter.IsMerchantObjects || encounter.IsAd01Pari || encounter.IsFafnir || encounter.IsArkAngels || encounter.IsRokkonGorai || encounter.IsRokkonYozakura || encounter.IsAlZahbi || encounter.IsAwaern || encounter.IsCriterionAloaloFront || encounter.IsAlbeleo || encounter.IsQuestControl || encounter.IsWorthyOfHisBack || encounter.IsQuestBossWave1 || encounter.IsCrescentCE || encounter.IsSkirmish || encounter.IsHalone || encounter.IsNaldthal || encounter.IsMenphina || encounter.IsAegis || encounter.IsSuperiorFlight || encounter.IsHeavyFlight || encounter.IsMateus || encounter.Definition.Rules.Any(r => r.Kind is BozjaRuleKind.Gaze or BozjaRuleKind.TooHot)))
+        if (navigating && (encounter.IsCh01CloudOfDarkness || encounter.IsRedGirl || encounter.IsEx5Necron || encounter.IsForkedBlood || encounter.IsBruteNormal || encounter.IsAlexanderA32 || encounter.IsPromathia || encounter.IsShinryuParadox || encounter.IsMerchantObjects || encounter.IsAd01Pari || encounter.IsFafnir || encounter.IsArkAngels || encounter.IsRokkonGorai || encounter.IsRokkonYozakura || encounter.IsAlZahbi || encounter.IsAwaern || encounter.IsCriterionAloaloFront || encounter.IsAlbeleo || encounter.IsQuestControl || encounter.IsWorthyOfHisBack || encounter.IsQuestBossWave1 || encounter.IsQuestBossWave2A || encounter.IsQuestBossWave2B || encounter.IsQuestBossWave2C || encounter.IsCrescentCE || encounter.IsSkirmish || encounter.IsHalone || encounter.IsNaldthal || encounter.IsMenphina || encounter.IsAegis || encounter.IsSuperiorFlight || encounter.IsHeavyFlight || encounter.IsMateus || encounter.Definition.Rules.Any(r => r.Kind is BozjaRuleKind.Gaze or BozjaRuleKind.TooHot)))
         {
             var partyPlayer = encounter.Party.FirstOrDefault(p => p.Slot == 0);
             var playerHeight = partyPlayer == null ? 0
@@ -501,9 +504,14 @@ public abstract partial class BozjaScript
                     : encounter.IsCrescentCursed ? actor => encounter.CrescentCursedTargetPriority(viewer, actor)
                     : encounter.IsWorthyOfHisBack ? actor => encounter.EndwalkerMsqTargetPriority(viewer, actor)
                     : encounter.IsQuestBossWave1 ? actor => encounter.QuestBossWave1TargetPriority(viewer, actor)
+                    : encounter.IsQuestBossWave2A ? actor => encounter.QuestBossWave2ATargetPriority(viewer, actor)
+                    : encounter.IsQuestBossWave2B ? actor => encounter.QuestBossWave2BTargetPriority(viewer, actor)
+                    : encounter.IsQuestBossWave2C ? actor => encounter.QuestBossWave2CTargetPriority(viewer, actor)
                     : encounter.TargetPriority, playerHeight);
             if (encounter.IsCrescentTiny && encounter.CrescentTinyForcedTarget(viewer) is not 0 and var tinyTarget)
                 PlannedTargetId = tinyTarget;
+            if (encounter.IsQuestBossWave2A && encounter.QuestBossWave2AForcedTarget(viewer) is not 0 and var w2aTarget)
+                PlannedTargetId = w2aTarget;
         }
         PredictedDamageText = PredictedDamage.Length == 0 ? null
             : $"预计伤害：{PredictedDamage.Length}组，{PredictedDamage.Sum(d => BitOperations.PopCount(d.Mask))}人次";

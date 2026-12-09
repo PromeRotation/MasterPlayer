@@ -13,7 +13,7 @@ using PromeRotation.GreenMoveSystem;
 
 internal static class ScriptCatalogRegression
 {
-    internal const int BUILT_IN_COUNT = 585;
+    internal const int BUILT_IN_COUNT = 619;
     public static void Run(string pluginPath, IReadOnlyList<MetadataReference> references, bool scriptsOnly = false, bool dungeonsOnly = false)
     {
         var config = Directory.CreateTempSubdirectory("MasterPlayer-ScriptCatalog-");
@@ -207,6 +207,8 @@ internal static class ScriptCatalogRegression
             {
                 ("masterplayer.quest.endwalker", 1013u),
                 ("masterplayer.quest.worthyofhisback", 1014u),
+                ("masterplayer.quest.rise-of-the-machinists", 489u),
+                ("masterplayer.quest.an-unforeseen-bargain-zone", 1120u),
             })
             {
                 Check(((uint[])Find(ewId).Metadata.Territorys).SequenceEqual([ewTerritory])

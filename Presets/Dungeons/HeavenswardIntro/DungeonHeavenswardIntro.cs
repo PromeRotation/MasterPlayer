@@ -35,7 +35,14 @@ internal sealed partial class DungeonEncounter
             if (actor.Oid == 0x181C) return TisiphoneRanged ? 5 : 1;
             if (!TisiphoneRanged && actor.Oid == 0x18ED) return 5;
         }
-        if (territory == HeavenswardIntroCatalog.ALDYNN && actor.Oid == 0x1552) return 5;
+        if (territory == HeavenswardIntroCatalog.ALDYNN)
+        {
+            if (actor.Hp is { } hp && actor.NameId != 541
+                && (long)hp + (actor.IncomingEffects?.Sum(e => (long)e.HpDelta) ?? 0L) <= 1)
+                return -1;
+            if (Active != null && actor.Oid == 0x1552) return 5;
+            return HasStatus(actor, 350) ? 1 : 0;
+        }
         if (territory == HeavenswardIntroCatalog.IXTAB && actor.Oid == 0x1764
             || territory == HeavenswardIntroCatalog.AH_PUCH && actor.Oid == 0x1906) return 1;
         if (territory == HeavenswardIntroCatalog.REGULA && actor.Cast?.Action == 6032) return 5;

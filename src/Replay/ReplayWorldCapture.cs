@@ -269,8 +269,11 @@ internal sealed class ReplayWorldCapture
             {
                 var info = &battleNative->CastInfo;
                 var p = info->TargetLocation;
-                cast = new(battle.CastActionId, battle.CastTargetObjectId, new(p.X, p.Y, p.Z),
-                    float.IsFinite(battleNative->CastRotation) ? battleNative->CastRotation : null,
+                var location = LiveCastLocationCache.ResolveLocation(id, battle.CastActionId, new(p.X, p.Y, p.Z));
+                var rotation = float.IsFinite(battleNative->CastRotation)
+                    ? battleNative->CastRotation
+                    : LiveCastLocationCache.ResolveRotation(id, battle.CastActionId);
+                cast = new(battle.CastActionId, battle.CastTargetObjectId, location, rotation,
                     now.AddSeconds(-battle.CurrentCastTime), now.AddSeconds(Math.Max(0, battle.TotalCastTime - battle.CurrentCastTime) + 0.3),
                     battle.IsCastInterruptible, info->ResponseActionId == battle.CastActionId && info->ResponseGlobalSequence != 0)
                 {

@@ -2593,7 +2593,8 @@ internal sealed partial class BozjaDelubrumTimeline
                 "Cometite", "Comet", "CrushingComet", "EyeOfTheHurricane", "Explosion", "MaelstromVoidZones",
                 "MaelstromGustCones", "MaelstromBaitSafeSpots", "GreatWallOfFire", "GreatWallOfFireExplosion",
                 "OrbitalOmen", "FireAndFury", "MeteorainComets", "FearsomeFireball", "CosmicKiss",
-                "CometTethers", "TripleTyrannhilation", "Flatliner", "FlatlinerKB"),
+                "CometTethers", "TripleTyrannhilation", "Flatliner", "FlatlinerKB",
+                "DanceOfDomination", "Charybdistopia", "UltimateTrophyWeapons", "OneAndOnly", "Shockwave"),
             hints: ScriptTimelineHint.Raidwide);
 
         DtSavCond(0x10u, 362f, "Majestic Meteor", () => encounter.Primary?.Actor.Cast?.ActionId == 46144u,
@@ -2604,14 +2605,15 @@ internal sealed partial class BozjaDelubrumTimeline
                     "AssaultWeaponSafeSpots", "AssaultEvolvedSword", "AssaultEvolvedAxeStack", "AssaultEvolvedScythe",
                     "Cometite", "Comet", "CrushingComet", "EyeOfTheHurricane", "Explosion", "MaelstromVoidZones",
                     "MaelstromGustCones", "MaelstromBaitSafeSpots", "FearsomeFireball", "CosmicKiss",
-                    "CometTethers", "TripleTyrannhilation", "Flatliner", "FlatlinerKB")();
+                    "CometTethers", "TripleTyrannhilation", "Flatliner", "FlatlinerKB",
+                    "DanceOfDomination", "Charybdistopia", "UltimateTrophyWeapons", "OneAndOnly", "Shockwave")();
                 EnterDtSav(
                     "GreatWallOfFire", "GreatWallOfFireExplosion", "OrbitalOmen", "FireAndFury",
                     "ExplosionTowers", "ExplosionTowerKnockback", "MajesticMeteor", "Tether1", "Tether2",
                     "FireBreath", "MeteorainPortals", "MeteorMechanicHints", "ExplosionTowerHints",
                     "MassiveMeteor", "ArcadionAvalanche", "ArcadionAvalancheSmash", "MajesticMeteorStorm",
-                    "MammothMeteor", "AtomicImpact", "AtomicImpactVoidZones", "CosmicKissTowers",
-                    "WeightyImpactTowers", "TwoWayFireball", "FourWayFireball", "HeartBreakerTower")();
+                    "MammothMeteor", "AtomicImpact", "AtomicImpactVoidZones", "AtomicImpactBaitPath",
+                    "CosmicKissTowers", "WeightyImpactTowers", "TwoWayFireball", "FourWayFireball", "HeartBreakerTower")();
             });
 
         DtSavCond(0x20u, 300f, "Ecliptic Stampede", () => encounter.Primary?.Actor.Cast?.ActionId == 46162u,
@@ -2624,8 +2626,8 @@ internal sealed partial class BozjaDelubrumTimeline
                 EnterDtSav(
                     "CrownOfArcadia", "GreatWallOfFire", "GreatWallOfFireExplosion", "OrbitalOmen",
                     "FireAndFury", "Tether1", "Tether2", "MassiveMeteor", "MammothMeteor", "AtomicImpact",
-                    "AtomicImpactVoidZones", "CosmicKissTowers", "WeightyImpactTowers", "TwoWayFireball",
-                    "FourWayFireball", "HeartBreakerTower")();
+                    "AtomicImpactVoidZones", "AtomicImpactBaitPath", "CosmicKissTowers", "WeightyImpactTowers",
+                    "TwoWayFireball", "FourWayFireball", "HeartBreakerTower")();
             });
 
         Add(0x30u, 1000f, "Final Phase", () => false);

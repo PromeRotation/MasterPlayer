@@ -15,6 +15,9 @@ internal sealed partial class BozjaEncounter
         if (IsForkedNormalIndex) { foreach (var aoe in ForkedNormalIndexVisible()) yield return aoe; yield break; }
         if (IsEndwalkerMsqSolo) { foreach (var aoe in EndwalkerMsqSoloVisible(viewer)) yield return aoe; yield break; }
         if (IsQuestBossWave1) { foreach (var aoe in QuestBossWave1Visible(viewer)) yield return aoe; yield break; }
+        if (IsQuestBossWave2A) { foreach (var aoe in QuestBossWave2AVisible(viewer)) yield return aoe; yield break; }
+        if (IsQuestBossWave2B) { foreach (var aoe in QuestBossWave2BVisible(viewer)) yield return aoe; yield break; }
+        if (IsQuestBossWave2C) { foreach (var aoe in QuestBossWave2CVisible(viewer)) yield return aoe; yield break; }
         foreach (var cast in ConstructionCasts) yield return new(cast, false, true);
         if (!Active) yield break;
         foreach (var rule in ActiveRules)
@@ -263,6 +266,9 @@ internal sealed partial class BozjaEncounter
         if (IsForkedNormalIndex) { foreach (var hint in ForkedNormalIndexHints(viewer)) yield return hint; yield break; }
         if (IsEndwalkerMsqSolo) { foreach (var hint in EndwalkerMsqSoloHints(viewer)) yield return hint; yield break; }
         if (IsQuestBossWave1) { foreach (var hint in QuestBossWave1Hints(viewer)) yield return hint; yield break; }
+        if (IsQuestBossWave2A) { foreach (var hint in QuestBossWave2AHints(viewer)) yield return hint; yield break; }
+        if (IsQuestBossWave2B) { foreach (var hint in QuestBossWave2BHints(viewer)) yield return hint; yield break; }
+        if (IsQuestBossWave2C) { foreach (var hint in QuestBossWave2CHints(viewer)) yield return hint; yield break; }
         if (ConstructionCasts.Any(c => c.Contains(viewer.Actor.Position))) yield return new("GTFO from aoe!");
         if (!Active) yield break;
         if (IsSuperiorFlight)
@@ -451,6 +457,11 @@ internal sealed partial class BozjaEncounter
                     or "P3Junction" or "P3UltimateRelativity" or "P3UltimateRelativityDarkFireUnholyDarkness" or "P3UltimateRelativitySinboundMeltdownBait" or "P3UltimateRelativityShadoweye" or "P3ShellCrusher" or "P3BlackHalo" or "P3ApocalypseDarkWater" or "P3ApocalypseSpiritTaker" or "P3ApocalypseDarkEruption" or "P3ApocalypseAIWater1" or "P3ApocalypseAIWater2" or "P3ApocalypseAIWater3" or "P3DarkestDanceBait" or "P3DarkestDanceKnockback"
                     or "P4Preposition" or "P4FragmentOfFate" or "P4MornAfahHPCheck" or "P4DarklitDragonsong" or "P4DarklitDragonsongBrightHunger" or "P4DarklitDragonsongPathOfLight" or "P4DarklitDragonsongSpiritTaker" or "P4DarklitDragonsongDarkWater" or "P4SomberDance" or "P4AkhMorn" or "P4MornAfah" or "P4CrystallizeTime" or "P4CrystallizeTimeDragonHead" or "P4CrystallizeTimeDarkWater" or "P4CrystallizeTimeDarkEruption" or "P4CrystallizeTimeDarkAero" or "P4CrystallizeTimeUnholyDarkness" or "P4CrystallizeTimeQuietus" or "P4CrystallizeTimeHints" or "P4CrystallizeTimeRewind" or "P4CrystallizeTimeSpiritTaker"
                     or "P5AkhMorn" or "P5ParadiseRegainedTowers" or "P5ParadiseRegainedBaits" or "P5ParadiseLost")
+                && !(IsDMU && rule.Component is "RevoltingRuinIII" or "GravenImage" or "StackSpreadOrbs" or "WaveCannon" or "WaveCannonTowers" or "DoubleTroubleTrapStacks" or "DoubleTroubleTrapKnockback" or "LightOfJudgment" or "HyperDrive" or "Gravitas" or "GravitasPuddles" or "TeleTrouncing" or "GravenImage3" or "Gaze"
+                    or "UltimateEmbrace" or "Forsaken" or "ForsakenShapes" or "PathOfLight" or "ForsakenBaitsSpreadStacks" or "ForsakenBaitsBossClones" or "ForsakenBaitsCone" or "ForsakenSolverSet1" or "ForsakenSolverSet2" or "AllThingsEnding" or "LightOfJudgmentP2" or "WingsOfDestructionTB"
+                    or "AeroIIIAssault" or "TheDecisiveBattle" or "BowelsOfAgony" or "Crystals" or "FireCrystal" or "WaterCrystal" or "ThunderIIITB" or "UmbraSmash" or "UltimaBlaster" or "UltimaBlasterLimitCut" or "HeadTailWind" or "Cyclone" or "EarthquakeRaidwide" or "KefkaMax" or "SlapHappyBaits" or "BlackHole" or "WhiteHole" or "P3Blizzard" or "KnockDown" or "StompAMole" or "P3BlizzardMove" or "P3Enrage"
+                    or "GrandCrossOrder" or "TsunamiInfernoOrder" or "GrandCrossRaidwide" or "TsunamiRaidwide" or "InfernoRaidwide" or "AntiLight" or "ForkedWater" or "AccelerationBomb" or "CursedShriek" or "KefkaOrder" or "Inferno" or "UltimaUpsurge" or "Tsunami"
+                    or "UltimaRepeater" or "FellForces" or "ChaoticFloodStack" or "MaddeningOrchestra" or "ChaoticFlareTB" or "ChaoticHolyFlareDiffusion" or "Celestriad" or "StrayEntropy" or "P5ForsakenBait" or "P5ForsakenRaidWide" or "P5ForsakenStack")
                 && Visible(viewer).Any(a => a.Cast.Rule == rule && a.Risky && a.Cast.Contains(viewer.Actor.Position)))
                 yield return new(IsByregot && rule.Component == "HammersCells" ? "GTFO from dangerous tile!"
                     : IsEx3QueenEternal && rule.Component == "VirtualShiftIce" ? "GTFO from broken bridge!"
@@ -460,7 +471,7 @@ internal sealed partial class BozjaEncounter
                     : IsByregot && rule.Component == "Reproduce" || IsThaliak && rule.Component == "RheognosisCrash" ? "GTFO from exaflare!"
                     : rule.Kind == BozjaRuleKind.ArtChase || (IsBozjaDuelP2 && rule.Component is "MagitekCannonChase" or "ProactiveMunition") || (IsEx7Zeromus && rule.Component == "Nox") || (IsEx8Enuo && rule.Component == "NaughtHunts") ? "GTFO from chasing aoe!"
                     : rule.Kind == BozjaRuleKind.DeadLeaves ? "Go to different color!"
-                    : rule.Kind is BozjaRuleKind.Exaflare or BozjaRuleKind.PhantomExaflare or BozjaRuleKind.DiabloNox || IsFalseIdol && rule.Component == "LighterNoteExaflare" || IsBlackRegiment && rule.Component == "ChocoSlaughter" || IsCompanyOfStone && rule.Component == "DualfistFlurry" || IsAlZahbi && rule.Component == "DanceToDust" || IsSilkie && rule.Component is "EasternEwers" or "PuffAndTumble" || IsGeryon && rule.Component == "RollingBoulder" || IsRokkonMoko && rule.Component is "SpearmanOrdersFast" or "SpearmanOrdersSlow" or "UpwellRest" || IsEaldnarche && rule.Component == "GaeaStream" || IsPrishe && rule.Component == "BanishStorm" || IsShadowLord && rule.Component == "UmbraSmash" || IsBozjaDuel && rule.Component is "NaturesBlood" or "SmallGigaTempest" or "LargeGigaTempest" or "RuinationExaflare" || IsC02Amr && rule.Component == "CloudToGround" || IsEx6Byakko && rule.Component == "HundredfoldHavoc" || (IsP7SAgdistis && rule.Component == "BladesOfAttis") || (IsP12S2PallasAthena && rule.Component == "EkpyrosisExaflare") || (IsUCOB && rule.Component == "P5Exaflare") || (IsTOP && rule.Component == "P6WaveCannonExaflare") || (IsDSW2 && rule.Component == "P7ExaflaresEdge") || (IsFRU && rule.Component is "P4CrystallizeTimeTidalLight" or "P5FulgentBlade") ? "GTFO from exaflare!"
+                    : rule.Kind is BozjaRuleKind.Exaflare or BozjaRuleKind.PhantomExaflare or BozjaRuleKind.DiabloNox || IsFalseIdol && rule.Component == "LighterNoteExaflare" || IsBlackRegiment && rule.Component == "ChocoSlaughter" || IsCompanyOfStone && rule.Component == "DualfistFlurry" || IsAlZahbi && rule.Component == "DanceToDust" || IsSilkie && rule.Component is "EasternEwers" or "PuffAndTumble" || IsGeryon && rule.Component == "RollingBoulder" || IsRokkonMoko && rule.Component is "SpearmanOrdersFast" or "SpearmanOrdersSlow" or "UpwellRest" || IsEaldnarche && rule.Component == "GaeaStream" || IsPrishe && rule.Component == "BanishStorm" || IsShadowLord && rule.Component == "UmbraSmash" || IsBozjaDuel && rule.Component is "NaturesBlood" or "SmallGigaTempest" or "LargeGigaTempest" or "RuinationExaflare" || IsC02Amr && rule.Component == "CloudToGround" || IsEx6Byakko && rule.Component == "HundredfoldHavoc" || (IsP7SAgdistis && rule.Component == "BladesOfAttis") || (IsP12S2PallasAthena && rule.Component == "EkpyrosisExaflare") || (IsUCOB && rule.Component == "P5Exaflare") || (IsTOP && rule.Component == "P6WaveCannonExaflare") || (IsDSW2 && rule.Component == "P7ExaflaresEdge") || (IsFRU && rule.Component is "P4CrystallizeTimeTidalLight" or "P5FulgentBlade") || (IsDMU && rule.Component == "StrayApocalypse") ? "GTFO from exaflare!"
                     : IsMightiest && rule.Component == "MagitekMissile" || IsMustadio && rule.Component == "LegShot"
                         || IsSuperiorFlight && rule.Component is "IncendiaryBombing" or "IncendiaryBarrage"
                         || (IsLightArtillery || IsFatherFirst || IsImmaculateWarrior) && rule.Component == "FireVoidzone"
@@ -493,6 +504,7 @@ internal sealed partial class BozjaEncounter
                         || (IsTOP && rule.Component == "P3IntermissionVoidzone")
                         || (IsDSW2 && rule.Component is "P2SanctityOfTheWard2VoidzoneFire" or "P2SanctityOfTheWard2VoidzoneIce" or "P5WrathOfTheHeavensLiquidHeaven" or "P6AkhMornVoidzone")
                         || (IsFRU && rule.Component is "P2HiemalRay" or "P2SinboundHolyVoidzone")
+                        || (IsDMU && rule.Component == "BlackHoleActors")
                         || rule.Kind is BozjaRuleKind.Pheromones or BozjaRuleKind.Juice or BozjaRuleKind.ShockSphere ? "GTFO from voidzone!"
                         : IsM01SBlackCat && rule.Component == "ElevateAndEviscerateShockwave" ? "GTFO from shockwave!"
                         : (IsUCOB && rule.Component is "P1Twister" or "Twister" or "P3Twister") || (IsDSW2 && rule.Component == "P5WrathOfTheHeavensTwister") ? "GTFO from twister!"
@@ -597,6 +609,9 @@ internal sealed partial class BozjaEncounter
         if (!Active) yield break;
         if (IsEndwalkerMsqSolo) { foreach (var hint in EndwalkerMsqSoloGlobalHints()) yield return hint; yield break; }
         if (IsQuestBossWave1) { foreach (var hint in QuestBossWave1GlobalHints()) yield return hint; yield break; }
+        if (IsQuestBossWave2A) { foreach (var hint in QuestBossWave2AGlobalHints()) yield return hint; yield break; }
+        if (IsQuestBossWave2B) { foreach (var hint in QuestBossWave2BGlobalHints()) yield return hint; yield break; }
+        if (IsQuestBossWave2C) { foreach (var hint in QuestBossWave2CGlobalHints()) yield return hint; yield break; }
         if (IsThorneKnight && ThorneInputError != null) yield return ThorneInputError;
         if (IsVariantDrakes) yield return "Order: Fater -> mother -> brother -> sister -> drakeling";
         if (IsArdbert && ArdbertInputError is { } ardbertError) yield return ardbertError;
@@ -723,6 +738,9 @@ internal sealed partial class BozjaEncounter
         if (IsForkedNormalIndex) { foreach (var zone in ForkedNormalIndexNavigation(viewer)) yield return zone; yield break; }
         if (IsEndwalkerMsqSolo) { foreach (var zone in EndwalkerMsqSoloNavigation(viewer)) yield return zone; yield break; }
         if (IsQuestBossWave1) { foreach (var zone in QuestBossWave1Navigation(viewer)) yield return zone; yield break; }
+        if (IsQuestBossWave2A) { foreach (var zone in QuestBossWave2ANavigation(viewer)) yield return zone; yield break; }
+        if (IsQuestBossWave2B) { foreach (var zone in QuestBossWave2BNavigation(viewer)) yield return zone; yield break; }
+        if (IsQuestBossWave2C) { foreach (var zone in QuestBossWave2CNavigation(viewer)) yield return zone; yield break; }
         if (!Active) yield break;
         if (IsSuperiorFlight)
         {
@@ -1007,7 +1025,7 @@ internal sealed partial class BozjaEncounter
             SortActivations(forbidden, 0, forbidden.Length - 1, z => z.Activation);
             return [.. forbidden, .. raw.Where(z => z.Goal), .. raw.Where(z => z.Obstacle)];
         }
-        if (IsVampNormal || IsCriterionAloaloFront || IsCriterionAloalo || IsC01Ass || IsC02Amr || IsC03Aai || IsC01Amt || IsDawntrailQuest || IsEndwalkerMsqSolo || IsQuestBossWave1 || IsCrescentCE || IsSanguineRecluse || IsAd01Pari || IsFafnir || IsArkAngels || IsShadowLord || IsBozjaDuel)
+        if (IsVampNormal || IsCriterionAloaloFront || IsCriterionAloalo || IsC01Ass || IsC02Amr || IsC03Aai || IsC01Amt || IsDawntrailQuest || IsEndwalkerMsqSolo || IsQuestBossWave1 || IsQuestBossWave2A || IsQuestBossWave2B || IsQuestBossWave2C || IsCrescentCE || IsSanguineRecluse || IsAd01Pari || IsFafnir || IsArkAngels || IsShadowLord || IsBozjaDuel)
         {
             var forbidden = raw.Where(z => !z.Obstacle).ToArray();
             SortActivations(forbidden, 0, forbidden.Length - 1, z => z.Activation);
@@ -1031,6 +1049,9 @@ internal sealed partial class BozjaEncounter
         if (!Active) yield break;
         if (IsEndwalkerMsqSolo) { foreach (var damage in EndwalkerMsqSoloDamage()) yield return damage; yield break; }
         if (IsQuestBossWave1) { foreach (var damage in QuestBossWave1Damage()) yield return damage; yield break; }
+        if (IsQuestBossWave2A) { foreach (var damage in QuestBossWave2ADamage()) yield return damage; yield break; }
+        if (IsQuestBossWave2B) { foreach (var damage in QuestBossWave2BDamage()) yield return damage; yield break; }
+        if (IsQuestBossWave2C) { foreach (var damage in QuestBossWave2CDamage()) yield return damage; yield break; }
         if (IsSuperiorFlight)
         {
             PrepareSuperiorOutputs(viewer);
@@ -1177,7 +1198,7 @@ internal sealed partial class BozjaEncounter
         var damage = Damage(viewer).ToList();
         if (IsCll1 || IsGauntlet || Definition.Key == "DAL1Sartauvoir" || IsDiablo || IsSaunion || IsCuchulainn || IsQueen || IsSeeker || Definition.Rules.Any(r => r.Kind is BozjaRuleKind.ControlTower or BozjaRuleKind.Burn or BozjaRuleKind.ChargeTether))
             damage.Sort(static (a, b) => a.Activation.CompareTo(b.Activation));
-        if (IsCll3 || IsCll4 || IsBaldesion || IsAllianceTrash || IsDawntrailQuest || IsForkedBlood || IsDawntrailSavage || IsDawntrailChaotic || IsStormbloodUltimate || IsEndwalkerSavage || IsForkedNormalIndex || IsEndwalkerMsqSolo || IsQuestBossWave1) damage.Sort(static (a, b) => a.Activation.CompareTo(b.Activation));
+        if (IsCll3 || IsCll4 || IsBaldesion || IsAllianceTrash || IsDawntrailQuest || IsForkedBlood || IsDawntrailSavage || IsDawntrailChaotic || IsStormbloodUltimate || IsEndwalkerSavage || IsForkedNormalIndex || IsEndwalkerMsqSolo || IsQuestBossWave1 || IsQuestBossWave2A || IsQuestBossWave2B || IsQuestBossWave2C) damage.Sort(static (a, b) => a.Activation.CompareTo(b.Activation));
         return damage.ToArray();
     }
 

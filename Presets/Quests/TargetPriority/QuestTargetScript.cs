@@ -22,6 +22,9 @@ public abstract class QuestTargetScript(uint territory) : MasterPlayerScript
 
     public override IEnumerable<string> GetMechanisms() => ["优先目标"];
 
+    protected virtual Func<ReplayActorState, int?>? CreateAssignedPriority(IReadOnlyList<ReplayActorState> actors, DateTime now) => null;
+    protected virtual void ResetTargetState() { }
+
     protected override void OnStart() => UpdateTarget();
     protected override void OnUpdate(float deltaTime) => UpdateTarget();
 
@@ -29,12 +32,14 @@ public abstract class QuestTargetScript(uint territory) : MasterPlayerScript
     {
         PlannedTargetId = 0;
         npcParty.Clear();
+        ResetTargetState();
         Hints.SetTarget(0);
     }
 
     protected override void OnCurrentPlayerChanged(ulong previous, ulong current)
     {
         npcParty.Clear();
+        ResetTargetState();
         UpdateTarget();
     }
 
@@ -61,7 +66,8 @@ public abstract class QuestTargetScript(uint territory) : MasterPlayerScript
         if (ReplayWorld == null && actors.Any(a => a.FateId is > 0))
             allowedFate = CaptureLiveAllowedFate(player.Level);
         var currentTarget = ReplayWorld?.TargetId ?? player.TargetId;
-        PlannedTargetId = QuestTargetPriority.Select(territory, actors, currentTarget, player.Position, party, allowedFate);
+        var assigned = CreateAssignedPriority(actors, now);
+        PlannedTargetId = QuestTargetPriority.Select(territory, actors, currentTarget, player.Position, party, allowedFate, assigned);
         var clearTarget = actors.Any(a => a.Id == currentTarget && QuestTargetPriority.ExplicitlyPointless(territory, a))
             ? currentTarget : 0;
         Hints.SetTarget(PlannedTargetId, clearTarget);

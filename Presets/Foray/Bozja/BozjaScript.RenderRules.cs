@@ -644,6 +644,60 @@ public abstract partial class BozjaScript
                     publish.Add(() => Draw.AddLinePreview(key, lineFrom with { Y = player!.Position.Y }, lineTo with { Y = player.Position.Y }, safe));
                 }
         }
+        if (encounter.IsQuestBossWave2A)
+        {
+            var w2aFg = 0;
+            foreach (var (cast, safe) in encounter.QuestBossWave2AForegroundOutlines(viewer))
+                if (cast.Rule == rule)
+                    f.Preview($"bozja/w2a/fg/{rule.Component}/{w2aFg++}",
+                        cast.Shape!.Resolve(cast.Origin with { Y = player!.Position.Y }, cast.Rotation, null), safe: safe, outline: true);
+            if (rule.Component is "GustFront" or "MiniSupercell")
+                foreach (var (impActor, impDanger, _) in encounter.QuestBossWave2AImportantPlayers(viewer))
+                    f.Preview($"bozja/w2a/priority/{impActor.BirthOrder}/{w2aFg++}",
+                        new CircleGeometry(impActor.Actor.Position with { Y = player!.Position.Y }, .5f), safe: !impDanger);
+            foreach (var (lineFrom, lineTo, safe, _) in encounter.QuestBossWave2AForegroundLines())
+            {
+                var key = $"bozja/w2a/line/{rule.Component}/{w2aFg++}";
+                wanted.Add(key); order.Add(key);
+                publish.Add(() => Draw.AddLinePreview(key, lineFrom with { Y = player!.Position.Y }, lineTo with { Y = player.Position.Y }, safe));
+            }
+        }
+        if (encounter.IsQuestBossWave2B)
+        {
+            var w2bFg = 0;
+            foreach (var (cast, safe) in encounter.QuestBossWave2BForegroundOutlines(viewer))
+                if (cast.Rule == rule)
+                    f.Preview($"bozja/w2b/fg/{rule.Component}/{w2bFg++}",
+                        cast.Shape!.Resolve(cast.Origin with { Y = player!.Position.Y }, cast.Rotation, null), safe: safe, outline: true);
+            if (rule.Component is "SelfDestruct" or "AntiPersonnelMissile" or "GungnirSpread" or "LunarGungnir1" or "LunarGungnir2")
+                foreach (var (impActor, impDanger, _) in encounter.QuestBossWave2BImportantPlayers(viewer))
+                    f.Preview($"bozja/w2b/priority/{impActor.BirthOrder}/{w2bFg++}",
+                        new CircleGeometry(impActor.Actor.Position with { Y = player!.Position.Y }, .5f), safe: !impDanger);
+            foreach (var (lineFrom, lineTo, safe, _) in encounter.QuestBossWave2BForegroundLines())
+            {
+                var key = $"bozja/w2b/line/{rule.Component}/{w2bFg++}";
+                wanted.Add(key); order.Add(key);
+                publish.Add(() => Draw.AddLinePreview(key, lineFrom with { Y = player!.Position.Y }, lineTo with { Y = player.Position.Y }, safe));
+            }
+        }
+        if (encounter.IsQuestBossWave2C)
+        {
+            var w2cFg = 0;
+            foreach (var (cast, safe) in encounter.QuestBossWave2CForegroundOutlines(viewer))
+                if (cast.Rule == rule)
+                    f.Preview($"bozja/w2c/fg/{rule.Component}/{w2cFg++}",
+                        cast.Shape!.Resolve(cast.Origin with { Y = player!.Position.Y }, cast.Rotation, null), safe: safe, outline: true);
+            if (rule.Component is "ZoomIn" or "SanctifiedFireIII" or "TwistedTalent" or "RumblingThunder" or "Thunderbolt" or "CodexOfGravity")
+                foreach (var (impActor, impDanger, _) in encounter.QuestBossWave2CImportantPlayers(viewer))
+                    f.Preview($"bozja/w2c/priority/{impActor.BirthOrder}/{w2cFg++}",
+                        new CircleGeometry(impActor.Actor.Position with { Y = player!.Position.Y }, .5f), safe: !impDanger);
+            foreach (var (lineFrom, lineTo, safe, _) in encounter.QuestBossWave2CForegroundLines())
+            {
+                var key = $"bozja/w2c/line/{rule.Component}/{w2cFg++}";
+                wanted.Add(key); order.Add(key);
+                publish.Add(() => Draw.AddLinePreview(key, lineFrom with { Y = player!.Position.Y }, lineTo with { Y = player.Position.Y }, safe));
+            }
+        }
         if (encounter.IsForkedBlood)
         {
             var fbIdx = 0;
@@ -1492,7 +1546,7 @@ public abstract partial class BozjaScript
             }
         }
         if (rule.Kind == BozjaRuleKind.GuardParry || encounter.IsCrescentCursed && rule.Component == "MagicBarrierDirectionalParry")
-            foreach (var arc in encounter.IsCrescentCursed ? encounter.CrescentCursedArcs() : encounter.GuardArcs())
+            foreach (var arc in encounter.IsCrescentCursed ? encounter.CrescentCursedArcs() : encounter.IsQuestBossWave2B ? encounter.QuestBossWave2BArcs() : encounter.GuardArcs())
                 for (var i = 1; i < arc.Points.Length; ++i)
                 {
                     var key = $"bozja/{arc.Key}/{i}";
@@ -1789,6 +1843,18 @@ public abstract partial class BozjaScript
             foreach (var movement in encounter.EndwalkerMsqForegroundMovements(viewer, rule))
             {
                 var key = $"bozja/ewmsq/{rule.Component}/movement/{ewMove++}";
+                f.Preview(key + "/landing", new CircleGeometry(movement.To with { Y = player!.Position.Y }, .5f),
+                    color: movement.Unsafe ? new(1, 0, 0, 1) : null);
+                wanted.Add(key); order.Add(key);
+                publish.Add(() => Draw.AddLinePreview(key, movement.From with { Y = player!.Position.Y }, movement.To with { Y = player.Position.Y }, false));
+            }
+        }
+        if (encounter.IsQuestBossWave2A)
+        {
+            var w2aMove = 0;
+            foreach (var movement in encounter.QuestBossWave2AMovements(viewer, rule))
+            {
+                var key = $"bozja/w2a/{rule.Component}/movement/{w2aMove++}";
                 f.Preview(key + "/landing", new CircleGeometry(movement.To with { Y = player!.Position.Y }, .5f),
                     color: movement.Unsafe ? new(1, 0, 0, 1) : null);
                 wanted.Add(key); order.Add(key);

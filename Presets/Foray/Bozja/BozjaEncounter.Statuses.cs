@@ -6,7 +6,7 @@ internal sealed partial class BozjaEncounter
 {
     private void ObserveStatuses(BozjaActor actor)
     {
-        if (!IsC01Ass && !IsC02Amr && !IsC03Aai && !IsC01Amt && !IsStormbloodExtreme && !IsEndwalkerExtreme && !IsForkedBlood && !IsForkedNormalIndex && !IsEndwalkerMsqSolo && !IsQuestBossWave1 && !IsDawntrailSavage && !IsDawntrailChaotic && !IsStormbloodUltimate && !IsEndwalkerSavage && !IsCriterionMonk && !IsCrescentCE && !IsSanguineRecluse && !IsDawntrailQuest && !IsAllianceTrash && !IsBlackCatNormal && !IsLindwurmNormal && !IsShantoto && !IsAlexanderA32 && !IsShinryuParadox && !IsFaithboundKirin && !IsEaldnarche && !IsPrishe && !IsBozjaDuel && !IsVirtue && !IsOwain && !IsCll4 && !IsCll3 && !IsCll1 && !IsGauntlet && !IsDiablo && !IsSaunion && !IsCuchulainn && !IsRobots && !IsQueen && !IsBurn && !IsGrave && !Definition.Rules.Any(r => r.Kind is BozjaRuleKind.DeadLeaves or BozjaRuleKind.Wind or BozjaRuleKind.BracingWind or BozjaRuleKind.BombStack or BozjaRuleKind.Stormcall or BozjaRuleKind.SeekerMercy or BozjaRuleKind.GuardParry)) return;
+        if (!IsC01Ass && !IsC02Amr && !IsC03Aai && !IsC01Amt && !IsStormbloodExtreme && !IsEndwalkerExtreme && !IsForkedBlood && !IsForkedNormalIndex && !IsEndwalkerMsqSolo && !IsQuestBossWave1 && !IsQuestBossWave2A && !IsQuestBossWave2B && !IsQuestBossWave2C && !IsDawntrailSavage && !IsDawntrailChaotic && !IsStormbloodUltimate && !IsEndwalkerSavage && !IsCriterionMonk && !IsCrescentCE && !IsSanguineRecluse && !IsDawntrailQuest && !IsAllianceTrash && !IsBlackCatNormal && !IsLindwurmNormal && !IsShantoto && !IsAlexanderA32 && !IsShinryuParadox && !IsFaithboundKirin && !IsEaldnarche && !IsPrishe && !IsBozjaDuel && !IsVirtue && !IsOwain && !IsCll4 && !IsCll3 && !IsCll1 && !IsGauntlet && !IsDiablo && !IsSaunion && !IsCuchulainn && !IsRobots && !IsQueen && !IsBurn && !IsGrave && !Definition.Rules.Any(r => r.Kind is BozjaRuleKind.DeadLeaves or BozjaRuleKind.Wind or BozjaRuleKind.BracingWind or BozjaRuleKind.BombStack or BozjaRuleKind.Stormcall or BozjaRuleKind.SeekerMercy or BozjaRuleKind.GuardParry)) return;
         var next = new ReplayStatus?[60];
         for (var i = 0; i < actor.Actor.Statuses.Length; ++i)
         {
@@ -87,6 +87,9 @@ internal sealed partial class BozjaEncounter
         if (IsCrescentDisplacementBatch) ImmuneStatus(actor, status, gain);
         RoleDefenseStatus(actor, status, gain);
         QuestBossWave1Status(actor, status, gain);
+        QuestBossWave2AStatus(actor, status, gain);
+        QuestBossWave2BStatus(actor, status, gain);
+        QuestBossWave2CStatus(actor, status, gain);
         NaldthalStatus(actor, status, gain);
         ThaliakStatus(actor, status, gain);
         AlthykStatus(actor, status, gain);

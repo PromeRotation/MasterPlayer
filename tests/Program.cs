@@ -165,6 +165,8 @@ NativeTreasureGymnasionHammerRegression.Run(Run);
 NativeTreasureNarkissosRegression.Run(Run);
 GraoullyRegression.Run(Run);
 QuestTargetPriorityRegression.Run(Run);
+QuestZoneTargetWave2Regression.Run(Run);
+QuestZoneWave3Regression.Run(Run);
 JobQuestRegression.Run(Run);
 MainScenarioSleepOtisRegression.Run(Run);
 MainScenarioSlickshellRegression.Run(Run);

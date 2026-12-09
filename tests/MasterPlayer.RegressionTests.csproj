@@ -67,6 +67,7 @@
     <Compile Include="..\src\Core\PlayerPerspective.cs" Link="PlayerPerspective.cs" />
     <Compile Include="..\src\Core\DutyReplayState.cs" Link="DutyReplayState.cs" />
     <Compile Include="..\src\Replay\ReplayWorldCapture.cs" Link="Replay\ReplayWorldCapture.cs" />
+    <Compile Include="..\src\Replay\LiveCastLocationCache.cs" Link="Replay\LiveCastLocationCache.cs" />
     <Compile Include="..\src\Core\Settings\AoeViewSettings.cs" Link="AoeViewSettings.cs" />
     <Compile Include="..\src\Core\Settings\MasterPlayerSettings.cs" Link="MasterPlayerSettings.cs" />
     <Compile Include="..\src\Core\Settings\WorldDrawingMode.cs" Link="WorldDrawingMode.cs" />
@@ -124,7 +125,7 @@
     <Compile Include="..\Presets\Trials\TitanExtreme\*.cs" Link="Trials\TitanExtreme\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\Trials\IfritExtreme\*.cs" Link="Trials\IfritExtreme\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\Raids\**\*.cs" Exclude="..\Presets\Raids\Entries\**;..\Presets\Raids\CoilScript.cs" Link="Raids\%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="..\Presets\Quests\**\*.cs" Exclude="..\Presets\Quests\Entries\**;..\Presets\Quests\TargetPriority\QuestTargetScript.cs" Link="Quests\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\Presets\Quests\**\*.cs" Exclude="..\Presets\Quests\Entries\**;..\Presets\Quests\TargetPriority\*Script.cs" Link="Quests\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\Presets\Trials\PortaDecumana\*.cs" Link="Trials\Porta\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\Trials\ArrPrimalsHard\*.cs" Link="Trials\Hard\%(Filename)%(Extension)" />
     <Compile Include="..\Presets\Trials\Thornmarch\*.cs" Link="Trials\Thornmarch\%(Filename)%(Extension)" />

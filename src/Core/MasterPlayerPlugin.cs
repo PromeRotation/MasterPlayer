@@ -40,7 +40,7 @@ public sealed class MasterPlayerPlugin : IPromePlugin
     private Integration.RemoteControlClient? _remoteControl;
     private Combat.Sequences.CombatSkillSequence? _skillSequences;
     private bool _smartMovementEnabled;
-    private IDisposable? _safeZoneTerritory, _safeZoneDeath, _safeZoneBattleEnd;
+    private IDisposable? _safeZoneTerritory, _safeZoneDeath, _safeZoneBattleEnd, _liveCastLocationSub;
     public SafeZoneRuntime SafeZone => _safeZone ?? throw new InvalidOperationException("MasterPlayer 安全区尚未初始化。");
     internal Radar.AoeVisibilityRegistry? AoeVisibility { get; private set; }
     private bool _disposed;
@@ -98,6 +98,7 @@ public sealed class MasterPlayerPlugin : IPromePlugin
                 () => HostMovement.AutomaticMovementEnabled, () => HostMovement.HasControl);
             _safeZoneTerritory = PromeEventBus.OnTerritoryChanged(this, _ =>
             {
+                MasterPlayer.Replay.LiveCastLocationCache.Clear();
                 legacyMapEffects?.Clear();
                 nativeActionEffects?.Clear();
                 ClearLiveSafeZone();
@@ -108,6 +109,7 @@ public sealed class MasterPlayerPlugin : IPromePlugin
             _safeZoneActivation.Update(settings.EnableRadar, settings.EnableRadarOverlay, settings.EnableSmartMovement, settings.OptimizeDodgeTiming);
             _smartMovementEnabled = settings.EnableSmartMovement && !PlayerPerspective.IsReplay;
 
+            _liveCastLocationSub = PromeEventBus.OnStartCast(this, MasterPlayer.Replay.LiveCastLocationCache.Observe);
             worldDrawing = new Drawing.WorldDrawing(settings);
             _radar = new Radar.RadarRenderer();
             _dodge = new Dodge.DodgeController();
@@ -339,6 +341,8 @@ public sealed class MasterPlayerPlugin : IPromePlugin
         if (_safeZone != null)
             _safeZone.Setting.MovementAllowed = false;
 
+        SafeDispose(ref _liveCastLocationSub);
+        MasterPlayer.Replay.LiveCastLocationCache.Clear();
         SafeDispose(ref _replayRecorder);
         SafeDispose(ref legacyMapEffects);
         SafeDispose(ref nativeActionEffects);

@@ -95,9 +95,12 @@ internal static class LiveWorldSampler
                     && float.IsFinite(battle.CurrentCastTime) && float.IsFinite(battle.TotalCastTime))
                 {
                     ref readonly var castInfo = ref battleNative->CastInfo;
+                    var castLocation = Replay.LiveCastLocationCache.ResolveLocation(id, battle.CastActionId, castInfo.TargetLocation);
+                    var castRotation = float.IsFinite(battleNative->CastRotation)
+                        ? battleNative->CastRotation
+                        : Replay.LiveCastLocationCache.ResolveRotation(id, battle.CastActionId) ?? 0f;
                     cast = new(battle.CastActionId, battle.CastActionType == SpellActionType, castInfo.TargetId,
-                        float.IsFinite(battleNative->CastRotation) ? battleNative->CastRotation : 0f,
-                        castInfo.TargetLocation, battle.TotalCastTime, battle.IsCastInterruptible,
+                        castRotation, castLocation, battle.TotalCastTime, battle.IsCastInterruptible,
                         battle.CurrentCastTime);
                 }
                 var statusList = battle.StatusList;

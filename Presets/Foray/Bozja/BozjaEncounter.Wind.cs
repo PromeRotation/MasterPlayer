@@ -73,6 +73,9 @@ internal sealed partial class BozjaEncounter
             ForkedNormalIndexEffect(caster, action, target, globalSequence);
             EndwalkerMsqSoloEffect(caster, action, target, position);
             QuestBossWave1Effect(caster, action, target, position);
+            QuestBossWave2AEffect(caster, action, target, position);
+            QuestBossWave2BEffect(caster, action, target, position);
+            QuestBossWave2CEffect(caster, action, target, position);
             ForkedSwordEffect(caster, action, position);
             MerchantsEffect(caster, action, target);
             HoneyEffect(caster, action, position);

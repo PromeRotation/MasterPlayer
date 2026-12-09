@@ -164,6 +164,9 @@ internal sealed partial class BozjaEncounter
             ForkedNormalIndexIcon(iconActor, icon, target);
             EndwalkerMsqSoloIcon(iconActor, icon, target);
             QuestBossWave1Icon(iconActor, icon, target);
+            QuestBossWave2AIcon(iconActor, icon, target);
+            QuestBossWave2BIcon(iconActor, icon, target);
+            QuestBossWave2CIcon(iconActor, icon, target);
             ObserveDawntrailSavageIcon(iconActor, icon, target);
             ObserveDawntrailChaoticIcon(iconActor, icon, target);
             ObserveStormbloodUltimateIcon(iconActor, icon, target);

@@ -32,3 +32,25 @@
   - `ScriptSmoke` `--native-replay=M10STheXtremes,M11STheTyrant,M09SVampFatale`（`task-33178`）退出 `0`：3 项实际 DLL 回放全部通过。
   - `ScriptSmoke` `--no-build ... --scripts-only`（`task-33178`）完成全部 `561` 个内置入口独立 Roslyn 编译（含 `XtremesSavage.cs`、`TyrantSavage.cs`），随后按预期在既有无关 Territory `932` `RunFaded` `Single()` 冲突中止（合并日志 `1026` 条 `^PASS `）。
 - 全目录回归 `0` 次（按 `AGENTS.md §4.3`）；实机客户端行为未验证（not verified in-game）；移动、PvP、owner、宿主让位及回放禁执行沿用公共门控。
+
+## `2026.12.09` M11S ARR 录像核对与修复
+
+对照实机 ARR 录像 `阿卡狄亚零式登天斗技场 重量级3 2026.12.09 16.07.59.dat`（build `14363711`，content `1073`，时长 `581.752s`，包含两轮从开怪至 `UltimateTrophyWeapons` 的完整战斗，录制视角 `P4_PLD`）核查并修复了以下冲突：
+
+1. **时间轴规则激活漏项（`BozjaDelubrumTimeline.DawntrailSavage.cs`）**：P1 `CrownOfArcadia` 退出时补全激活 `DanceOfDomination`、`Charybdistopia`、`UltimateTrophyWeapons`、`OneAndOnly`、`Shockwave`（并在 `MajesticMeteor` 退出时一并停用），P2/P3 补全激活 `AtomicImpactBaitPath`。
+2. **`RawSteelTrophyAxe`（`46114` -> `46091` / `46092`）**：实测 `46091` 坦克双人分摊命中在 `finish + 6.35s`，`46092` 6 人分散命中在 `finish + 7.50s`（晚 `1.15s`）。拆分为两阶段激活时间与独立 `M11SEffect` 清理，避免 `46091` 结算时提前清空仍在判定的 `46092` 分散；为坦克分摊设置 `M11SNonTankMask()` 禁入掩码。
+3. **`RawSteelTrophyScythe`（`46115` -> `46095` / `46096`）**：拆出独立 `m11sRawScytheStacks`（`DtSavBaitStack*`，`finish + 7.45s`），使非坦克在 90° 坦克死刑扇形（`46095`）外进入治疗 30° 分摊扇形（`46096`），坦克禁止进入 `46096`；同步修复 `M11STankMask()` / `M11SNonTankMask()` 改用真实队伍槽位 `slot` 而非存活顺位索引 `idx`。
+4. **`AssaultWeaponTimeline` 与 `AssaultFloorPredictor`**：
+   - `M11SBuildWeaponRotationOrder` 优先按录像几何关系（`atan2(W2.pos - W1.pos) == W2.rot`）判别第二把武器，同时支持顺时针与逆时针旋转序列。
+   - `46104/46105/46106` 直接记录真实读条为 `m11sActiveWeaponCast`（使用 `AssaultFloorPredictor` 规则构造，不依赖时间轴发现顺序），空窗期将下一把武器以预测激活时间标为 `Risky: true`，支持 `46103`/`47086` 期间及武器间隔期提前预站位。
+5. **`AssaultEvolvedSword` / `Scythe` / `AxeStack`**：
+   - `46109` 修正为 6y 宽矩形（`M11SRect60x6`）并在 `46109` 结算时清理；对非点名玩家以软 `Goal`（`GoalPriority: 100`）引导进 4+4 分摊，点名治疗互相避让；补充 `46109u` 至目录。
+   - `46108` 排除查看者自身 ±10° 扇形于危险区外（仅保留队友扇形危险区与自身前景轮廓），并在 `46108` 结算时清理；补充 `46108u` 至目录。
+   - `46403` -> `46107` 改为对全团显示 `"Party stack"` 提示并以软 `Goal` 引导至目标 6y 圈内，`46104` 读条结束兜底清理；补充 `46104u` 至目录。
+6. **`Explosion`（`46112` / `47036`）实机 `CastInfo.TargetLocation` 缺失修复**：
+   - `46112` / `47036` 为 `CastType=12`、`TargetArea=false` 自目标技能，Helper 实体站在 60y×10y 直线中点，而 `ActorCast` 包内 `Pos` 为后方 30y 起点。FFXIV 客户端仅将 `TargetArea=true` 技能的 `Pos` 写入 `CastInfo.TargetLocation`，导致 `ReplayWorldCapture` 与 `LiveWorldSampler` 读取到 `0`/旧落点/施法者中心。
+   - 新增 `src/Replay/LiveCastLocationCache.cs`（在 `MasterPlayerPlugin` 订阅 `PromeEventBus.OnStartCast` 缓存包内 `EffectPosition` 与可选包朝向，切图和卸载时清理）并接入 `ReplayWorldCapture` / `LiveWorldSampler`；同时在 `BozjaEncounter.M11STheTyrant.cs` 对 `46112` / `47036` 增加中点退化兜底 `M11SResolveCenteredLineOrigin`（当 `spell.Location` 为零或等于 `actor.Position` 时按 `actor.Position - 30 * Forward(rot)` 还原后边起点）。
+
+- 定向验证（SDK `10.0.303`，`FFXIV_SQPACK=C:\Games\ffxiv_game\sqpack`）：
+  - `dotnet run --project tests/MasterPlayer.RegressionTests.csproj -p:CI=true -- --filter=DawntrailSavageP5`：退出 `0`，**4/4 PASS**（含新增 `M11S TheTyrant Recorded 2026-12-09 ARR Replay mechanics`）。
+  - 录像未覆盖到 P2/P3（两轮均于 `UltimateTrophyWeapons` 灭团），P2/P3 实机行为仍待后续录像或实机验证（not verified in-game）。

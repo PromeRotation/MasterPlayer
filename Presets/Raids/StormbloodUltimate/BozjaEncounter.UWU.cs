@@ -8,7 +8,7 @@ internal sealed partial class BozjaEncounter
 {
     internal bool IsUWU => Definition == StormbloodUltimateCatalog.UWU;
     internal bool IsUCOB => Definition == StormbloodUltimateCatalog.UCOB;
-    internal bool IsStormbloodUltimate => IsUWU || IsUCOB || IsTEA || IsTOP || IsDSW1 || IsDSW2 || IsFRU;
+    internal bool IsStormbloodUltimate => IsUWU || IsUCOB || IsTEA || IsTOP || IsDSW1 || IsDSW2 || IsFRU || IsDMU;
     internal bool HasStormbloodUltimateDrawing => IsStormbloodUltimate && !Completed && Primary != null;
 
     internal int StormbloodUltimatePhase { get; private set; }
@@ -281,6 +281,13 @@ internal sealed partial class BozjaEncounter
             ReplayStormbloodUltimateRule(rule);
             return;
         }
+        if (IsDMU)
+        {
+            ActivateDmuRule(rule, name);
+            sbUltActiveRules.Add(rule);
+            ReplayStormbloodUltimateRule(rule);
+            return;
+        }
         if (IsDSW2)
         {
             ActivateDsw2Rule(rule, name);
@@ -324,6 +331,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) { ClearDsw1Component(name); return; }
         if (IsTEA) { ClearTeaComponent(name); return; }
         if (IsFRU) { ClearFruComponent(name); return; }
+        if (IsDMU) { ClearDmuComponent(name); return; }
         if (IsDSW2) { ClearDsw2Component(name); return; }
         switch (name)
         {
@@ -383,6 +391,8 @@ internal sealed partial class BozjaEncounter
                 ObserveTeaTether(actor, actor.ObservedTether, false, rule);
             if (IsFRU && actor.ObservedTether.Target != 0)
                 ObserveFruInitialTether(actor, rule.Component);
+            if (IsDMU && actor.ObservedTether.Target != 0)
+                ObserveDmuInitialTether(actor, rule.Component);
             if (IsTOP && actor.ObservedTether.Target != 0)
                 ObserveTopTether(actor, actor.ObservedTether, false, rule);
             if (IsDSW1 && actor.ObservedTether.Target != 0)
@@ -400,6 +410,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) { UpdateDSW1(); return; }
         if (IsTEA) { UpdateTEA(); return; }
         if (IsFRU) { UpdateFRU(); return; }
+        if (IsDMU) { UpdateDMU(); return; }
         if (IsDSW2) { UpdateDSW2(); return; }
 
         // Match BossModule.UpdateModule + StateMachine.Update loop
@@ -508,6 +519,7 @@ internal sealed partial class BozjaEncounter
     {
         if (IsDSW2 && Active) ObserveDsw2MapEffect(index, state);
         if (IsFRU && Active) ObserveFruMapEffect(index, state);
+        if (IsDMU && Active) ObserveDmuMapEffect(index, state);
     }
 
     private void ObserveStormbloodUltimateDirector(uint command, uint param1, uint param2)
@@ -653,6 +665,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) { ObserveDsw1Status(actor, status, gain, onlyRule); return; }
         if (IsTEA) { ObserveTeaStatus(actor, status, gain, onlyRule); return; }
         if (IsFRU) { ObserveFruStatus(actor, status, gain, onlyRule?.Component); return; }
+        if (IsDMU) { ObserveDmuStatus(actor, status, gain, onlyRule?.Component); return; }
         if (IsDSW2) { ObserveDsw2Status(actor, status, gain, onlyRule); return; }
         bool Match(string name) => SbUltHas(name) && (onlyRule == null || onlyRule.Component == name);
 
@@ -700,6 +713,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) { ObserveDsw1Icon(actor, icon, target); return; }
         if (IsTEA) { ObserveTeaIcon(actor, icon, target); return; }
         if (IsFRU) { ObserveFruIcon(actor, icon, target); return; }
+        if (IsDMU) { ObserveDmuIcon(actor, icon, target); return; }
         if (IsDSW2) { ObserveDsw2Icon(actor, icon, target); return; }
         if (icon == 16u)
         {
@@ -735,6 +749,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) return StartDsw1(actor, rule);
         if (IsTEA) return StartTea(actor, rule);
         if (IsFRU) return StartFRU(actor, rule);
+        if (IsDMU) return StartDMU(actor, rule);
         if (IsDSW2) return StartDsw2(actor, rule);
         if (!sbUltActiveRules.Contains(rule) || actor.Cast is not { } spell)
             return true;
@@ -840,6 +855,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) return FinishDsw1(actor, rule, spell);
         if (IsTEA) return FinishTea(actor, rule, spell);
         if (IsFRU) return FinishFRU(actor, rule, spell);
+        if (IsDMU) return FinishDMU(actor, rule, spell);
         if (IsDSW2) return FinishDsw2(actor, rule, spell);
 
         switch (rule.Component)
@@ -906,6 +922,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) { ObserveDsw1Effect(caster, action, target, position, targets); return; }
         if (IsTEA) { ObserveTeaEffect(caster, action, target, position, targets); return; }
         if (IsFRU) { ObserveFruEffect(caster, action, target, position ?? default, targets, rotationInt); return; }
+        if (IsDMU) { ObserveDmuEffect(caster, action, target, position ?? default, targets, rotationInt); return; }
         if (IsDSW2) { ObserveDsw2Effect(caster, action, target, position, targets); return; }
 
         switch (action)
@@ -1074,6 +1091,8 @@ internal sealed partial class BozjaEncounter
         if (IsTEA) { foreach (var aoe in TeaVisible(viewer, rule)) yield return aoe; yield break; }
         if (IsFRU && viewer != null) { foreach (var aoe in FruVisible(viewer, rule)) yield return aoe; yield break; }
         if (IsFRU) { yield break; }
+        if (IsDMU && viewer != null) { foreach (var aoe in DmuVisible(viewer, rule)) yield return aoe; yield break; }
+        if (IsDMU) { yield break; }
         if (IsDSW2) { foreach (var aoe in Dsw2Visible(viewer, rule)) yield return aoe; yield break; }
         switch (rule.Component)
         {
@@ -1175,6 +1194,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) { foreach (var o in Dsw1ForegroundOutlines(viewer, rule)) yield return o; yield break; }
         if (IsTEA) { foreach (var o in TeaForegroundOutlines(viewer, rule)) yield return o; yield break; }
         if (IsFRU) { foreach (var o in FruForegroundOutlines(viewer, rule)) yield return o; yield break; }
+        if (IsDMU) { foreach (var o in DmuForegroundOutlines(viewer, rule)) yield return o; yield break; }
         if (IsDSW2) { foreach (var o in Dsw2ForegroundOutlines(viewer, rule)) yield return o; yield break; }
         switch (rule.Component)
         {
@@ -1268,6 +1288,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) { foreach (var l in Dsw1ForegroundLines(rule)) yield return l; yield break; }
         if (IsTEA) { foreach (var l in TeaForegroundLines(rule)) yield return l; yield break; }
         if (IsFRU) { foreach (var l in FruForegroundLines(rule)) yield return l; yield break; }
+        if (IsDMU) { foreach (var l in DmuForegroundLines(rule)) yield return l; yield break; }
         if (IsDSW2) { foreach (var l in Dsw2ForegroundLines(rule)) yield return l; yield break; }
         switch (rule.Component)
         {
@@ -1301,6 +1322,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) { foreach (var m in Dsw1Movements(viewer, rule)) yield return m; yield break; }
         if (IsTEA) { foreach (var m in TeaMovements(viewer, rule)) yield return m; yield break; }
         if (IsFRU) { foreach (var m in FruMovements(viewer, rule)) yield return m; yield break; }
+        if (IsDMU) { foreach (var m in DmuMovements(viewer, rule)) yield return m; yield break; }
         if (IsDSW2) { foreach (var m in Dsw2Movements(viewer, rule)) yield return m; yield break; }
         if (rule.Component == "P4UltimatePredation")
         {
@@ -1343,6 +1365,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) { foreach (var p in Dsw1ImportantPlayers(viewer, rule)) yield return p; yield break; }
         if (IsTEA) { foreach (var p in TeaImportantPlayers(viewer, rule)) yield return p; yield break; }
         if (IsFRU) { foreach (var p in FruImportantPlayers(viewer, rule)) yield return p; yield break; }
+        if (IsDMU) { foreach (var p in DmuImportantPlayers(viewer, rule)) yield return p; yield break; }
         if (IsDSW2) { foreach (var p in Dsw2ImportantPlayers(viewer, rule)) yield return p; yield break; }
         switch (rule.Component)
         {
@@ -1408,6 +1431,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) { foreach (var a in Dsw1DrawActors()) yield return a; yield break; }
         if (IsTEA) { foreach (var a in TeaDrawActors()) yield return a; yield break; }
         if (IsFRU) { foreach (var a in FruDrawActors()) yield return a; yield break; }
+        if (IsDMU) { foreach (var a in DmuDrawActors()) yield return a; yield break; }
         if (IsDSW2) { foreach (var a in Dsw2DrawActors()) yield return a; yield break; }
         if (UwuGaruda() is { } g) yield return (g, false, true);
         if (UwuIfrit() is { } i) yield return (i, false, true);
@@ -1454,6 +1478,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) { foreach (var h in Dsw1Hints(viewer, rule)) yield return h; yield break; }
         if (IsTEA) { foreach (var h in TeaHints(viewer, rule)) yield return h; yield break; }
         if (IsFRU) { foreach (var h in FruHints(viewer, rule)) yield return h; yield break; }
+        if (IsDMU) { foreach (var h in DmuHints(viewer, rule)) yield return h; yield break; }
         if (IsDSW2) { foreach (var h in Dsw2Hints(viewer, rule)) yield return h; yield break; }
         switch (rule.Component)
         {
@@ -1568,6 +1593,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) { foreach (var g in Dsw1GlobalHints(rule)) yield return g; yield break; }
         if (IsTEA) { foreach (var g in TeaGlobalHints(rule)) yield return g; yield break; }
         if (IsFRU) { foreach (var g in FruGlobalHints(rule)) yield return g; yield break; }
+        if (IsDMU) { foreach (var g in DmuGlobalHints(rule)) yield return g; yield break; }
         if (IsDSW2) { foreach (var g in Dsw2GlobalHints(rule)) yield return g; yield break; }
         if (rule.Component == "P3Gaols" && uwuGaolState == UwuGaolState.TargetSelection && uwuGaolTargets != 0)
             yield return "Gaols: "; // Matches upstream default empty PartyRolesConfig offline contract
@@ -1581,6 +1607,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) { foreach (var z in Dsw1Navigation(viewer, rule)) yield return z; yield break; }
         if (IsTEA) { foreach (var z in TeaNavigation(viewer, rule)) yield return z; yield break; }
         if (IsFRU) { foreach (var z in FruNavigation(viewer, rule)) yield return z; yield break; }
+        if (IsDMU) { foreach (var z in DmuNavigation(viewer, rule)) yield return z; yield break; }
         if (IsDSW2) { foreach (var z in Dsw2Navigation(viewer, rule)) yield return z; yield break; }
         switch (rule.Component)
         {
@@ -1668,6 +1695,7 @@ internal sealed partial class BozjaEncounter
         if (IsDSW1) { foreach (var d in Dsw1Damage(rule)) yield return d; yield break; }
         if (IsTEA) { foreach (var d in TeaDamage(rule)) yield return d; yield break; }
         if (IsFRU) { foreach (var d in FruDamage(rule)) yield return d; yield break; }
+        if (IsDMU) { foreach (var d in DmuDamage(rule)) yield return d; yield break; }
         if (IsDSW2) { foreach (var d in Dsw2Damage(rule)) yield return d; yield break; }
         switch (rule.Component)
         {

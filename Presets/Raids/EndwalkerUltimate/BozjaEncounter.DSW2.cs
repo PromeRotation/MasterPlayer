@@ -2364,6 +2364,7 @@ internal sealed partial class BozjaEncounter
     internal (string Mode, DateTime Activation)? StormbloodUltimateSpecialMode(BozjaActor? viewer)
     {
         if (IsTEA) return TeaSpecialMode(viewer);
+        if (IsDMU) return DmuSpecialMode(viewer);
         if (!IsDSW2 || !Active || !SbUltHas("P6TouchdownPyretic") || viewer == null) return null;
         var slot = SbExSlot(viewer);
         if (slot is < 0 or >= 64) return null;

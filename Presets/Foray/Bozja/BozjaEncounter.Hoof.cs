@@ -157,6 +157,9 @@ internal sealed partial class BozjaEncounter
         if (IsFRU)
             foreach (var dir in FruDirections(viewer))
                 yield return dir;
+        if (IsDMU)
+            foreach (var dir in DmuDirections(viewer))
+                yield return dir;
         foreach (var eye in EyesFor(Actors.GetValueOrDefault(viewer.Id)).Where(e => DistanceSquared(e.Position, viewer.Position) <= e.Range * e.Range))
         {
             var delta = eye.Inverted ? viewer.Position - eye.Position : eye.Position - viewer.Position;
@@ -202,6 +205,7 @@ internal sealed partial class BozjaEncounter
     internal int? TargetPriority(ReplayActorState actor)
     {
         if (!Active) return null;
+        if (IsDMU) return 0;
         if (IsTOP) return TopTargetPriority(actor);
         if (IsEx1Valigarmanda) return actor.Oid switch { 0x411Au => 2, 0x4118u => 1, _ => 0 };
         if (IsEx4Zelenia) return actor.Oid == 0x47C2u ? 0 : null;

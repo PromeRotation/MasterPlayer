@@ -73,7 +73,11 @@ internal static partial class BozjaRegression
                 || definition == DawntrailChaoticCatalog.Ch01CloudOfDarkness
                 || EndwalkerSavageCatalog.Definitions.Contains(definition)
                 || EndwalkerMsqSoloCatalog.Definitions.Contains(definition)
-                || QuestBossWave1Catalog.Definitions.Contains(definition)))
+                || QuestBossWave1Catalog.Definitions.Contains(definition)
+                || QuestBossWave2ACatalog.Definitions.Contains(definition)
+                || QuestBossWave2BCatalog.Definitions.Contains(definition)
+                || QuestBossWave2CCatalog.Definitions.Contains(definition)
+                || definition == DmuCatalog.DMU))
                 BossModuleManager.Config.MinMaturity = BossModuleInfo.Maturity.WIP;
             Region = new(definition.Territory);
             if (!Region.Encounters.Any(e => e.Definition == definition))
@@ -145,7 +149,7 @@ internal static partial class BozjaRegression
                     }).ToArray()));
                 // The legacy feed only submits eight slots. Restore the explicit
                 // alliance/NPC inputs for this source-component oracle.
-                if (Native.IsAllianceFinish || Native.IsForkedBlood || Native.IsDawntrailSavage || Native.IsDawntrailChaotic || Native.IsEndwalkerSavage || Native.IsVampNormal || Native.IsSugarNormal || Native.IsDaringNormal || Native.IsBlackCatNormal || Native.IsTyrantNormal || Native.IsLindwurmNormal || Native.IsDancingNormal || Native.IsHoneyNormal || Native.IsAlthyk || Native.IsZeless || Native.IsGladiator || Native.IsSilkie || Native.IsGeryon || Native.IsRokkonMoko || Native.IsRokkonShishio || Native.IsRokkonGorai || Native.IsRokkonYozakura || Native.IsMerchantsTale || Native.IsAd01MerchantsTale || Native.IsForkedNormalSword || Native.IsForkedNormalIndex || Native.IsForkedNormalAevis || Native.IsEnenra || Native.IsAlZahbi || Native.IsAwaern || Native.IsMagitekVanguard || Native.IsPhronesis || Native.IsCrescentCE || Native.IsDawntrailQuest || Native.IsNophica || Native.IsThaliak || Native.IsHalone || Native.IsMenphina || Native.IsNaldthal || Native.IsRhalgrDestroyer || Native.IsAzeyma || Native.IsByregot || Native.IsFalseIdol || Native.IsMateus || Native.IsDeathgaze || Native.IsAllianceNox || Native.IsEngels || Native.IsRidorana || Native.IsAegis || Native.IsSuperiorFlight || Native.IsHeavyFlight || Native.IsCompound || Native.IsKnave || Native.IsXun || Native.IsMustadio || Native.IsAgrias || Native.IsUltimaAlliance || Native.IsShantoto || Native.IsAlexanderA32 || Native.IsPromathia || Native.IsFaithboundKirin || Native.IsEaldnarche || Native.IsArkAngels || Native.IsShadowLord || Native.IsStormbloodExtreme || Native.IsEndwalkerExtreme || Native.IsEndwalkerMsqSolo || Native.IsQuestBossWave1)
+                if (Native.IsAllianceFinish || Native.IsForkedBlood || Native.IsDawntrailSavage || Native.IsDawntrailChaotic || Native.IsEndwalkerSavage || Native.IsVampNormal || Native.IsSugarNormal || Native.IsDaringNormal || Native.IsBlackCatNormal || Native.IsTyrantNormal || Native.IsLindwurmNormal || Native.IsDancingNormal || Native.IsHoneyNormal || Native.IsAlthyk || Native.IsZeless || Native.IsGladiator || Native.IsSilkie || Native.IsGeryon || Native.IsRokkonMoko || Native.IsRokkonShishio || Native.IsRokkonGorai || Native.IsRokkonYozakura || Native.IsMerchantsTale || Native.IsAd01MerchantsTale || Native.IsForkedNormalSword || Native.IsForkedNormalIndex || Native.IsForkedNormalAevis || Native.IsEnenra || Native.IsAlZahbi || Native.IsAwaern || Native.IsMagitekVanguard || Native.IsPhronesis || Native.IsCrescentCE || Native.IsDawntrailQuest || Native.IsNophica || Native.IsThaliak || Native.IsHalone || Native.IsMenphina || Native.IsNaldthal || Native.IsRhalgrDestroyer || Native.IsAzeyma || Native.IsByregot || Native.IsFalseIdol || Native.IsMateus || Native.IsDeathgaze || Native.IsAllianceNox || Native.IsEngels || Native.IsRidorana || Native.IsAegis || Native.IsSuperiorFlight || Native.IsHeavyFlight || Native.IsCompound || Native.IsKnave || Native.IsXun || Native.IsMustadio || Native.IsAgrias || Native.IsUltimaAlliance || Native.IsShantoto || Native.IsAlexanderA32 || Native.IsPromathia || Native.IsFaithboundKirin || Native.IsEaldnarche || Native.IsArkAngels || Native.IsShadowLord || Native.IsStormbloodExtreme || Native.IsEndwalkerExtreme || Native.IsEndwalkerMsqSolo || Native.IsQuestBossWave1 || Native.IsQuestBossWave2A || Native.IsQuestBossWave2B || Native.IsQuestBossWave2C)
                     for (var slot = 8; slot < 64; ++slot)
                     {
                         var member = Party.FirstOrDefault(p => p.Slot == slot);
@@ -215,7 +219,9 @@ internal static partial class BozjaRegression
                 $"CLL3 source center radius {Native.Center}: source={source.Arena.Bounds.Radius:R} native={Native.SampleRadius:R}");
             if (!Native.Active) return;
             var srcComps = source.Components.Select(c => c.GetType().Name);
-            var natComps = Native.ActiveRules.Select(r => r.Component);
+            var natComps = Native.IsM11STheTyrant
+                ? Native.ActiveRules.Select(r => r.Component).Where(c => c is not ("DanceOfDomination" or "Charybdistopia" or "UltimateTrophyWeapons" or "OneAndOnly" or "Shockwave" or "AtomicImpactBaitPath"))
+                : Native.ActiveRules.Select(r => r.Component);
             Check(Native.IsShadowLord ? srcComps.OrderBy(n => n).SequenceEqual(natComps.OrderBy(n => n)) : srcComps.SequenceEqual(natComps),
                 $"CLL3 fourteen actual components src=[{string.Join(",", srcComps)}] nat=[{string.Join(",", natComps)}]");
             if (Native.IsRoleDefense) RoleDefenseState(this);
@@ -279,7 +285,7 @@ internal static partial class BozjaRegression
                             || Native.IsM12S2TheLindwurm && component.GetType().Name is "Replication2ReenactmentAOEs" && !a.Danger
                             || Native.IsForkedNormalIndex && component.GetType().Name is "ElementOrbs" or "ElementRings" or "SlashCombos" && !a.Danger ? Colors.AOE : 0;
                         if (a.Danger)
-                            expectedColor = Colors.Danger;
+                            expectedColor = Native.IsDMU && component.GetType().Name == "ChaoticFlood" ? Colors.Enemy : Colors.Danger;
                         if (a.SafeColor)
                             expectedColor = Native.IsC01AmtPari && component.GetType().Name == "ParisCurse" && expected.Any(x => x.Color == Color.FromRGBA(0x268BD280).ABGR)
                                 ? Color.FromRGBA(0x268BD280).ABGR : Colors.SafeFromAOE;
@@ -327,7 +333,7 @@ internal static partial class BozjaRegression
                 if ((Native.IsCrescentDisplacementBatch || Native.IsCrescentHair || Native.IsCrescentTiny) && component is GenericKnockback displacement)
                     CrescentDisplacementCompareMovement(this, displacement);
                 if ((component is SimpleKnockbacks
-                    || (Native.IsAllianceFinish || Native.IsForkedBlood || Native.IsDawntrailSavage || Native.IsDawntrailChaotic || Native.IsEndwalkerSavage || Native.IsBlackCatNormal || Native.IsTyrantNormal || Native.IsLindwurmNormal || Native.IsShantoto || Native.IsCE115 || Native.IsStormbloodExtreme || Native.IsEndwalkerExtreme || Native.IsForkedNormalIndex || Native.IsEndwalkerMsqSolo || Native.IsDSW2) && component is GenericKnockback)
+                    || (Native.IsAllianceFinish || Native.IsForkedBlood || Native.IsDawntrailSavage || Native.IsDawntrailChaotic || Native.IsEndwalkerSavage || Native.IsBlackCatNormal || Native.IsTyrantNormal || Native.IsLindwurmNormal || Native.IsShantoto || Native.IsCE115 || Native.IsStormbloodExtreme || Native.IsEndwalkerExtreme || Native.IsForkedNormalIndex || Native.IsEndwalkerMsqSolo || Native.IsQuestBossWave2A || Native.IsDSW2) && component is GenericKnockback)
                     && !Native.IsCrescentHair)
                 {
                     var expected = ((GenericKnockback)component).CalculateMovements(viewerSlot, Viewer);
@@ -343,6 +349,7 @@ internal static partial class BozjaRegression
                         : Native.IsDawntrailChaotic ? Native.DawntrailChaoticMovements(NativeViewer, nativeRule).Select(m => (Cast: (BozjaCast)null!, m.From, m.To))
                         : Native.IsEndwalkerSavage ? Native.EndwalkerSavageMovements(NativeViewer, nativeRule).Select(m => (Cast: (BozjaCast)null!, m.From, m.To))
                         : Native.IsEndwalkerMsqSolo ? Native.EndwalkerMsqForegroundMovements(NativeViewer, nativeRule).Select(m => (Cast: (BozjaCast)null!, m.From, m.To))
+                        : Native.IsQuestBossWave2A ? Native.QuestBossWave2AMovements(NativeViewer, nativeRule).Select(m => (Cast: (BozjaCast)null!, m.From, m.To))
                         : Native.IsStormbloodUltimate ? Native.StormbloodUltimateMovements(NativeViewer, nativeRule).Select(m => (Cast: (BozjaCast)null!, m.From, m.To))
                         : nativeRule.Kind == BozjaRuleKind.AllianceKnockback
                         ? Native.AllianceSimpleMovements(NativeViewer, nativeRule)

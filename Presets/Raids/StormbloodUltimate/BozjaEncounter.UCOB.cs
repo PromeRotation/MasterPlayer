@@ -617,6 +617,7 @@ internal sealed partial class BozjaEncounter
     private void ObserveStormbloodUltimateEAnim(ulong source, uint state)
     {
         if (IsTEA) { ObserveTeaEAnim(source, state); return; }
+        if (IsDMU) { if (Active) ObserveDmuEAnim(source, state); return; }
         if (!IsUCOB || !Active || !SbUltHas("P2HeavensfallPillar")) return;
         if (Actors.GetValueOrDefault(source) is not { Actor.Oid: 0x1EA1A1u } actor) return;
         if (state == 0x00040008u && SbUltRule("P2HeavensfallPillar") is { } rule)
@@ -629,6 +630,7 @@ internal sealed partial class BozjaEncounter
     {
         if (IsTEA) { if (Active) ObserveTeaActorCreated(actor); return; }
         if (IsFRU) { if (Active) ObserveFruActorCreated(actor); return; }
+        if (IsDMU) { if (Active) ObserveDmuActorCreated(actor); return; }
         if (IsTOP) { if (Active) ObserveTopActorCreated(actor); return; }
         if (IsDSW2) { if (Active) ObserveDsw2ActorCreated(actor); return; }
         if (!IsUCOB || !Active) return;
@@ -665,6 +667,7 @@ internal sealed partial class BozjaEncounter
     {
         if (IsTEA) { if (Active) ObserveTeaTether(source, tether, lost); return; }
         if (IsFRU) { if (Active) ObserveFruTether(source, tether, lost); return; }
+        if (IsDMU) { if (Active) ObserveDmuTether(source, tether, lost); return; }
         if (IsTOP) { if (Active) ObserveTopTether(source, tether, lost); return; }
         if (IsDSW1) { if (Active) ObserveDsw1Tether(source, tether, lost); return; }
         if (IsDSW2) { if (Active) ObserveDsw2Tether(source, tether, lost); return; }

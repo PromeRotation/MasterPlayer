@@ -49,6 +49,9 @@ internal static partial class BozjaRegression
         RunDawntrailExtremeForayFinish(run);
         RunEndwalkerMsqSoloDuels(run);
         RunQuestBossWave1(run);
+        RunQuestBossWave2A(run);
+        RunQuestBossWave2B(run);
+        RunQuestBossWave2C(run);
         RunChaoticCloudOfDarkness(run);
         RunStormbloodUltimateUWU(run);
         RunStormbloodUltimateUCOB(run);
@@ -57,6 +60,7 @@ internal static partial class BozjaRegression
         RunEndwalkerUltimateDSW1(run);
         RunEndwalkerUltimateDSW2(run);
         RunDawntrailUltimateFRU(run);
+        RunDawntrailUltimateDMU(run);
         RunForkedBloodP1(run);
         RunForayTowersFinal(run);
         RunDawntrailSavageP1(run);

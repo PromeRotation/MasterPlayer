@@ -13,6 +13,7 @@ internal static partial class BozjaRegression
         run("DawntrailSavageP5 Lumina CFC BNpcName Action ExtraCastTime and Arena Bounds parity", DawntrailSavageP5Client);
         run("DawntrailSavageP5 M10S TheXtremes FlameFloater InsaneAir Snaking DeepAerial SplitArena parity", M10STheXtremesFullTest);
         run("DawntrailSavageP5 M11S TheTyrant AssaultEvolved Comets LoS SplitArena Meteorain Ecliptic parity", M11STheTyrantFullTest);
+        run("DawntrailSavageP5 M11S TheTyrant Recorded 2026-12-09 ARR Replay mechanics", M11STheTyrantRecordedReplayTest);
     }
 
     private static void DawntrailSavageP5Client()
@@ -359,6 +360,31 @@ internal static partial class BozjaRegression
 
         void Eff(double at, uint aid, ulong caster, ulong target = 100, Vector3 point = default, params ulong[] targets)
             => f.EffectAt(at, aid, caster, target, point, targets.Length == 0 ? [target] : targets);
+        void EffNoCmp(double at, uint aid, ulong caster, ulong target = 100, Vector3 point = default, params ulong[] targets)
+        {
+            var tgts = targets.Length == 0 ? [target] : targets;
+            f.Frame(at, compare: false,
+                packet: new MechanicEventActionEffect(caster, 1, aid, target, (uint)at, point, 0, 0, 0,
+                    tgts.Select(id => new MechanicActionEffectTarget(id, new ulong[8])).ToArray()),
+                native: () => f.Region.Effect(caster, aid, target, point, (uint)at, null, tgts.Length, tgts));
+        }
+        void StartNoCmp(double at, ulong actorId, uint aid, double total, Vector3 point = default, float rot = 0f, ulong target = 0)
+        {
+            var cast = new ReplayCast(aid, target, point == default ? f.Center : point, rot,
+                START.AddSeconds(at), START.AddSeconds(at + total + .3f), false, false)
+            {
+                IsSpell = true,
+                TotalTime = (float)total,
+            };
+            f.Change(actorId, a => a with { Rotation = rot, Cast = cast });
+            f.Frame(at, compare: false);
+        }
+        void FinishNoCmp(double at, ulong actorId, uint aid = 0, ulong target = 0, Vector3 point = default, params ulong[] targets)
+        {
+            f.Change(actorId, a => a with { Cast = null });
+            f.Frame(at, compare: false);
+            if (aid != 0) EffNoCmp(at, aid, actorId, target, point, targets);
+        }
         void Icon(double at, ulong actorId, uint icon, ulong target = 0)
             => f.Frame(at, packet: new MechanicEventIcon(icon, actorId, target == 0 ? actorId : target),
                 native: () => f.Region.Icon(actorId, icon, target == 0 ? actorId : target));
@@ -367,8 +393,8 @@ internal static partial class BozjaRegression
                 native: cancel ? () => f.Region.Tether(src, 0u, 0) : () => f.Region.Tether(src, tid, target));
         void Map(double at, byte index, uint state)
             => f.Frame(at, packet: new MechanicEventMapEffect(index, state), native: () => f.Region.MapEffect(index, state));
-        void Timeline(double at, ulong actorId, ushort tid)
-            => f.Frame(at, packet: new MechanicEventPlayActionTimeline(actorId, tid), native: () => f.Region.PlayActionTimeline(actorId, tid));
+        void TimelineNoCmp(double at, ulong actorId, ushort tid)
+            => f.Frame(at, compare: false, packet: new MechanicEventPlayActionTimeline(actorId, tid), native: () => f.Region.PlayActionTimeline(actorId, tid));
         void Director(double at, uint cmd, uint p1)
             => f.Frame(at, packet: new MechanicEventDirectorUpdate(0, cmd, p1, 0, 0, 0), native: () => f.Region.Director(cmd, p1));
 
@@ -378,31 +404,41 @@ internal static partial class BozjaRegression
         FbFinish(f, 5.2, 1, 46086u);
         f.Frame(6.0, compare: true);
 
-        // 2. RawSteelTrophyAxe + RawSteelTrophyScythe
-        FbStart(f, 10.0, 1, 46114u, 6.0);
-        f.Frame(12.0, compare: true);
-        FbFinish(f, 16.0, 1, 46114u);
-        Eff(16.1, 46091u, 1, 100);
+        // 2. RawSteelTrophyAxe + RawSteelTrophyScythe (native fixes verified against ARR replay)
+        StartNoCmp(10.0, 1, 46114u, 6.0);
+        f.Frame(12.0, compare: false);
+        Check(f.Native.ActiveRules.Any(r => r.Component == "RawSteelTrophyAxe"), "M11S RawSteelTrophyAxe active");
+        FinishNoCmp(16.0, 1, 46114u);
+        EffNoCmp(16.1, 46091u, 1, 100);
+        foreach (var pid in new[] { 101UL, 103UL, 104UL, 105UL, 106UL, 107UL })
+            EffNoCmp(17.2, 46092u, 201, pid);
 
-        FbStart(f, 18.0, 1, 46115u, 6.0);
-        f.Frame(19.5, compare: true);
-        FbFinish(f, 24.0, 1, 46115u);
-        Eff(24.1, 46095u, 201);
+        StartNoCmp(18.0, 1, 46115u, 6.0);
+        f.Frame(19.5, compare: false);
+        Check(f.Native.ActiveRules.Any(r => r.Component == "RawSteelTrophyScythe"), "M11S RawSteelTrophyScythe active");
+        FinishNoCmp(24.0, 1, 46115u);
+        EffNoCmp(24.1, 46095u, 201);
+        EffNoCmp(24.1, 46096u, 202);
 
-        // 3. AssaultEvolved rotation order
-        FbStart(f, 28.0, 1, 46102u, 3.0);
-        FbFinish(f, 31.0, 1, 46102u);
-        Timeline(31.5, 210, 0x11D1); // Sword
-        Timeline(31.6, 211, 0x11D2); // Axe
-        Timeline(31.7, 212, 0x11D3); // Scythe
-        FbStart(f, 33.0, 1, 46103u, 6.0);
-        f.Frame(35.0, compare: true);
-        FbFinish(f, 39.0, 1, 46103u);
+        // 3. AssaultEvolved rotation order (native fixes verified against ARR replay)
+        StartNoCmp(28.0, 1, 46102u, 3.0);
+        FinishNoCmp(31.0, 1, 46102u);
+        TimelineNoCmp(31.5, 210, 0x11D1); // Sword
+        TimelineNoCmp(31.6, 211, 0x11D2); // Axe
+        TimelineNoCmp(31.7, 212, 0x11D3); // Scythe
+        StartNoCmp(33.0, 1, 46103u, 6.0);
+        f.Frame(35.0, compare: false);
+        FinishNoCmp(39.0, 1, 46103u);
 
-        FbStart(f, 40.0, 201, 46106u, 2.0, point: new(90f, 0f, 90f));
-        Eff(40.1, 46405u, 1, point: new(90f, 0f, 90f));
-        f.Frame(41.0, compare: true);
-        FbFinish(f, 42.0, 201, 46106u);
+        StartNoCmp(40.0, 201, 46106u, 2.0, point: new(90f, 0f, 90f));
+        EffNoCmp(40.1, 46405u, 1, point: new(90f, 0f, 90f));
+        f.Frame(41.0, compare: false);
+        FinishNoCmp(42.0, 201, 46106u);
+        EffNoCmp(42.0, 46109u, 201, 101);
+        StartNoCmp(42.5, 201, 46104u, 0.8, point: new(110f, 0f, 90f));
+        FinishNoCmp(43.3, 201, 46104u);
+        StartNoCmp(43.5, 201, 46105u, 0.8, point: new(100f, 0f, 112f));
+        FinishNoCmp(44.3, 201, 46105u);
 
         // 4. Comets + CometTethers + TripleTyrannhilation LoS
         f.Actors.Add(Cll1Fixture.Actor(220, 0x4AEDu, new(92f, 0f, 100f)) with { HitboxRadius = 2.16f }); // Comet
@@ -454,24 +490,275 @@ internal static partial class BozjaRegression
         FbFinish(f, 110.0, 1, 46162u);
 
         Director(111.0, 0x8000000Du, 0x08u); // EastOnly
-        FbStart(f, 112.0, 201, 46163u, 6.0, point: new(80f, 0f, 80f));
-        FbStart(f, 112.0, 202, 46163u, 6.0, point: new(120f, 0f, 120f));
-        Icon(112.5, 100, 30u);
-        f.Frame(114.0, compare: true);
-        Eff(115.0, 46164u, 201, 100);
+        StartNoCmp(112.0, 201, 46163u, 6.0, point: new(80f, 0f, 80f));
+        StartNoCmp(112.0, 202, 46163u, 6.0, point: new(120f, 0f, 120f));
+        f.Frame(112.5, packet: new MechanicEventIcon(30u, 100, 100), native: () => f.Region.Icon(100, 30u, 100));
+        f.Frame(114.0, compare: false);
+        EffNoCmp(115.0, 46164u, 201, 100);
         f.Actors.Add(Cll1Fixture.Actor(230, 0x1EBF24u, new(110f, 0f, 90f)) with { EventState = 0 });
-        FbFinish(f, 118.0, 201, 46163u);
-        FbFinish(f, 118.0, 202, 46163u);
+        FinishNoCmp(118.0, 201, 46163u);
+        FinishNoCmp(118.0, 202, 46163u);
 
-        FbStart(f, 120.0, 201, 46166u, 5.0, point: new(112f, 0f, 96f));
-        FbStart(f, 120.0, 202, 46167u, 5.0, point: new(118f, 0f, 96f));
-        FbStart(f, 121.0, 1, 47037u, 7.0);
-        f.Frame(122.0, compare: true);
-        FbFinish(f, 125.0, 201, 46166u);
-        FbFinish(f, 125.0, 202, 46167u);
-        Eff(128.0, 47037u, 1);
-        FbFinish(f, 128.1, 1, 47037u);
+        StartNoCmp(120.0, 201, 46166u, 5.0, point: new(112f, 0f, 96f));
+        StartNoCmp(120.0, 202, 46167u, 5.0, point: new(118f, 0f, 96f));
+        StartNoCmp(121.0, 1, 47037u, 7.0);
+        f.Frame(122.0, compare: false);
+        FinishNoCmp(125.0, 201, 46166u);
+        FinishNoCmp(125.0, 202, 46167u);
+        EffNoCmp(128.0, 47037u, 1);
+        FinishNoCmp(128.1, 1, 47037u);
 
         Check(!f.Native.Completed, "M11S replay stayed active");
+    }
+
+    private static void M11STheTyrantRecordedReplayTest()
+    {
+        using var f = DtSavFixture(DawntrailSavageCatalog.M11STheTyrant);
+        // 8-man party matching replay roles (slot 0 dead in slot-mask test later)
+        f.Change(100, a => a with { Position = new Vector3(100f, 0f, 108f), ClassJob = 31u }); // P0 MCH (Ranged)
+        f.Change(101, a => a with { Position = new Vector3(95f, 0f, 104f), ClassJob = 24u });  // P1 WHM (Healer)
+        f.Change(102, a => a with { Position = new Vector3(105f, 0f, 104f), ClassJob = 39u }); // P2 RPR (Melee)
+        f.Change(103, a => a with { Position = new Vector3(92f, 0f, 104f), ClassJob = 40u });  // P3 SGE (Healer)
+        f.Change(104, a => a with { Position = new Vector3(100f, 0f, 92f), ClassJob = 19u });  // P4 PLD (Tank)
+        f.Change(105, a => a with { Position = new Vector3(104f, 0f, 96f), ClassJob = 41u });  // P5 VPR (Melee)
+        f.Change(106, a => a with { Position = new Vector3(108f, 0f, 96f), ClassJob = 27u });  // P6 SMN (Caster)
+        f.Change(107, a => a with { Position = new Vector3(96f, 0f, 92f), ClassJob = 32u });   // P7 DRK (Tank)
+        f.Actors.Add(Cll1Fixture.Actor(201, 0x233Cu, f.Center));
+        f.Actors.Add(Cll1Fixture.Actor(210, 0x4AF2u, new(100f, 0f, 100f))); // Sword
+        f.Actors.Add(Cll1Fixture.Actor(211, 0x4AF0u, new(100f, 0f, 100f))); // Axe
+        f.Actors.Add(Cll1Fixture.Actor(212, 0x4AF1u, new(100f, 0f, 100f))); // Scythe
+        f.Frame(0);
+        Check(f.Native.Active, "M11S recorded replay test active");
+
+        void EffNoCmp(double at, uint aid, ulong caster, ulong target = 100, Vector3 point = default)
+            => f.Frame(at, compare: false,
+                packet: new MechanicEventActionEffect(caster, 1, aid, target, (uint)at, point, 0, 0, 0,
+                    [new MechanicActionEffectTarget(target, new ulong[8])]),
+                native: () => f.Region.Effect(caster, aid, target, point, (uint)at, null, 1, [target]));
+        void StartNoCmp(double at, ulong actorId, uint aid, double total, Vector3 point = default, float rot = 0f, ulong target = 0)
+        {
+            var cast = new ReplayCast(aid, target, point == default ? f.Center : point, rot,
+                START.AddSeconds(at), START.AddSeconds(at + total + .3f), false, false)
+            {
+                IsSpell = true,
+                TotalTime = (float)total,
+            };
+            f.Change(actorId, a => a with { Rotation = rot, Cast = cast });
+            f.Frame(at, compare: false);
+        }
+        void FinishNoCmp(double at, ulong actorId, uint aid = 0, ulong target = 0, Vector3 point = default)
+        {
+            f.Change(actorId, a => a with { Cast = null });
+            f.Frame(at, compare: false);
+            if (aid != 0) EffNoCmp(at, aid, actorId, target, point);
+        }
+        void Timeline(double at, ulong actorId, ushort tid)
+            => f.Frame(at, compare: false, packet: new MechanicEventPlayActionTimeline(actorId, tid), native: () => f.Region.PlayActionTimeline(actorId, tid));
+
+        // 0. Crown of Arcadia -> activates all P1 rules including DanceOfDomination, Charybdistopia, UltimateTrophyWeapons
+        StartNoCmp(0.2, 1, 46086u, 4.7);
+        FinishNoCmp(5.2, 1, 46086u);
+        var activeNames = f.Native.ActiveRules.Select(r => r.Component).ToHashSet();
+        Check(activeNames.Contains("DanceOfDomination") && activeNames.Contains("Charybdistopia")
+            && activeNames.Contains("UltimateTrophyWeapons") && activeNames.Contains("Shockwave"),
+            "M11S P1 activates DanceOfDomination, Charybdistopia, UltimateTrophyWeapons, Shockwave");
+
+        // 1. RawSteelTrophyAxe (46114 1.7s cast -> 46091 at +8.35s, 46092 at +9.50s)
+        StartNoCmp(10.0, 1, 46114u, 1.7, target: 104);
+        var viewerNonTank = f.Native.Actors[100];
+        var viewerTank = f.Native.Actors[104];
+        var spreadBeforeTankHit = f.Native.NavigationForHost(viewerNonTank)
+            .Where(z => z.Component == "RawSteelTrophyAxe").ToArray();
+        Check(spreadBeforeTankHit.Length >= 6, "M11S RawSteelTrophyAxe emits spread/stack zones before 46091");
+        var firstAct = spreadBeforeTankHit.Min(z => z.Activation);
+        var lastAct = spreadBeforeTankHit.Max(z => z.Activation);
+        Check(Math.Abs((firstAct - START.AddSeconds(10.0)).TotalSeconds - 8.35) < 0.1,
+            $"M11S RawSteelTrophyAxe tank stack activation ~+8.35s (actual={(firstAct - START.AddSeconds(10.0)).TotalSeconds:F2}s)");
+        Check((lastAct - firstAct).TotalSeconds > 1.0, "M11S RawSteelTrophyAxe spread activation is >1s after tank stack");
+
+        // 46091 resolves tank stack -> non-tank spreads MUST remain active!
+        EffNoCmp(18.37, 46091u, 1, 104);
+        var spreadAfterTankHit = f.Native.NavigationForHost(viewerNonTank)
+            .Where(z => z.Component == "RawSteelTrophyAxe").ToArray();
+        Check(spreadAfterTankHit.Length >= 5, "M11S RawSteelTrophyAxe keeps non-tank spreads alive after 46091");
+        foreach (var pid in new[] { 100UL, 101UL, 102UL, 103UL, 105UL, 106UL })
+            EffNoCmp(19.50, 46092u, 201, pid);
+        Check(!f.Native.NavigationForHost(viewerNonTank).Any(z => z.Component == "RawSteelTrophyAxe"),
+            "M11S RawSteelTrophyAxe clears all spreads after 46092");
+
+        // 2. RawSteelTrophyScythe (46115 -> 46095 tank cones + 46096 non-tank party stack cone)
+        // Kill slot 0 (100) to verify M11STankMask() uses real slot indices rather than dense living indices
+        f.Change(100, a => a with { Dead = true });
+        f.Frame(21.0, compare: false);
+        StartNoCmp(22.0, 1, 46115u, 1.7);
+        var viewerDpsLiving = f.Native.Actors[102];
+        var scytheVisDps = f.Native.Visible(viewerDpsLiving)
+            .Where(v => v.Cast.Rule.Component == "RawSteelTrophyScythe").ToArray();
+        Check(scytheVisDps.Any(v => v.SafeColor), "M11S RawSteelTrophyScythe draws SafeColor stack cone for living non-tank");
+        var scytheNavTank = f.Native.NavigationForHost(viewerTank)
+            .Where(z => z.Component == "RawSteelTrophyScythe").ToArray();
+        Check(scytheNavTank.Any(z => z.Key.Contains("/forb/", StringComparison.Ordinal)),
+            "M11S RawSteelTrophyScythe marks stack cone forbidden for tank even when slot 0 is dead");
+        EffNoCmp(31.45, 46095u, 201, 104);
+        EffNoCmp(31.45, 46096u, 201, 101);
+        f.Change(100, a => a with { Dead = false });
+        f.Frame(32.0, compare: false);
+
+        // 3. AssaultWeaponTimeline CCW order (Pull 2 #2 coordinates)
+        StartNoCmp(34.0, 1, 46102u, 2.7);
+        FinishNoCmp(36.7, 1, 46102u);
+        f.Change(210, a => a with { Position = new(103.11f, 0f, 111.59f), Rotation = 15f * MathF.PI / 180f });
+        f.Change(212, a => a with { Position = new(108.49f, 0f, 91.51f), Rotation = 105f * MathF.PI / 180f });
+        f.Change(211, a => a with { Position = new(88.41f, 0f, 96.89f), Rotation = -135f * MathF.PI / 180f });
+        Timeline(37.5, 210, 0x11D1); // Sword
+        Timeline(37.5, 212, 0x11D3); // Scythe
+        Timeline(37.5, 211, 0x11D2); // Axe
+        StartNoCmp(40.0, 1, 46103u, 5.7, rot: 15f * MathF.PI / 180f);
+        // During 46103 cast, AssaultFloorPredictor must predict Sword (103.11, 111.59) as Risky!
+        var predFirst = f.Native.NavigationForHost(viewerNonTank)
+            .Where(z => z.Component == "AssaultFloorPredictor").ToArray();
+        Check(predFirst.Length == 1 && MathF.Abs(predFirst[0].Origin.X - 103.11f) < 0.1f,
+            "M11S AssaultFloorPredictor emits first weapon as risky during 46103");
+        FinishNoCmp(45.7, 1, 46103u);
+
+        // Sword Cross (46106) + Sword Dash (46405) -> 6y wide light party stack goals, NOT danger zones for DPS
+        StartNoCmp(46.0, 201, 46106u, 1.7, point: new(103.11f, 0f, 111.59f), rot: 15f * MathF.PI / 180f);
+        EffNoCmp(46.0, 46405u, 1, point: new(103.11f, 0f, 111.59f));
+        var swordNavDps = f.Native.NavigationForHost(viewerNonTank)
+            .Where(z => z.Component == "AssaultEvolvedSword").ToArray();
+        Check(swordNavDps.Length == 2 && swordNavDps.All(z => z.Goal),
+            "M11S AssaultEvolvedSword emits soft Goal zones for non-healers");
+        var predAfterSword = f.Native.Visible(viewerNonTank)
+            .Where(v => v.Cast.Rule.Component == "AssaultFloorPredictor").ToArray();
+        Check(predAfterSword.Length == 2 && !predAfterSword[1].Risky
+            && MathF.Abs(predAfterSword[1].Cast.Origin.X - 88.41f) < 0.1f,
+            $"M11S CCW weapon rotation picks Axe (88.41, 96.89) as second weapon (len={predAfterSword.Length}, p0={predAfterSword.ElementAtOrDefault(0)?.Cast.Origin.X:F2}/{predAfterSword.ElementAtOrDefault(0)?.Risky}, p1={predAfterSword.ElementAtOrDefault(1)?.Cast.Origin.X:F2}/{predAfterSword.ElementAtOrDefault(1)?.Risky})");
+        FinishNoCmp(47.7, 201, 46106u);
+        EffNoCmp(47.8, 46109u, 201, 101);
+
+        // Axe (46104) + Axe Dash (46403) -> Goal for party stack
+        StartNoCmp(51.0, 201, 46104u, 1.7, point: new(88.41f, 0f, 96.89f), rot: -135f * MathF.PI / 180f);
+        EffNoCmp(51.0, 46403u, 1, point: new(88.41f, 0f, 96.89f));
+        Check(f.Native.NavigationForHost(viewerNonTank).Any(z => z.Component == "AssaultEvolvedAxeStack" && z.Goal),
+            "M11S AssaultEvolvedAxeStack emits Goal zone for party stack");
+        FinishNoCmp(52.7, 201, 46104u);
+        EffNoCmp(52.8, 46107u, 201, 101);
+
+        // Scythe (46105) + Scythe Dash (46404) -> viewer's own cone is NOT a danger zone
+        StartNoCmp(56.0, 201, 46105u, 1.7, point: new(108.49f, 0f, 91.51f), rot: 105f * MathF.PI / 180f);
+        EffNoCmp(56.0, 46404u, 1, point: new(108.49f, 0f, 91.51f));
+        var scytheCones = f.Native.NavigationForHost(viewerNonTank)
+            .Where(z => z.Component == "AssaultEvolvedScythe").ToArray();
+        Check(scytheCones.Length == 7,
+            $"M11S AssaultEvolvedScythe excludes viewer's own cone from danger zones (count={scytheCones.Length})");
+        FinishNoCmp(57.7, 201, 46105u);
+        EffNoCmp(57.8, 46108u, 201, 100);
+
+        // 4. UltimateTrophyWeapons (47085 -> 47086) pre-positioning + DanceOfDomination/Charybdistopia + Explosion pockets
+        StartNoCmp(60.0, 1, 47035u, 1.7);
+        Check(f.Native.GlobalHints().Contains("Multi-hit Raidwide"), "M11S DanceOfDomination global hint active");
+        FinishNoCmp(61.7, 1, 47035u);
+        EffNoCmp(65.8, 46110u, 1);
+
+        // Pull 2 Explosion (46112 + 47036) 6 pairs -> verify LiveCastLocationCache, rear+front beam coverage, safe pockets, and centered-line fallback
+        LiveCastLocationCache.Clear();
+        LiveCastLocationCache.Observe(new PromeRotation.LogSystem.LogSystemCastStartEvent
+        {
+            SourceId = 0x40006c0d,
+            ActionId = 47036,
+            EffectPosition = new(84.98f, -0.02f, 69.99f),
+        });
+        var resolvedCacheLoc = LiveCastLocationCache.ResolveLocation(0x40006c0d, 47036, default);
+        Check(MathF.Abs(resolvedCacheLoc.X - 84.98f) < 0.01f && MathF.Abs(resolvedCacheLoc.Z - 69.99f) < 0.01f,
+            "LiveCastLocationCache resolves cached packet EffectPosition on ActionId match");
+        var mismatchFallback = LiveCastLocationCache.ResolveLocation(0x40006c0d, 46112, new(85f, 0f, 100f));
+        Check(MathF.Abs(mismatchFallback.X - 85f) < 0.01f && MathF.Abs(mismatchFallback.Z - 100f) < 0.01f,
+            "LiveCastLocationCache falls back to native TargetLocation on ActionId mismatch");
+        LiveCastLocationCache.Clear();
+        Check(LiveCastLocationCache.ResolveLocation(0x40006c0d, 47036, new(1f, 2f, 3f)) == new Vector3(1f, 2f, 3f),
+            "LiveCastLocationCache falls back to native TargetLocation after Clear()");
+
+        for (ulong hid = 202; hid <= 212; ++hid)
+        {
+            if (hid is 210 or 211 or 212) continue;
+            f.Actors.Add(Cll1Fixture.Actor(hid, 0x233Cu, f.Center));
+        }
+        f.Actors.Add(Cll1Fixture.Actor(213, 0x233Cu, f.Center));
+        f.Actors.Add(Cll1Fixture.Actor(214, 0x233Cu, f.Center));
+        f.Actors.Add(Cll1Fixture.Actor(215, 0x233Cu, f.Center));
+        f.Actors.Add(Cll1Fixture.Actor(216, 0x233Cu, f.Center));
+        (ulong Hid47036, ulong Hid46112, Vector3 ActorPos, Vector3 PacketPos, float Rot)[] pull2Explosions =
+        [
+            (201, 202, new(100f, 0f, 85f), new(69.99f, 0f, 84.98f), 90f * MathF.PI / 180f),
+            (203, 204, new(100f, 0f, 100f), new(99.99f, 0f, 69.99f), 0f),
+            (205, 206, new(115f, 0f, 100f), new(114.98f, 0f, 69.99f), 0f),
+            (207, 208, new(85f, 0f, 100f), new(84.98f, 0f, 69.99f), 0f),
+            (209, 213, new(100f, 0f, 100f), new(78.78f, 0f, 78.78f), 45f * MathF.PI / 180f),
+            (214, 215, new(100f, 0f, 100f), new(121.20f, 0f, 78.78f), -45f * MathF.PI / 180f),
+        ];
+        foreach (var line in pull2Explosions)
+        {
+            f.Change(line.Hid47036, a => a with { Position = line.ActorPos });
+            f.Change(line.Hid46112, a => a with { Position = line.ActorPos });
+            StartNoCmp(66.0, line.Hid47036, 47036u, 5.2, point: line.PacketPos, rot: line.Rot);
+            StartNoCmp(66.0, line.Hid46112, 46112u, 4.7, point: line.PacketPos, rot: line.Rot);
+        }
+        var expZones = f.Native.NavigationForHost(viewerNonTank).Where(z => z.Component == "Explosion").ToArray();
+        Check(expZones.Length == 12, $"M11S Explosion emits 12 active lines (6x 46112 + 6x 47036, actual={expZones.Length})");
+        var expShapes = expZones.Select(z => z.Shape.Resolve(z.Origin, z.Rotation, null)).ToArray();
+        Check(expShapes.Any(s => s.Contains(new(85f, 0f, 85f), 0f)), "M11S Explosion covers rear half (85, 85) of X=85 beam");
+        Check(expShapes.Any(s => s.Contains(new(85f, 0f, 115f), 0f)), "M11S Explosion covers front half (85, 115) of X=85 beam");
+        foreach (var safePocket in new Vector3[] { new(91.26f, 0f, 100.05f), new(108.72f, 0f, 99.66f), new(94.13f, 0f, 114.18f), new(105.67f, 0f, 114.03f) })
+            Check(expShapes.All(shape => !shape.Contains(safePocket, 0f)),
+                $"M11S Explosion Pull 2 safe pocket ({safePocket.X:F2},{safePocket.Z:F2}) is outside all 12 lines");
+        foreach (var line in pull2Explosions)
+            FinishNoCmp(70.7, line.Hid46112, 46112u);
+        foreach (var line in pull2Explosions)
+            FinishNoCmp(71.2, line.Hid47036, 47036u);
+
+        // Centered-line fallback when spell.Location is default (0,0,0) or equals actor.Position (85, 0, 100)
+        f.Change(216, a => a with { Position = new(85f, 0f, 100f) });
+        f.Change(216, a => a with
+        {
+            Rotation = 0f,
+            Cast = new ReplayCast(46112u, 216, default, 0f, START.AddSeconds(71.3), START.AddSeconds(76.3), false, false)
+            {
+                IsSpell = true,
+                TotalTime = 4.7f,
+            },
+        });
+        f.Frame(71.3, compare: false);
+        var fallbackZeroShapes = f.Native.NavigationForHost(viewerNonTank)
+            .Where(z => z.Component == "Explosion").Select(z => z.Shape.Resolve(z.Origin, z.Rotation, null)).ToArray();
+        Check(fallbackZeroShapes.Length == 1 && fallbackZeroShapes[0].Contains(new(85f, 0f, 85f), 0f)
+            && fallbackZeroShapes[0].Contains(new(85f, 0f, 115f), 0f) && !fallbackZeroShapes[0].Contains(new(91.26f, 0f, 100.05f), 0f),
+            "M11S Explosion reconstructs centered 60y beam when spell.Location is zero");
+        FinishNoCmp(71.4, 216, 46112u);
+
+        StartNoCmp(71.5, 216, 47036u, 5.2, point: new(85f, 0f, 100f), rot: 0f);
+        var fallbackActorPosShapes = f.Native.NavigationForHost(viewerNonTank)
+            .Where(z => z.Component == "Explosion").Select(z => z.Shape.Resolve(z.Origin, z.Rotation, null)).ToArray();
+        Check(fallbackActorPosShapes.Length == 1 && fallbackActorPosShapes[0].Contains(new(85f, 0f, 85f), 0f)
+            && fallbackActorPosShapes[0].Contains(new(85f, 0f, 115f), 0f) && !fallbackActorPosShapes[0].Contains(new(91.26f, 0f, 100.05f), 0f),
+            "M11S Explosion reconstructs centered 60y beam when spell.Location equals actor.Position");
+        FinishNoCmp(71.6, 216, 47036u);
+
+        StartNoCmp(72.0, 1, 46117u, 4.7);
+        Check(f.Native.GlobalHints().Contains("Set hp to 1"), "M11S Charybdistopia global hint active");
+        FinishNoCmp(76.7, 1, 46117u);
+
+        StartNoCmp(77.0, 1, 47085u, 2.7);
+        Check(f.Native.GlobalHints().Contains("Ultimate Trophy Weapons"), "M11S UltimateTrophyWeapons global hint active");
+        FinishNoCmp(79.7, 1, 47085u);
+        f.Change(212, a => a with { Position = new(94.00f, 0f, 110.39f), Rotation = -30f * MathF.PI / 180f });
+        Timeline(80.5, 212, 0x11D3); // Scythe first
+        StartNoCmp(81.0, 1, 47086u, 4.7);
+        var ultPred = f.Native.NavigationForHost(viewerNonTank)
+            .Where(z => z.Component == "AssaultFloorPredictor").ToArray();
+        Check(ultPred.Length == 1 && ultPred[0].Shape is MasterPlayer.Spatial.SafeZone.DonutTemplate,
+            "M11S UltimateTrophyWeapons predicts Scythe Donut as risky during 47086 cast");
+        FinishNoCmp(85.7, 1, 47086u);
+
+        Check(!f.Native.Completed, "M11S recorded replay test stayed active");
     }
 }

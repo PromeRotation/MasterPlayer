@@ -141,6 +141,82 @@ def mp_ownership(row):
         return 'mp_native_offline_verified', 'Presets/Quests/Entries/SecondOrderRocksplitter.cs', '威尔布兰德扬帆起航69551碎岩9组件(CFC764/T954/Primary3187/24边形R26.5)CN核表、AID零ExtraCastTime与默认启用(ScriptManager:480)；对齐viewer.InCombat拉怪、Breakthrough SDUnion(SDInvertedRect)并集、Bulldoze 22957队列与Danger着色、Uplift 3段同心圆、BombTether 97与Alphinaud 0x30FE精确拦截方向、Grenade2 -1与0x3107 HP==1/CFC!=764退出(省略以太通道交互)，QuestBossWave1(9/9 exit0)与消费者/实际DLL --native-replay(exit0)/586入口scripts-only通过，实机未验，全目录0次。'
     if row['module'] == 'BossMod.Shadowbringers.Quest.Role.TheSoulOfTemperance.Sophrosyne':
         return 'mp_native_offline_verified', 'Presets/Quests/Entries/Sophrosyne.cs', '光荣的被驱逐者68808节德2阶段10组件(CFC673/T870/Name8777/Primary29CE/R20)CN核表、AID零ExtraCastTime与默认启用(ScriptManager:480)；对齐P0 HolyBlur/Focus BaitAwayChargeCast动态长度与仅预测伤(省略Repose自动催眠)、0x29D0选中切P1及全灭或CFC!=673退出，QuestBossWave1(9/9 exit0)与消费者/实际DLL --native-replay(exit0)/586入口scripts-only通过，实机未验，全目录0次。'
+    for mod_name, entry_name, note in [
+        ('BossMod.Global.Quest.FF15Collab.Garuda.Garuda', 'FF15Garuda',
+         '风之使者68696迦楼罗9组件(CFC646/T834/Name7893/Primary257A/R22)CN核表、DefaultEnabled=true；对齐MistralShriek/GustFront/MistralSong/GravitationalForce/MiniSupercellKB击退与MistralGaol(省略Warpstrike自动执行)，QuestBossWave2A差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Heavensward.Quest.MSQ.FlyFreeMyPretty.Grynewaht', 'Grynewaht',
+         '启动欧米茄67894格林瓦特11组件(CFC222/T633/Name5576/Primary195E/Hex10.675->Circle19.5)CN核表、DefaultEnabled=true；对齐DirectorUpdate 0x10000002切场、Firebomb P2、ReaperAI选敌优先级与BossP2死亡退出(省略自动循环，并记录上游PolygonBoundaryIndex2D.Build越界)，QuestBossWave2A差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Stormblood.Quest.MSQ.EmissaryOfTheDawn.HostileSkyArmor', 'HostileSkyArmor',
+         '拂晓的少年68612魔导浮空装甲(CFC582/T769/Name7257/Primary234B/R20)CN核表、DefaultEnabled=true；对齐!IsAlly敌方标记与CFC!=582退出(省略AlphinaudAI/LB)，QuestBossWave2A差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Stormblood.Quest.MSQ.TheWillOfTheMoon.SaduHeavensflame', 'SaduHeavensflame',
+         '楔石洞68683天火纱都13组件(CFC609/T797/Name6152/Primary24A0/R20切场)CN核表、DefaultEnabled=true；对齐P0->P1 Magnai切场、FlatlandFury 9读条ForcedTarget选最近天秤、P0无敌/KhunShavar(-3/-1)与P1 Magnai(1)优先级(省略YshtolaAI，并记录上游AutoYshtola两参构造bug)，QuestBossWave2A差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Endwalker.Quest.MSQ.AnUnforeseenBargain.P1Furcas.Furcas', 'Furcas',
+         '一块面包的交易70209佛尔卡斯10组件(CFC910/T1120/Name12066/Primary3D71/20边形R19.5)CN核表、DefaultEnabled=true；对齐Explosion塔/JongleursX/Blackout1/Blackout2倒计时及Voidskipper优先级5(省略AutoZero)，QuestBossWave2A差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Dawntrail.Quest.MSQ.TakingAStand.TakingAStand', 'TakingAStand',
+         '为守护笑容而战70438巴库加加13组件(CFC983/T1211/Name12677/Primary4211/20边形R24.5->20)CN核表(含37104 ExtraCastTime=1)、DefaultEnabled=true；对齐RoarArenaChange/MagickedStandard/Kickdown混合SDF击退/GreatLeap/SelfSacrifice与HP==1退出(省略WukLamatAI自动循环保留分身-3优先级)，QuestBossWave2A差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Endwalker.Quest.MSQ.AsTheHeavensBurn.P1TerminusIdolizer.TerminusIdolizer', 'TerminusIdolizer',
+         '扩散的末日69975终末的爱慕7组件(CFC804/T1012/Name10932/Primary35E9/R20)CN核表、DefaultEnabled=true；对齐DeadlyCharge宽度10/TentacleWhip/SelfDestruct/Petrifaction凝视与Whack(省略AutoAlphinaud)，QuestBossWave2B差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Endwalker.Quest.MSQ.AsTheHeavensBurn.P2TerminusLacerator.TerminusLacerator', 'TerminusLacerator',
+         '扩散的末日69975终末的撕裂8组件(CFC804/T1012/Name10933/Primary35EC/R20)CN核表、DefaultEnabled=true；对齐TheBlackDeath/Burst塔/DeadlyImpact1(R8)/DeadlyImpact2(R10)/Meteor LOS(省略AutoAlisaie)，QuestBossWave2B差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Shadowbringers.Quest.MSQ.DeathUntoDawn.P1.TelotekGamma', 'TelotekGamma',
+         '死斗至黎明69602终末伽马2组件(CFC780/T977/Name10189/Primary3376/R20)CN核表、DefaultEnabled=true；对齐AntiPersonnelMissile分散(无多余预伤)与MRVMissile(省略AlisaieAI)，QuestBossWave2B差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Shadowbringers.Quest.MSQ.DeathUntoDawn.P2.LunarOdin', 'LunarOdin',
+         '死斗至黎明69602真月奥丁8组件(CFC780/T977/Name10034/Primary3200/R20)CN核表、DefaultEnabled=true；对齐Fetters/Gungnir/Gagnrath/GungnirSpread/GunmetalSoul/LunarGungnir1&2/Zantetsuken与viewer.InCombat拉怪(省略AutoUrianger)，QuestBossWave2B差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Shadowbringers.Quest.MSQ.DeathUntoDawn.P3.LunarRavana', 'LunarRavana',
+         '死斗至黎明69602真月罗波那2组件(CFC780/T977/Name10037/Primary3201/R20)CN核表、DefaultEnabled=true；对齐DirectionalParry弧线与SID325无敌-3/Explosion十字(省略AutoGraha，并记录上游GrahaAI两参构造bug)，QuestBossWave2B原生验证(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Shadowbringers.Quest.SorrowOfWerlyt.SleepNowInSapphire.P1GuidanceSystem.GuidanceSystem', 'GuidanceSystem',
+         '飞翔吧前往维尔利特69431目标系统2组件(CFC740/T925/Name9461/Primary2DFF/方20)CN核表、DefaultEnabled=true；对齐AerialBombardment与T925独立入口(省略GWarrior自动技能)，QuestBossWave2B差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Shadowbringers.Quest.SorrowOfWerlyt.SleepNowInSapphire.P2SapphireWeapon.TheSapphireWeapon', 'TheSapphireWeapon',
+         '飞翔吧前往维尔利特69431蓝宝石神兵15组件(CFC741/T926/Name9458/Primary2DFA/方20)CN核表、DefaultEnabled=true；对齐TailSwing/OptimizedJudgment/Siderays/SapphireRay/FloodRay/TimedCastHints与T926独立入口(省略GWarrior自动技能)，QuestBossWave2B差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Shadowbringers.Quest.MSQ.ComingClean.Ranjit', 'Ranjit',
+         '废都拿巴示艾兰69155兰吉特将军7组件(CFC680/T860/Name8374/Primary295C/20边形R19.5)CN核表、DefaultEnabled=true；对齐0x295D SID783或CFC!=680结束门控与全机制(省略ThancredAI)，QuestBossWave2C差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Shadowbringers.Quest.MSQ.VowsOfVirtueDeedsOfCruelty.ArchUltima', 'ArchUltima',
+         '纯白誓约漆黑密约69218至高究极神兵10组件(CFC702/T893/Name9189/Primary2C85/方19.5)CN核表、DefaultEnabled=true；对齐MagitekRay/TerminusEst/GarleanFire/AtomicRay/SelfDetonate及保留AutoEstinien选敌优先级(0x2C9C=2/0x2C99=1)(省略自动循环)，QuestBossWave2C差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Shadowbringers.Quest.Role.NyelbertsLament.Bovian', 'Bovian',
+         '奈贝尔特的后悔69162牛头人4组件(CFC686/T876/Name8363/Primary2977/R20)CN核表、DefaultEnabled=true；对齐TwoThousandMinaSlash LOS(复用BozjaMeteorTemplate)/FallingRock/ZoomIn/PassageOfArms(省略NyelbertAI)，QuestBossWave2C差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Shadowbringers.Quest.Role.TheHardenedHeart.TadricTheVainglorious', 'TadricTheVainglorious',
+         '摇摆的天平68783塔德里克5组件(CFC678/T873/Name8339/Primary2919/方20)CN核表、DefaultEnabled=true；对齐SanctifiedFireIII/TwistedTalent/AbyssalCharge/TankbusterTether/RustingClaw与保留BrandenAI选敌优先级(省略自动循环/拉怪)，QuestBossWave2C差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Shadowbringers.Quest.Role.TheHuntersLegacy.BalamQuitz', 'BalamQuitz',
+         '勇敢的猎人68812微笑妖豹9组件(CFC691/T875/Name8397/Primary29EE/R19.5)CN核表、DefaultEnabled=true；对齐BalamBlaster/StreakLightning/AlternatingCurrent/RumblingThunder/RonkanAura(省略RendaRaeAI)，QuestBossWave2C差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.Shadowbringers.Quest.Role.TheLostAndTheFound.Yxtlilton.Yxtlilton', 'Yxtlilton',
+         '古代大再生魔法68806伊斯特里尔顿2组件(CFC679/T874/Name8393/Primary29B0/R20)CN核表、DefaultEnabled=true；对齐CodexOfDarknessII与CodexOfGravity分摊/反圆(省略AutoLamitt自动奶/Esuna)，QuestBossWave2C差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+    ]:
+        if row['module'] == mod_name:
+            return 'mp_native_offline_verified', f'Presets/Quests/Entries/{entry_name}.cs', note
+    for mod_name, entry_name, note in [
+        ('BossMod.QuestBattle.ARealmReborn.ClassJobQuests.ACN.PincerManeuver', 'PincerManeuver',
+         '本机CN CFC347/T287/Q65995核表、DefaultEnabled=true；无状态Full(PrioritizeAll默认0)接入QuestTargetPriority，省略WithConnection/WithInteract；QuestZoneTargetWave2源oracle差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.QuestBattle.ARealmReborn.ClassJobQuests.ARC.ViolatorsWillBeShot', 'ViolatorsWillBeShot',
+         '本机CN CFC302/T228/Q65604核表、DefaultEnabled=true；无状态Partial(0x5AB=>1)接入QuestTargetPriority，省略WithConnection/WithInteract；QuestZoneTargetWave2源oracle差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.QuestBattle.ARealmReborn.ClassJobQuests.LNC.ADangerousProposition', 'ADangerousProposition',
+         '本机CN CFC307/T237/Q65591核表、DefaultEnabled=true；无状态Full(PrioritizeAll默认0)接入QuestTargetPriority，省略WithConnection/WithInteract；QuestZoneTargetWave2源oracle差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.QuestBattle.ARealmReborn.ClassJobQuests.PLD.TheRematch', 'TheRematch',
+         '本机CN CFC318/T257/Q65801核表、DefaultEnabled=true；无状态Partial(0x52C=>-4 Forbidden)接入QuestTargetPriority，省略WithConnection/WithInteract；QuestZoneTargetWave2源oracle差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.QuestBattle.ARealmReborn.ClassJobQuests.SCH.TheBeastWithin', 'TheBeastWithin',
+         '本机CN CFC378/T329/Q66638核表、DefaultEnabled=true；无状态Partial(0x5F3=>-1 Pointless)接入QuestTargetPriority，省略WithConnection与Obj4 Physick自动治疗；QuestZoneTargetWave2源oracle差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.QuestBattle.ARealmReborn.ClassJobQuests.THM.TheThreatOfSuperiority', 'TheThreatOfSuperiority',
+         '本机CN CFC324/T266/Q65886核表、DefaultEnabled=true；无状态Full(PrioritizeAll默认0)接入QuestTargetPriority，省略WithConnection/WithInteract；QuestZoneTargetWave2源oracle差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.QuestBattle.ARealmReborn.MSQ.InTheEyesOfGodsAndMen', 'InTheEyesOfGodsAndMen',
+         '本机CN CFC343/T301/Q66448核表、DefaultEnabled=true；无状态Full(0x6C9=>-1,0x6C4=>1,_=>0)接入QuestTargetPriority，省略WithInteract；QuestZoneTargetWave2源oracle差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.QuestBattle.ARealmReborn.MSQ.UnderneathTheSultantree', 'UnderneathTheSultantree',
+         '本机CN CFC335/T270/Q66086核表、DefaultEnabled=true；无状态Partial(0x3A5=>1,0x375=>2)接入QuestTargetPriority，省略WithConnection；QuestZoneTargetWave2源oracle差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.QuestBattle.Heavensward.ClassJobQuests.AST.FortuneFavorsTheBole', 'FortuneFavorsTheBole',
+         '本机CN CFC411/T473/Q67549核表、DefaultEnabled=true；无状态Partial(actor.InCombat ? (0x10D0?1:0) : null)接入QuestTargetPriority，省略WithConnection；QuestZoneTargetWave2源oracle差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.QuestBattle.Heavensward.ClassJobQuests.SMN.ICouldHaveTrancedAllNight', 'ICouldHaveTrancedAllNight',
+         '本机CN CFC439/T502/Q67640核表、DefaultEnabled=true；无状态Full(0x1321?0:1)接入QuestTargetPriority，省略WithInteract；QuestZoneTargetWave2源oracle差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.QuestBattle.Shadowbringers.MSQ.WhenItRains', 'WhenItRains',
+         '本机CN CFC663/T862/Q69142核表、DefaultEnabled=true；无状态Full(_=>0)接入QuestTargetPriority，省略WithConnection；QuestZoneTargetWave2源oracle差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.QuestBattle.Stormblood.MSQ.InCrimsonItBegan', 'InCrimsonItBegan',
+         '本机CN CFC464/T659/Q67999核表、DefaultEnabled=true；无状态Full(PrioritizeAll默认0)接入QuestTargetPriority，省略WithConnection；QuestZoneTargetWave2源oracle差分(exit0)与实际DLL --native-replay/616入口scripts-only通过，实机未验。'),
+        ('BossMod.QuestBattle.Heavensward.MSQ.ASpectacleForTheAges', 'ASpectacleForTheAges',
+         '本机CN CFC167/T533(四国联合军演)核表、DefaultEnabled=true；保留Aldynn(0x154E)/Tizona(0x1552=>5)并在DungeonHeavenswardIntro补充status350=>1/_=>0与PendingDead(-1)，QuestZoneWave3源oracle差分(4/4 exit0)及实际DLL --native-replay/618入口scripts-only通过，实机未验。'),
+        ('BossMod.QuestBattle.Heavensward.ClassJobQuests.MCH.RiseOfTheMachinists', 'RiseOfTheMachinists',
+         '本机CN CFC426/T489核表、DefaultEnabled=true；RiseOfTheMachinistsScript首见锁存Tedal(0x1158)并赋予TargetId==Tedal优先级5(PartialOverride=true，支持逆Seek复位)，QuestZoneWave3源oracle差分(4/4 exit0)及实际DLL --native-replay/618入口scripts-only通过，实机未验。'),
+        ('BossMod.QuestBattle.Endwalker.MSQ.AnUnforeseenBargain', 'AnUnforeseenBargainZone',
+         '本机CN CFC910/T1120(一块面包的交易)与AID33042(心魔,Cast100ms=60,Extra=0)核表、DefaultEnabled=true；AnUnforeseenBargainZoneScript输出33042 45度背对凝视(0.75s提前窗)、眼睛预览与提示并省略ZeroAI自动循环/脱战ForcedMovement，与T1120首领脚本共存；QuestZoneWave3源oracle差分(4/4 exit0)及实际DLL --native-replay/618入口scripts-only通过，实机未验。'),
+    ]:
+        if row['module'] == mod_name:
+            return 'mp_native_offline_verified', f'Presets/Quests/Entries/{entry_name}.cs', note
     if row['module'] == 'BossMod.Dawntrail.Chaotic.Ch01CloudOfDarkness.Ch01CloudOfDarkness':
         return 'mp_native_offline_verified', 'Presets/Raids/Entries/CloudOfDarknessChaotic.cs', '灭暗黑之云歼灭战Ch01CloudOfDarkness 36组件/24槽(CFC1010/T1241/Name13624/Primary461E)客户端核表与默认启用(ScriptManager:478)；对齐BozjaDelubrumTimeline overdue与0x31001u/0x700000u尾哨兵、DawntrailChaoticCatalog读条AID、Flare/UnholyDarkness非空计数与死亡清理、0..23槽SortedByRange、CastCounter OnEventCast、Phase2InnerCells/EvilSeedVoidzone/FloodOfDarknessAdd与internal桥接，ChaoticCloudOfDarkness(4/4 exit 0)与实际DLL --native-replay(exit 0 task-37866)及572入口scripts-only(1030 PASS至无关RunFaded task-37896)通过。build(task-37866) 0错误14既有警告，SDK10.0.303，实机未验，全目录0次。'
     if row['module'] == 'BossMod.Stormblood.Ultimate.UWU.UWU':
@@ -155,6 +231,8 @@ def mp_ownership(row):
         return 'mp_native_offline_verified', 'Presets/Raids/Entries/EpicOfAlexanderUltimate.cs', '亚历山大绝境战TEA 4阶段37文件(CFC694/T887/Name9042/Primary2C47/R20 48边形)客户端核表、163项AID零ExtraCastTime、Optional ReplayActorState.LayoutId回放管线及默认启用(ScriptManager:478)；对齐P1FluidSwing/Cascade/Embolus/Protean/Tornado/Drainage/Throttle，P2 Intermission LimitCut零禁区与防击退省略、Nisi/WaterLightning、EarthMissileBaited/Ice VoidzoneAtCastTarget三态、PropellerWind indexed SDF、SuperJump实时BruteJustice诱饵，P3 TemporalStasis/Inception1..4/Wormhole，P4 FinalWord&Alpha TeaSpecialMode Freezing/Pyretic与1000d前瞻、SharedTankbuster非坦散开、AlmightyJudgment持久Danger与TemporalPrison LayoutId塔，ShadowbringersUltimateTEA(4/4 reg32.log exit 0)与DSW2/DSW1/TOP/StormbloodUltimate(4+4+4+8 exit 0)、实际DLL --native-replay=Tea,Dsw2(exit 0 smoke01.log)及577入口scripts-only(1035 PASS至无关RunFaded scripts01.log)通过。build(build01.log) 0错误14既有警告，DLL SHA256 A359792682BC6C91E7FAA0B8C62172866B0196C8EB74908378AF6BA7413DEB50，SDK10.0.303，实机未验，全目录0次。'
     if row['module'] == 'BossMod.Dawntrail.Ultimate.FRU.FRU':
         return 'mp_native_offline_verified', 'Presets/Raids/Entries/FuturesRewrittenUltimate.cs', '光暗未来绝境战FRU 4阶段30文件(CFC1006/T1238/Name9707/Primary459B/R20 64边形与Intermission圆孔)客户端核表、ExtraCastTime对齐及默认启用；透传ActionEffect rotationInt(40145u/40235u/40292u)、对齐P1CyclonicBreakAIDodgeSpreadStack/P1UtopianSky时钟与BlastingZone清理/P1FallOfFaith/P2QuadrupleSlap/P2DiamondDustHouseOfLight(40202u/40203u+4轮选择排序)/ObserveFruTether(onlyRule)/CachePhaseActors/P3UltimateRelativity(FruRelInitAssignments+FruPrecisePositionSdf+40235u)/P3BlackHalo(60m扇形提示+40290u Effect计数)/P5FulgentBlade(MaxShown=1+Colors.AOE+Quantized+WDir精度)及FruDamage精简与KeepOnPhaseChange，DawntrailUltimateFRU(4/4 reg55.log exit 0)与TEA/DSW2/StormbloodUltimate(4+4+8 exit 0)、实际DLL --native-replay=Fru,Tea(exit 0 smoke-fru7.log)及578入口scripts-only(1036 PASS至无关RunFaded smoke-scripts.log)通过。build(build55.log) 0错误14既有警告，DLL SHA256 34766DB852FFDB5CF923B44D507CA51293FE4BB37088DDA38C52796939FFF878，SDK10.0.303，实机未验，全目录0次。'
+    if row['module'] == 'BossMod.Dawntrail.Ultimate.DMU.DMU':
+        return 'mp_native_offline_verified', 'Presets/Raids/Entries/DancingMadUltimate.cs', '妖星乱舞绝境战DMU 5阶段(CFC1094/T1363/Name7131/Primary4C30/R20圆场)客户端核表、183项AID ExtraCastTime对齐及默认启用；对齐P1-P5时间轴与Output AOE去重、P1 WaveCannonTowers/HyperDrive/Blizzard/Lightning、P2 Forsaken八套塔/AllThingsEnding/Trine/UltimateEmbrace、P3 GenericKnockback(AeroIIIAssault/HeadTailWind)无禁区与碰壁提示/GenericBaitProximity(Water/FireCrystal/UmbraSmash)无禁区与AOE提示/Crystals元素延续/BlackHoleActors Voidzone、P4 GrandCross/TsunamiInferno/AntiLight/CursedShriek/AccelerationBomb/P4LightningSafeSpots与P5 FellForces/ChaoticFlareTB GenericBaitStack/ChaoticFlood Colors.Enemy/Celestriad/StrayApocalypse；DawntrailUltimateDMU(7/7 exit 0)与DawntrailUltimateFRU(4/4 exit 0)、实际DLL --native-replay=Dmu,Fru(exit 0)及619入口--scripts-only(exit 0)通过。build 0错误4既有警告，DLL SHA256 CC2DA0EDD728059CA59A2102F34B8A2D60044C780069EF1B9932BD0D565723C8，SDK10.0.303，实机未验，全目录0次。'
     if row['module'] == 'BossMod.Endwalker.Ultimate.DSW2.DSW2':
         return 'mp_native_offline_verified', 'Presets/Raids/Entries/DragonsongsRepriseUltimate.cs', '幻想龙诗绝境战本体DSW2 7阶段31文件(CFC788/T968/Name11319/Primary313C/R21 48边形与Square22切换)客户端核表、220项AID零缺失与34项ExtraCastTime100ms及默认启用(ScriptManager:478)；对齐P2至P7时间轴与Output Aoe去重、P3Geirskogul/P5EmptyDimension Artillery ShapeOverride、P2StrengthOfTheWard2Voidzones顺序、P4i倒带检测、P5Wrath SpiralPierce/AscalonsMercyRevealed/Twister/CauterizeBait、P6 HallowedPlume Actions/AkhAfah default及P7塔default激活，EndwalkerUltimateDSW2(4/4 reg19.log exit 0)与DSW1/TOP/StormbloodUltimate(4+4+8 exit 0)、实际DLL --native-replay=Dsw2,Dsw1,Top(exit 0 smoke01.log)及576入口scripts-only(1034 PASS至无关RunFaded scripts01.log)通过。build(build01.log) 0错误14既有警告，DLL SHA256 2D4D94B5F48E0D7962A945F25E1BD2215473E2553C99ECE50306A197DCA48194，SDK10.0.303，实机未验，全目录0次。'
     if row['module'] == 'BossMod.Endwalker.Savage.P1SErichthonios.P1S':

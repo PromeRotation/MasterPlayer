@@ -28,6 +28,7 @@ internal sealed partial class BozjaEncounter
             if (IsForkedNormalIndex) return ForkedIndexRules;
             if (IsEndwalkerMsqSolo) return EndwalkerMsqSoloRules;
             if (IsQuestBossWave1) return QuestBossWave1Rules;
+            if (IsQuestBossWave2A) return QuestBossWave2ARules;
             if (HasConstructionDrawing) return [BozjaPyromancerCatalog.ThermalShock];
             if (IsMagitekVanguard) return vanguardRules;
             if (IsTerminusVanquisher) return ControlPhase == 0 ? Definition.Rules.Take(3) : Definition.Rules.Skip(3);

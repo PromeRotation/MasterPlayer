@@ -80,7 +80,13 @@
     <Compile Include="NativeDungeonReplayEndwalkerUltimateDSW1.cs" />
     <Compile Include="NativeDungeonReplayEndwalkerUltimateDSW2.cs" />
     <Compile Include="NativeDungeonReplayDawntrailUltimateFRU.cs" />
+    <Compile Include="NativeDungeonReplayDawntrailUltimateDMU.cs" />
     <Compile Include="NativeDungeonReplayQuestBossWave1.cs" />
+    <Compile Include="NativeDungeonReplayQuestBossWave2A.cs" />
+    <Compile Include="NativeDungeonReplayQuestBossWave2B.cs" />
+    <Compile Include="NativeDungeonReplayQuestBossWave2C.cs" />
+    <Compile Include="NativeQuestZoneTargetWave2Replay.cs" />
+    <Compile Include="NativeQuestZoneWave3Replay.cs" />
     <Compile Include="NativeDungeonReplayAd01MerchantsTale.cs" />
     <Compile Include="NativeDungeonReplayLakshmiExtreme.cs" />
     <Compile Include="NativeDungeonReplayStormbloodExtreme.cs" />
