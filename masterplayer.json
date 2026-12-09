@@ -4,15 +4,15 @@
     "name": "PromeRadar",
     "author": "XSZ",
     "description": "雷达悬浮窗 + 真实世界绘制 + 智能走位 + 机制库 + 录制回放",
-    "version": "0.1.0.13",
+    "version": "0.1.0.14",
     "tags": [
       "combat",
       "utility"
     ],
     "apiVersion": 15,
     "referencePromeVersion": "1.5.9.4",
-    "downloadUrl": "https://github.com/PromeRotation/MasterPlayer/releases/download/v0.1.0.13/PromeRadar-v0.1.0.13.zip",
+    "downloadUrl": "https://github.com/PromeRotation/MasterPlayer/releases/download/v0.1.0.14/PromeRadar-v0.1.0.14.zip",
     "sourceRepositoryUrl": "https://github.com/PromeRotation/MasterPlayer",
-    "sha256": "d5d792a4d5bfdc63ef80ae89d71e09314b9be63ef971ad7ccef4662042a30010"
+    "sha256": "171b5f34d76797f8d57d2565d63cbee68ec7a243bd21d7d546f06099bb32d9a5"
   }
 ]
